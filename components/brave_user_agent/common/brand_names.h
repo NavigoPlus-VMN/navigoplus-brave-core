@@ -12,7 +12,12 @@ namespace brave_user_agent {
 // the brave-checks.txt list report kGoogleChromeBrand instead of kBraveBrand.
 // Note the Sec-CH-UA header rewrite matches on quoted variants of these, see
 // brave/browser/net/brave_user_agent_network_delegate_helper.cc.
-inline constexpr char kBraveBrand[] = "Brave";
+// NavigoPlus: kBraveBrand's value was renamed to "NavigoPlus" so sites
+// reading navigator.userAgentData.brands (e.g. Chrome Web Store's
+// "Add to <browser>" button) identify this fork correctly. This is the
+// actual UA-Client-Hints detection surface used by Chrome Web Store -
+// separate from, and not fixed by, the earlier navigator.brave rename.
+inline constexpr char kBraveBrand[] = "NavigoPlus";
 inline constexpr char kGoogleChromeBrand[] = "Google Chrome";
 
 }  // namespace brave_user_agent

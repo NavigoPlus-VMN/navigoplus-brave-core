@@ -22,11 +22,15 @@
   UNCOMPRESSING, PATCHING  // Patching chrome.7z with differential update.
 
 #define kGoogleUpdateIsMachineEnvVar                               \
-  kGoogleUpdateIsMachineEnvVar[] = "BraveSoftwareUpdateIsMachine"; \
+  kGoogleUpdateIsMachineEnvVar[] = "NavigoPlusUpdateIsMachine"; \
   inline constexpr char kGoogleUpdateIsMachineEnvVar_UnUsed
 
-#define kChromeExe             \
-  kChromeExe[] = L"brave.exe"; \
+// NavigoPlus: the installer's name for the browser executable. install.cc and
+// install_worker.cc use it for registry paths, shortcut targets, the
+// default-browser beacon and the exe copy itself, so it must match the real
+// exe name or the installer breaks at runtime without breaking the build.
+#define kChromeExe                  \
+  kChromeExe[] = L"navigoplus.exe"; \
   inline constexpr wchar_t kChromeExe_UnUsed
 
 #include <chrome/installer/util/util_constants.h>  // IWYU pragma: export

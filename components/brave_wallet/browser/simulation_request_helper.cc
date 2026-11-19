@@ -29,12 +29,12 @@ base::DictValue GetMetadata(const mojom::OriginInfoPtr& origin_info) {
   base::DictValue metadata_object;
 
   if (origin_info && origin_info->origin_spec != "chrome://wallet" &&
-      origin_info->origin_spec != "brave://wallet") {
+      origin_info->origin_spec != "navigoplus://wallet") {
     metadata_object.Set("origin", origin_info->origin_spec);
   } else {
     // TODO(onyb): We use "https://brave.com" as the default origin for now.
     //  This is because Blowfish doesn't support "chrome://wallet" and
-    //  "brave://wallet" as origins yet. We'll update this once Blowfish
+    //  "navigoplus://wallet" as origins yet. We'll update this once Blowfish
     //  supports them.
     metadata_object.Set("origin", "https://brave.com");
   }

@@ -458,13 +458,13 @@ interface PanelHandler {
 
 // Browser-side handler for requests from WebUI page.
 interface PageHandler {
-  // Used by the brave://wallet page to open up the approval panel
+  // Used by the navigoplus://wallet page to open up the approval panel
   ShowApprovePanelUI();
 
-  // Mobile only - Used by the brave://wallet page to open up the backup UI.
+  // Mobile only - Used by the navigoplus://wallet page to open up the backup UI.
   ShowWalletBackupUI();
 
-  // Mobile only - Used by the brave://wallet page to open up the unlock UI.
+  // Mobile only - Used by the navigoplus://wallet page to open up the unlock UI.
   UnlockWalletUI();
 
   // Mobile only
@@ -2077,7 +2077,7 @@ interface BitcoinWalletService {
   GetExtendedKeyAccountBalance(string chain_id, string extended_key)
       => (BitcoinBalance? balance, string? error_message);
 
-  // These are parts of wallet internals api(brave://wallet/dev-bitcoin)
+  // These are parts of wallet internals api(navigoplus://wallet/dev-bitcoin)
   RunDiscovery(AccountId account_id, bool change)
       => (BitcoinAddress? address, string? error_message);
 

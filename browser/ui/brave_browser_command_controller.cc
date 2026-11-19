@@ -450,7 +450,8 @@ void BraveBrowserCommandController::UpdateCommandForBraveRewards() {
 #endif
 
 void BraveBrowserCommandController::UpdateCommandForWebcompatReporter() {
-  UpdateCommandEnabled(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER, true);
+  // NavigoPlus: the broken-site reporter (webcompat.brave.com) is disabled.
+  UpdateCommandEnabled(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER, false);
 }
 
 #if BUILDFLAG(ENABLE_TOR)

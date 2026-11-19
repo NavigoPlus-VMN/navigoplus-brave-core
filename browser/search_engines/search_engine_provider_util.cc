@@ -42,9 +42,14 @@ void SetBraveAsDefaultPrivateSearchProvider(Profile& profile) {
   auto& prefs = *profile.GetPrefs();
   auto* prepopulate_data_resolver =
       TemplateURLPrepopulateData::ResolverFactory::GetForProfile(&profile);
+  // NavigoPlus: was PREPOPULATED_ENGINE_ID_BRAVE - private/incognito
+  // windows use this same Yahoo default as regular windows (see
+  // GetDefaultSearchEngine() in regional_capabilities_utils.cc for the
+  // regular-window equivalent of this override). Function name kept
+  // unchanged to minimize diff against upstream Brave.
   const auto template_url_data =
       prepopulate_data_resolver->GetPrepopulatedEngine(
-          TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE);
+          TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO);
   DCHECK(template_url_data);
   prefs.SetString(prefs::kSyncedDefaultPrivateSearchProviderGUID,
                   template_url_data->sync_guid);

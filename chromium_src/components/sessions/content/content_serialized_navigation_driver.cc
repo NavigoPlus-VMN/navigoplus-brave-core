@@ -79,7 +79,7 @@ void ContentSerializedNavigationDriver::Sanitize(
     SerializedNavigationEntry* navigation) const {
   Sanitize_ChromiumImpl(navigation);
 
-  // Restore previous saved urls with brave:// scheme as chrome://
+  // Restore previous saved urls with navigoplus:// scheme as chrome://
   const auto& virtual_url = navigation->virtual_url();
   if (virtual_url.SchemeIs(content::kBraveUIScheme)) {
     GURL::Replacements replacements;

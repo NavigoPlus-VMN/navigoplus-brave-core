@@ -6,7 +6,10 @@
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 
 declare_args() {
-  enable_ai_chat = !is_brave_origin_branded
+  # NavigoPlus: Leo AI is not part of this fork's product, so it's
+  # disabled unconditionally (was !is_brave_origin_branded), matching the
+  # same pattern used for VPN and Rewards.
+  enable_ai_chat = false
 }
 
 declare_args() {

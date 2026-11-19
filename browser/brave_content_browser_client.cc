@@ -35,6 +35,7 @@
 #include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
+#include "brave/browser/navigoplus/navigoplus_external_settings.h"
 #include "brave/browser/net/brave_proxying_url_loader_factory.h"
 #include "brave/browser/net/brave_proxying_web_socket.h"
 #include "brave/browser/net/features.h"
@@ -113,7 +114,9 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_io_data.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/common/pref_names.h"
 #include "chrome/common/url_constants.h"
+#include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/branded_strings.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -220,6 +223,7 @@ using content::WebContents;
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
 #include "chrome/browser/extensions/chrome_content_browser_client_extensions_part.h"
+#include "chrome/browser/extensions/extension_url_overrides.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/constants.h"
 
@@ -381,6 +385,38 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #endif
 
 namespace {
+
+// NavigoPlus: the New Tab Page is the NavigoPlus homepage. New Tab/New Window
+// already open it (browser_commands), but chrome://newtab itself (typed, or
+// opened by any other code path) showed Brave's New Tab Page with its Brave
+// Search box. Rewrite it like an extension override would. Defers to the
+// NewTabPageLocation policy, to an extension that overrides the New Tab Page,
+// and to private/Tor/guest profiles (they keep their own New Tab Page). The
+// target is the new-tab URL, which the partner's external settings file can
+// set (navigoplus_external_settings.h).
+bool HandleNavigoPlusNewTabRewrite(GURL* url,
+                                   content::BrowserContext* browser_context) {
+  if ((!url->SchemeIs(content::kChromeUIScheme) &&
+       !url->SchemeIs(content::kBraveUIScheme)) ||
+      url->host() != chrome::kChromeUINewTabHost || !browser_context) {
+    return false;
+  }
+  Profile* profile = Profile::FromBrowserContext(browser_context);
+  if (!profile || profile->IsOffTheRecord() || profile->IsGuestSession() ||
+      !profile->GetPrefs()
+           ->GetString(prefs::kNewTabPageLocationOverride)
+           .empty()) {
+    return false;
+  }
+#if BUILDFLAG(ENABLE_EXTENSIONS)
+  if (ExtensionUrlOverrides::GetExtensionControllingURL(
+          GURL(chrome::kChromeUINewTabURL), profile)) {
+    return false;
+  }
+#endif
+  *url = navigoplus::GetNewTabURL();
+  return true;
+}
 
 void BindCosmeticFiltersResourcesOnTaskRunner(
     mojo::PendingReceiver<cosmetic_filters::mojom::CosmeticFiltersResources>
@@ -571,6 +607,8 @@ bool BraveContentBrowserClient::AreIsolatedWebAppsEnabled(
 
 void BraveContentBrowserClient::BrowserURLHandlerCreated(
     content::BrowserURLHandler* handler) {
+  handler->AddHandlerPair(&HandleNavigoPlusNewTabRewrite,
+                          content::BrowserURLHandler::null_handler());
   handler->AddHandlerPair(&HandleURLOverrideRewrite, &HandleURLOverrideRewrite);
   ChromeContentBrowserClient::BrowserURLHandlerCreated(handler);
 }
@@ -1404,7 +1442,7 @@ bool BraveContentBrowserClient::HandleURLOverrideRewrite(
     return false;
   }
 
-  // brave://sync => brave://settings/braveSync
+  // navigoplus://sync => navigoplus://settings/braveSync
   if (url->host() == chrome::kBraveUISyncHost) {
     GURL::Replacements replacements;
     replacements.SetSchemeStr(content::kChromeUIScheme);
@@ -1415,7 +1453,7 @@ bool BraveContentBrowserClient::HandleURLOverrideRewrite(
   }
 
 #if !BUILDFLAG(IS_ANDROID)
-  // brave://adblock => brave://settings/shields/filters
+  // navigoplus://adblock => navigoplus://settings/shields/filters
   if (url->host() == kAdblockHost) {
     GURL::Replacements replacements;
     replacements.SetSchemeStr(content::kChromeUIScheme);

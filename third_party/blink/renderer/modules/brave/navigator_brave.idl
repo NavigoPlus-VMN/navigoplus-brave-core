@@ -3,8 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+// NavigoPlus: expose the API under navigator.navigoPlus instead of
+// navigator.brave so sites no longer detect this fork as Brave. The
+// attribute-level ImplementedAs keeps calling the existing Brave::brave()
+// supplement getter (brave.h) unchanged.
 [
     ImplementedAs=Brave
 ] partial interface Navigator {
-    readonly attribute Brave brave;
+    [ImplementedAs=brave] readonly attribute Brave navigoPlus;
 };

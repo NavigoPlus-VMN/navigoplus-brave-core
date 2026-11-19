@@ -4,7 +4,7 @@
         Privacy Settings Tuning
     </message>
     <message name="IDS_PSST_CONSENT_DIALOG_BODY" formatter_data="webui=Psst" desc="A body for a dialog to adjust PSST">
-        This website offers privacy settings that Brave can automatically adjust for you. Here's what we recommend:
+        This website offers privacy settings that NavigoPlus can automatically adjust for you. Here's what we recommend:
     </message>
     <message name="IDS_PSST_COMPLETE_CONSENT_DIALOG_OK" formatter_data="webui=Psst" desc="Ok button's Text for PSST consent dialog, allows user to apply recommended privacy settings">
         Apply Changes
@@ -25,7 +25,7 @@
         Report failed steps
     </message>
     <message name="IDS_PSST_REPORT_DIALOG_BODY" formatter_data="webui=Psst" desc="Body text for the screen used to report failed PSST steps to Brave">
-        Send a report of the failed steps to the Brave team. This report will contain the information needed for us to fix the issue. <ph name="LINK_BEFORE">$1</ph>Learn more.<ph name="LINK_AFTER">/$1</ph>
+        Send a report of the failed steps to the NavigoPlus team. This report will contain the information needed for us to fix the issue. <ph name="LINK_BEFORE">$1</ph>Learn more.<ph name="LINK_AFTER">/$1</ph>
     </message>
     <message name="IDS_PSST_REPORT_DIALOG_CURRENT_URL_LABEL" formatter_data="webui=Psst" desc="Label for the current site URL shown on the PSST failed steps report screen">
         Current URL
@@ -40,6 +40,6 @@
         Report sent
     </message>
     <message name="IDS_PSST_REPORT_DIALOG_SENT_MESSAGE" formatter_data="webui=Psst" desc="Confirmation message shown after the PSST failed steps report has been sent">
-        Thanks for letting Brave's developers know that there's something wrong with this site. We'll do our best to fix it!
+        Thanks for letting NavigoPlus's developers know that there's something wrong with this site. We'll do our best to fix it!
     </message>
 </grit-part>

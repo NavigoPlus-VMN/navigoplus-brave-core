@@ -257,16 +257,9 @@ const update = () => {
       'text_defaults_md.css',
     ),
   ])
-  // Replace chrome dark logo with channel specific brave logo.
+  // Replace chrome dark logo with our own brand logo.
   fileMap.add([
-    path.join(
-      config.braveCoreDir,
-      'node_modules',
-      '@brave',
-      'leo',
-      'icons',
-      config.getBraveLogoIconName(),
-    ),
+    path.join(braveAppDir, 'theme', 'brave', 'chrome_logo_dark.svg'),
     path.join(
       config.srcDir,
       'ui',
@@ -295,6 +288,41 @@ const update = () => {
       'icon_bookmark.svg',
     ),
   ])
+  // NavigoPlus: the Shields toolbar icon (enabled/disabled) and the generic
+  // "browser_logo" vector icon (via leo_overrides.json) both source their
+  // pre-built Skia vector-icon data directly from these three files inside
+  // the @brave/leo npm package - not from anything in brave-core's own repo
+  // or the vendored Chromium repo. Editing them in node_modules directly
+  // works for the current checkout but would be silently lost on a fresh
+  // `pnpm install` (node_modules isn't source-controlled), so re-apply our
+  // own tracked copies (a simplified silhouette of the NavigoPlus mark,
+  // replacing Brave's lion-face glyph) here on every build, the same way
+  // product_logo.png etc. get re-applied above.
+  //
+  // Gotcha: this source dir must NOT live under app/theme/brave - that whole
+  // tree is separately wholesale-mirrored into chrome/app/theme/brave by the
+  // fileMap.add loop above ("By overwriting, we don't need to modify some
+  // grd files"), and a file present in both a specific fileMap entry and a
+  // broader directory-mirror entry silently follows the broader rule instead
+  // - these three files ended up copied to the (unused) mirrored location
+  // instead of node_modules the first time this was tried, with no error.
+  for (const iconName of [
+    'leo_brave_icon_only_face.icon',
+    'leo_brave_icon_only_face_disabled.icon',
+    'leo_brave_icon_monochrome.icon',
+  ]) {
+    fileMap.add([
+      path.join(config.braveCoreDir, 'build', 'leo_icon_overrides', iconName),
+      path.join(
+        config.braveCoreDir,
+        'node_modules',
+        '@brave',
+        'leo',
+        'icons-skia',
+        iconName,
+      ),
+    ])
+  }
 
   // When the channel is set, we need to copy the channel-specific files.
   let channelSpecificSourceFiles = new Set()

@@ -44,6 +44,16 @@ constexpr uint16_t kSubscriptionMaxExpiresHours = 14 * 24;
 constexpr base::TimeDelta kListRetryInterval = base::Hours(1);
 constexpr base::TimeDelta kListCheckInitialDelay = base::Minutes(1);
 
+// NavigoPlus: filter lists subscribed by default. Brave's own default lists
+// arrive as Brave components, which this fork cannot download (Brave's
+// component server refuses it), so Shields would otherwise block nothing.
+// These are downloaded directly from their publishers and show up, removable,
+// under the custom filter-list subscriptions in Shields settings.
+constexpr const char* kNavigoPlusDefaultSubscriptions[] = {
+    "https://easylist.to/easylist/easylist.txt",
+    "https://easylist.to/easylist/easyprivacy.txt",
+};
+
 bool SkipGURLField(std::string_view value, GURL* field) {
   return true;
 }
@@ -447,6 +457,16 @@ void AdBlockSubscriptionServiceManager::LoadSubscriptionServices() {
         subscription_filters_providers_.insert(
             std::make_pair(sub_url, std::move(subscription_filters_provider)));
       }
+    }
+  }
+
+  // NavigoPlus: add the default subscriptions once. If the download service
+  // isn't ready yet, the update timer retries them, since they have never been
+  // downloaded.
+  if (!local_state_->GetBoolean(prefs::kNavigoPlusDefaultSubscriptionsAdded)) {
+    local_state_->SetBoolean(prefs::kNavigoPlusDefaultSubscriptionsAdded, true);
+    for (const char* url : kNavigoPlusDefaultSubscriptions) {
+      CreateSubscription(GURL(url));
     }
   }
 }

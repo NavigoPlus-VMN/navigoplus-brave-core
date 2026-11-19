@@ -8,8 +8,7 @@
 namespace {
 
 constexpr char kSafeBrowsingHelpCenterURL[] =
-    "https://support.brave.app/hc/en-us/articles/"
-    "15222663599629-Safe-Browsing-in-Brave";
+    "https://www.navigoplus.com/";
 
 }  // namespace
 

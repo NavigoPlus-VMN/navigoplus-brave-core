@@ -15,6 +15,8 @@ static_library("browser") {
     "ad_block_engine_wrapper.h",
     "ad_block_localhost_filters_provider.cc",
     "ad_block_localhost_filters_provider.h",
+    "ad_block_navigoplus_filters_provider.cc",
+    "ad_block_navigoplus_filters_provider.h",
     "ad_block_pref_service.cc",
     "ad_block_pref_service.h",
     "ad_block_service.cc",

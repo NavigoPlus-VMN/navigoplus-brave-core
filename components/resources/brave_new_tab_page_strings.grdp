@@ -18,7 +18,7 @@
   </message>
 
   <message name="IDS_NEW_TAB_BRAVE_BACKGROUND_LABEL" desc="Label for Brave background option" formatter_data="webui=BraveNewTabPage">
-    Brave backgrounds
+    NavigoPlus backgrounds
   </message>
 
   <message name="IDS_NEW_TAB_CANCEL_BUTTON_LABEL" desc="Label for cancel button" formatter_data="webui=BraveNewTabPage">
@@ -94,11 +94,11 @@
   </message>
 
   <message name="IDS_NEW_TAB_MAKE_SEARCH_DEFAULT_TEXT" desc="Body text of the Make Brave Search Default dialog" formatter_data="webui=BraveNewTabPage">
-    Brave will be used as the search engine in the address bar for normal windows.
+    NavigoPlus will be used as the search engine in the address bar for normal windows.
   </message>
 
   <message name="IDS_NEW_TAB_MAKE_SEARCH_DEFAULT_TITLE" desc="Title of the Make Brave Search Default dialog" formatter_data="webui=BraveNewTabPage">
-    Set Brave as the default search engine?
+    Set NavigoPlus as the default search engine?
   </message>
 
   <message name="IDS_NEW_TAB_NEWS_CUSTOMIZE_BUTTON_LABEL" desc="Label for button that opens the News settings modal" formatter_data="webui=BraveNewTabPage">
@@ -170,7 +170,7 @@
   </message>
 
   <message name="IDS_NEW_TAB_REWARDS_ONBOARDING_BUTTON_LABEL" desc="Label for the Rewards onboarding button" formatter_data="webui=BraveNewTabPage">
-    Start using Brave Rewards
+    Start using NavigoPlus Rewards
   </message>
 
   <message name="IDS_NEW_TAB_REWARDS_ONBOARDING_LINK" desc="Text for Rewards onboarding link" formatter_data="webui=BraveNewTabPage">
@@ -254,7 +254,7 @@
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_SPONSORED_IMAGES_EARNING_TEXT" desc="Text describing earning for new tab page ads" formatter_data="webui=BraveNewTabPage">
-    With <ph name="REWARDS_LINK_BEGIN">$1</ph>Brave Rewards<ph name="REWARDS_LINK_END">/$1</ph>, you can earn for seeing New Tab Page ads. <ph name="LEARN_MORE_LINK_BEGIN">$2</ph>Learn more<ph name="LEARN_MORE_LINK_END">/$2</ph>.
+    With <ph name="REWARDS_LINK_BEGIN">$1</ph>NavigoPlus Rewards<ph name="REWARDS_LINK_END">/$1</ph>, you can earn for seeing New Tab Page ads. <ph name="LEARN_MORE_LINK_BEGIN">$2</ph>Learn more<ph name="LEARN_MORE_LINK_END">/$2</ph>.
   </message>
 
   <message name="IDS_NEW_TAB_SHOW_SPONSORED_IMAGES_LABEL" desc="Text for setting to opt-in to Branded Wallpapers on New Tab Page" formatter_data="webui=BraveNewTabPage">
@@ -286,11 +286,11 @@
   </message>
 
   <message name="IDS_NEW_TAB_SPONSORED_SITE_TOOLTIP_TEXT" desc="Tooltip text shown when hovering a sponsored site tile. $1 is the site name." formatter_data="webui=BraveNewTabPage">
-    New tab page ads help keep Brave free. If you use <ph name="SITE_NAME">$1<ex>Amazon</ex></ph>, you're supporting Brave's mission. Disable them anytime. <ph name="LINK_BEGIN">$2</ph>Learn more<ph name="LINK_END">/$2</ph>.
+    New tab page ads help keep NavigoPlus free. If you use <ph name="SITE_NAME">$1<ex>Amazon</ex></ph>, you're supporting NavigoPlus's mission. Disable them anytime. <ph name="LINK_BEGIN">$2</ph>Learn more<ph name="LINK_END">/$2</ph>.
   </message>
 
   <message name="IDS_NEW_TAB_SPONSORED_SITES_DESCRIPTION" desc="Description shown below the toggle that controls sponsored site visibility in top sites, explaining what sponsored sites are." formatter_data="webui=BraveNewTabPage">
-    New tab page ads help keep Brave free. If you use them, you're supporting Brave's mission. <ph name="LINK_BEGIN">$1</ph>Learn more<ph name="LINK_END">/$1</ph>.
+    New tab page ads help keep NavigoPlus free. If you use them, you're supporting NavigoPlus's mission. <ph name="LINK_BEGIN">$1</ph>Learn more<ph name="LINK_END">/$1</ph>.
   </message>
 
   <message name="IDS_NEW_TAB_STATS_ADS_BLOCKED_TEXT" desc="Text for trackers and ads blocked stat" formatter_data="webui=BraveNewTabPage">
@@ -314,7 +314,7 @@
   </message>
 
   <message name="IDS_NEW_TAB_TALK_DESCRIPTION_TEXT" desc="Description text for Brave Talk widget" formatter_data="webui=BraveNewTabPage">
-    Encrypted video calls with Brave Talk
+    Encrypted video calls with NavigoPlus Talk
   </message>
 
   <message name="IDS_NEW_TAB_TALK_DESCRIPTION_TITLE" desc="Description title for Brave Talk widget" formatter_data="webui=BraveNewTabPage">
@@ -434,7 +434,7 @@
   </message>
 
   <message name="IDS_NEW_TAB_VPN_WIDGET_TITLE" desc="Title of the Brave VPN NTP widget" formatter_data="webui=BraveNewTabPage">
-    BRAVE VPN
+    NAVIGOPLUS VPN
   </message>
 
   <message name="IDS_NEW_TAB_WIDGET_SETTINGS_TITLE" desc="Title of widgets settings panel" formatter_data="webui=BraveNewTabPage">

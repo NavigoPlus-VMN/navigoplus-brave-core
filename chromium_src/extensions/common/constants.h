@@ -45,12 +45,35 @@ inline constexpr char kWebStoreUBlockId[] = "cjpalhdlnbpafiamejdnhcphjbkeiagm";
 inline constexpr char kWebStoreUMatrixId[] = "ogfcmafjalglgifnmanfmnieipoejdcf";
 inline constexpr char kWebStoreAdGuardId[] = "gfggjaccafhcbfogfkogggoepomehbjl";
 
+// NavigoPlus: "Natural Wonders Tab" (MV3, bundled via the Windows registry
+// provider - see external_registry_loader_win.cc / navigoplus_setup.iss),
+// added here purely so extensions::InstallVerifier::MustRemainDisabled
+// (chromium_src/extensions/browser/install_verifier.cc) treats it as
+// verified/known via the existing IsKnownBraveHostedExtension() check below,
+// without depending on the ExtensionInstallAllowlist enterprise policy - on
+// some machines Windows locks HKCU\Software\Policies down entirely (owner
+// NT AUTHORITY\SYSTEM, current user only granted ReadKey), making that
+// registry-based fix unreliable. A prior attempt used a standalone
+// single-call-site function instead of this map, but ThinLTO's link-time
+// whole-program optimization eliminated it (and its embedded ID string)
+// since nothing else in the program referenced it - this map is not at risk
+// of that because IsKnownBraveHostedExtension() has several other live
+// callers (extension_metrics.cc, manifest_url_handlers.cc, the MV2 migrator)
+// that keep it reachable. It's MV3, so it never triggers the MV2-migration
+// codepaths that also consult this map - it's only reachable there via
+// IsExtensionAffected() checks that require manifest_version 2 first. The
+// empty second value (no WebStore counterpart) is an explicitly-supported
+// case per CheckExtensionMaps() below and kWebStoreHosted's static_assert.
+inline constexpr char kNaturalWondersTabId[] =
+    "bogfdcocbhcaojofnbndlhcfhlcdjgmk";
+
 inline constexpr auto kBraveHosted =
     base::MakeFixedFlatMap<std::string_view, std::string_view>(
         {{kNoScriptId, kWebStoreNoScriptId},
          {kUBlockId, kWebStoreUBlockId},
          {kUMatrixId, kWebStoreUMatrixId},
-         {kAdGuardId, kWebStoreAdGuardId}});
+         {kAdGuardId, kWebStoreAdGuardId},
+         {kNaturalWondersTabId, ""}});
 
 inline constexpr auto kWebStoreHosted =
     base::MakeFixedFlatMap<std::string_view, std::string_view>(

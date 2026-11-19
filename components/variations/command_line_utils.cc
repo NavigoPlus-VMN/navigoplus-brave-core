@@ -43,6 +43,12 @@ void AppendBraveCommandLineOptions(base::CommandLine& command_line) {
         variations::switches::kDisableVariationsSeedFetchThrottling);
   }
 
+  // NavigoPlus: no default variations server. Without --variations-server-url
+  // a non-Google-branded build never fetches a seed (IsFetchingEnabled()).
+  if (variations_server_url.empty()) {
+    return;
+  }
+
   if (!command_line.HasSwitch(variations::switches::kVariationsServerURL)) {
     command_line.AppendSwitchASCII(variations::switches::kVariationsServerURL,
                                    variations_server_url);

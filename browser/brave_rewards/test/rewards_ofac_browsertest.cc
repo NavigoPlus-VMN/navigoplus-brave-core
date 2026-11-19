@@ -105,7 +105,7 @@ IN_PROC_BROWSER_TEST_F(BraveRewardsOFACTest, AppMenuItemEnabled) {
   }
 }
 
-// Verify that brave://rewards page is reachable even when  in an OFAC
+// Verify that navigoplus://rewards page is reachable even when  in an OFAC
 // sanctioned region.
 IN_PROC_BROWSER_TEST_F(BraveRewardsOFACTest, RewardsPagesAccess) {
   const GURL url("chrome://rewards");

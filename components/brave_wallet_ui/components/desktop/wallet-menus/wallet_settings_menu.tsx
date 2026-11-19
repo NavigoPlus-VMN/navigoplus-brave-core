@@ -81,7 +81,7 @@ export const WalletSettingsMenu = (props: Props) => {
     // TODO(https://github.com/brave/brave-browser/issues/58322): Should be
     // able to navigate to specific coin permissions.
     const dappCoinName = 'ethereum'
-    const dappPermissionsUrl = `brave://settings/content/${dappCoinName}`
+    const dappPermissionsUrl = `navigoplus://settings/content/${dappCoinName}`
 
     chrome.tabs.create({ url: dappPermissionsUrl }, () => {
       if (chrome.runtime.lastError) {

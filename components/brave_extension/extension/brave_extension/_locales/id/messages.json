@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Ekstensi Brave",
+    "message": "Ekstensi NavigoPlus",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Anda menjelajah situs ini tanpa perlindungan dan keamanan Brave. Apakah tidak berfungsi dengan baik saat Perisai aktif?",
+    "message": "Anda menjelajah situs ini tanpa perlindungan dan keamanan NavigoPlus. Apakah tidak berfungsi dengan baik saat Perisai aktif?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Situs kerap memiliki cookie dan script yang mencoba mengidentifikasi Anda dan perangkat (kerap disematkan ke dalam iklan). Mereka ingin menyelidiki siapa Anda dan mengikuti Anda ke seluruh web — melacak apa yang Anda lakukan di setiap situs. Brave memblokir ini agar Anda dapat meramban tanpa diikuti.",
+    "message": "Situs kerap memiliki cookie dan script yang mencoba mengidentifikasi Anda dan perangkat (kerap disematkan ke dalam iklan). Mereka ingin menyelidiki siapa Anda dan mengikuti Anda ke seluruh web — melacak apa yang Anda lakukan di setiap situs. NavigoPlus memblokir ini agar Anda dapat meramban tanpa diikuti.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Tambahkan ke Brave",
+    "message": "Tambahkan ke NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Hapus dari Brave",
+    "message": "Hapus dari NavigoPlus",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

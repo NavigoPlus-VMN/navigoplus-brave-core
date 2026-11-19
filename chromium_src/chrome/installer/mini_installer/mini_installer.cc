@@ -56,7 +56,7 @@
       0,                                                                    \
   };                                                                        \
   const bool result = RegKey::ReadSZValue(                                  \
-      HKEY_CURRENT_USER, L"Software\\BraveSoftware\\Promo",                 \
+      HKEY_CURRENT_USER, L"Software\\NavigoPlus\\Promo",                 \
       L"StubInstallerPath", value, _countof(value));                        \
   if (result && installer_filename.assign(value) &&                         \
       installer_filename.length() != 0) {                                   \

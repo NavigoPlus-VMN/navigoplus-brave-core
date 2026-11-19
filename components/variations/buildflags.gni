@@ -4,9 +4,8 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 declare_args() {
-  brave_variations_server_url = "https://variations.brave.com/seed"
-}
-
-if (is_official_build) {
-  assert(brave_variations_server_url != "")
+  # NavigoPlus: no variations seed from Brave (variations.brave.com). Empty
+  # means no --variations-server-url is added, so Chromium never fetches a seed
+  # (see AppendBraveCommandLineOptions).
+  brave_variations_server_url = ""
 }

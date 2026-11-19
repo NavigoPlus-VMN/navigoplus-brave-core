@@ -46,25 +46,19 @@ void StaticRedirectHelper(const GURL& request_url, GURL* new_url) {
   static base::NoDestructor<URLPattern> safebrowsingcrxlist_pattern(
       URLPattern::SCHEME_HTTPS, kSafeBrowsingCrxListPrefix);
 
-  // To-Do (@jumde) - Update the naming for the variables below
-  // https://github.com/brave/brave-browser/issues/10314
-  static base::NoDestructor<URLPattern> crlSet_pattern1(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, kCRLSetPrefix1);
-  static base::NoDestructor<URLPattern> crlSet_pattern2(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, kCRLSetPrefix2);
-  static base::NoDestructor<URLPattern> crlSet_pattern3(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, kCRLSetPrefix3);
-  static base::NoDestructor<URLPattern> crlSet_pattern4(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, kCRLSetPrefix4);
+  // NavigoPlus: brave's rules that rewrote Google's component/extension
+  // download hosts (the CRLSet URLs, *.gvt1.com, dl.google.com) to
+  // redirector.brave.com are removed. That proxy refuses this fork (HTTP 403
+  // -- verified against a real CRLSet .crx3 URL that Google itself serves with
+  // HTTP 200), so every component download failed even after component update
+  // checks were moved to Google's server (see GetUpdateURLHost() in
+  // app/brave_main_delegate.cc). Downloads now go straight to Google, as in
+  // Chrome. The geolocation, Safe Browsing, autofill and favicon redirects
+  // below are untouched.
   static base::NoDestructor<URLPattern> autofill_pattern(
       URLPattern::SCHEME_HTTPS, kAutofillPrefix);
   static base::NoDestructor<URLPattern> favicon_pattern(
       URLPattern::SCHEME_HTTPS, "https://t0.gstatic.com/faviconV2*");
-  static base::NoDestructor<URLPattern> gvt1_pattern(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, "*://*.gvt1.com/*");
-  static base::NoDestructor<URLPattern> googleDl_pattern(
-      URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS,
-      "*://dl.google.com/*");
 
   static base::NoDestructor<URLPattern> widevine_gvt1_pattern(
       URLPattern::SCHEME_HTTP | URLPattern::SCHEME_HTTPS, kWidevineGvt1Prefix);
@@ -113,48 +107,6 @@ void StaticRedirectHelper(const GURL& request_url, GURL* new_url) {
 
   if (favicon_pattern->MatchesURL(request_url)) {
     replacements.SetHostStr("favicons.proxy.brave.com");
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (crlSet_pattern1->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr("redirector.brave.com");
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (crlSet_pattern2->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr("redirector.brave.com");
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (crlSet_pattern3->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr("redirector.brave.com");
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (crlSet_pattern4->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr("redirector.brave.com");
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (gvt1_pattern->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr(kBraveRedirectorProxy);
-    *new_url = request_url.ReplaceComponents(replacements);
-    return;
-  }
-
-  if (googleDl_pattern->MatchesURL(request_url)) {
-    replacements.SetSchemeStr("https");
-    replacements.SetHostStr(kBraveRedirectorProxy);
     *new_url = request_url.ReplaceComponents(replacements);
     return;
   }

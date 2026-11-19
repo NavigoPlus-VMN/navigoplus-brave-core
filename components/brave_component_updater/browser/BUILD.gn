@@ -20,6 +20,7 @@ source_set("public") {
 }
 
 component("browser") {
+  output_name = "navigoplus_components_component_updater_browser"
   defines = [ "IS_BRAVE_COMPONENT_UPDATER_IMPL" ]
 
   # DO NOT ADD NEW TARGETS TO THIS LIST

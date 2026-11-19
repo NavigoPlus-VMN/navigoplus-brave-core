@@ -4,7 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 component("common") {
-  output_name = "brave_user_agent_common"
+  output_name = "navigoplus_user_agent_common"
   defines = [ "IS_BRAVE_USER_AGENT_COMMON_IMPL" ]
 
   sources = [

@@ -6,5 +6,12 @@
 import("//brave/build/config.gni")
 
 declare_args() {
-  enable_brave_talk = !is_brave_origin_branded
+  # NavigoPlus: Talk (video conferencing) is not part of this fork's product,
+  # so it's disabled unconditionally (was !is_brave_origin_branded), matching
+  # the same pattern used for VPN, Rewards, Wallet, AI Chat, and Email
+  # Aliases. Every call site in the tree already wraps its code/deps in
+  # BUILDFLAG(ENABLE_BRAVE_TALK)/if(enable_brave_talk) - flipping this one
+  # flag is sufficient to strip the sidebar icon, NTP widget, settings
+  # toggle, extension API, and IDC_SHOW_BRAVE_TALK command/shortcut.
+  enable_brave_talk = false
 }

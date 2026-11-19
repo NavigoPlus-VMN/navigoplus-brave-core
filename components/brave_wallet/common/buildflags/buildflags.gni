@@ -6,7 +6,11 @@
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 
 declare_args() {
-  enable_brave_wallet = !is_brave_origin_branded
+  # NavigoPlus: Wallet is a Brave-specific feature not wanted in this fork.
+  # Hardcoded off (rather than left conditional on is_brave_origin_branded)
+  # to strip it from the compile entirely, mirroring Brave's own
+  # Wallet-free "Brave Origin" build variant.
+  enable_brave_wallet = false
 
   # Enables unclocking wallet with passoword set by command line.
   # Only for dev builds.

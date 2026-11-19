@@ -9,7 +9,7 @@
 namespace brave_vpn {
 
 inline constexpr wchar_t kBraveVpnWireguardServiceExecutable[] =
-    L"brave_vpn_wireguard_service.exe";
+    L"navigoplus_vpn_wireguard_service.exe";
 
 // Registry flag to count service launches for the fallback.
 inline constexpr wchar_t kBraveVpnWireguardCounterOfTunnelUsage[] =

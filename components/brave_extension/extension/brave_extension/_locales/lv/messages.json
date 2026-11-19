@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave paplašinājums",
+    "message": "NavigoPlus paplašinājums",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Jūs pārskatāt šo vietni bez Brave privātuma un drošības aizsardzības. Vai ar ieslēgtu aizsardzību tā nedarbojas pareizi?",
+    "message": "Jūs pārskatāt šo vietni bez NavigoPlus privātuma un drošības aizsardzības. Vai ar ieslēgtu aizsardzību tā nedarbojas pareizi?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Vietnēs bieži ir iekļauti sīkfaili un skripti, kas mēģina identificēt jūs un jūsu ierīci (bieži iegulti reklāmās). Tie vēlas noskaidrot, kas jūs esat, un sekot jums visā tīmeklī — sekojot tam, ko jūs darāt katrā vietnē. Brave tos bloķē, lai jūs varētu veikt pārlūkošanu, netiekot izsekoti.",
+    "message": "Vietnēs bieži ir iekļauti sīkfaili un skripti, kas mēģina identificēt jūs un jūsu ierīci (bieži iegulti reklāmās). Tie vēlas noskaidrot, kas jūs esat, un sekot jums visā tīmeklī — sekojot tam, ko jūs darāt katrā vietnē. NavigoPlus tos bloķē, lai jūs varētu veikt pārlūkošanu, netiekot izsekoti.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Pievienot pārlūkam Brave",
+    "message": "Pievienot pārlūkam NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Noņemt no pārlūka Brave",
+    "message": "Noņemt no pārlūka NavigoPlus",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

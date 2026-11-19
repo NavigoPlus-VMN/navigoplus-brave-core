@@ -17,5 +17,5 @@ component("renderer") {
 
   defines = [ "BLINK_IMPLEMENTATION=1" ]
 
-  output_name = "brave_blink_renderer_addon"
+  output_name = "navigoplus_blink_renderer_addon"
 }

@@ -8,6 +8,7 @@ import("//brave/components/traffic_control/buildflags/buildflags.gni")
 assert(enable_traffic_control)
 
 component("features") {
+  output_name = "navigoplus_components_traffic_control_core_common_features"
   defines = [ "IS_TRAFFIC_CONTROL_FEATURES_IMPL" ]
 
   sources = [

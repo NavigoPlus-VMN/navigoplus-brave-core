@@ -13,7 +13,7 @@ import { splitTrailingParenthetical } from '../lib/format_time'
 import { useCopyToClipboard } from './copy_toast'
 import { TabHeader } from './tab_header'
 
-// brave://components doesn't exist on iOS.
+// navigoplus://components doesn't exist on iOS.
 // <if expr="is_ios">
 const COMPONENTS_LINK_SUPPORTED = false
 // </if>
@@ -254,11 +254,11 @@ export function Resources() {
               <>
                 {' '}See{' '}
                 <Link
-                  href='brave://components'
+                  href='navigoplus://components'
                   target='_blank'
                   rel='noopener noreferrer'
                 >
-                  brave://components
+                  navigoplus://components
                 </Link>{' '}
                 to check their install status.
               </>

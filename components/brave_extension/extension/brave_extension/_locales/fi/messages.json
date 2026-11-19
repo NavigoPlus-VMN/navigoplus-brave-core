@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave-laajennus",
+    "message": "NavigoPlus-laajennus",
     "description": "The name of the extension."
   },
   "shields": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Sivustoihin sisältyy usein evästeitä ja komentosarjoja (usein mainoksiin upotettuina), jotka yrittävät tunnistaa sinut ja laitteesi. Ne yrittävät selvittää henkilöllisyytesi ja jäljittää sinua verkossa seuraamalla, mitä teet kaikilla vierailemillasi sivustoilla. Brave estää ne, jotta voit selata verkkoa ilman seuratuksi tulemista.",
+    "message": "Sivustoihin sisältyy usein evästeitä ja komentosarjoja (usein mainoksiin upotettuina), jotka yrittävät tunnistaa sinut ja laitteesi. Ne yrittävät selvittää henkilöllisyytesi ja jäljittää sinua verkossa seuraamalla, mitä teet kaikilla vierailemillasi sivustoilla. NavigoPlus estää ne, jotta voit selata verkkoa ilman seuratuksi tulemista.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {

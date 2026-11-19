@@ -63,7 +63,7 @@ export function MetricsStep(props: StepComponentProps) {
                   target='_blank'
                   rel='noopener noreferrer'
                 >
-                  brave://settings/privacy
+                  navigoplus://settings/privacy
                 </a>
               ),
               $2: (content) => (

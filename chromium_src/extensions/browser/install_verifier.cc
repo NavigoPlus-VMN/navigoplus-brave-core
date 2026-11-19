@@ -53,6 +53,13 @@
 #define BUILDFLAG_INTERNAL_GOOGLE_CHROME_BRANDING() (1)
 #endif
 
+// NavigoPlus: the check below (extensions_mv2::IsKnownBraveHostedExtension)
+// now also covers "Natural Wonders Tab" - see the comment on
+// kNaturalWondersTabId in chromium_src/extensions/common/constants.h for why
+// it's added there (a map with several other live callers) rather than as a
+// standalone function here (which ThinLTO's link-time whole-program
+// optimization silently eliminated, since it would have had no caller
+// outside this one call site).
 #define IsUnpackedLocation(...)      \
   IsUnpackedLocation(__VA_ARGS__) || \
       extensions_mv2::IsKnownBraveHostedExtension(extension->id())

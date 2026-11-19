@@ -13,6 +13,11 @@ namespace constants {
 inline constexpr char kBraveBrowserVersion[] = "@BRAVE_BROWSER_VERSION@";
 inline constexpr char kBraveChromiumVersion[] = "@BRAVE_CHROMIUM_VERSION@";
 inline constexpr char kBraveVersionNumberForDisplay[] = "@BRAVE_BROWSER_VERSION@ Chromium: @BRAVE_CHROMIUM_VERSION@";
+// NavigoPlus: the product version without the Chromium milestone, e.g.
+// 155.1.97.1 -> "1.97.1". It comes from chrome/VERSION, the same number the
+// installer, the updater and Windows report, so it always matches them
+// (kBraveBrowserVersion does not: it keeps the build's Brave patch, ".0").
+inline constexpr char kNavigoPlusVersion[] = "@MINOR@.@BUILD@.@PATCH@";
 }  // namespace constants
 }  // namespace version_info
 

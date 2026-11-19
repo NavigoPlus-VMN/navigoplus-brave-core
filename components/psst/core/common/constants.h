@@ -14,7 +14,7 @@ inline constexpr char kBravePsstHost[] = "psst";
 inline constexpr char kBraveUIPsstURL[] = "chrome://psst/";
 
 inline constexpr char16_t kPsstReportDialogLearnMoreUrl[] =
-    u"https://support.brave.app/hc/en-us/articles/47405731650957";
+    u"https://www.navigoplus.com/";
 
 }  // namespace psst
 

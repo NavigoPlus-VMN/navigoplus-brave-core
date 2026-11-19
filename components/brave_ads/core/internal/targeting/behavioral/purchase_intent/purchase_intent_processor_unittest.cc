@@ -55,7 +55,7 @@ TEST_F(BraveAdsPurchaseIntentProcessorTest,
   PurchaseIntentProcessor processor(*resource_);
 
   // Act
-  processor.Process(GURL("brave://rewards"));
+  processor.Process(GURL("navigoplus://rewards"));
 
   // Assert
   const PurchaseIntentSignalHistoryMap& purchase_intent_signal_history =

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 19b58e11263f194a50736c6b6fe8a681eab93f5b..88c6bf394c3fc2412a2957c0f4287ac443140681 100644
+index 19b58e11263f194a50736c6b6fe8a681eab93f5b..0b1d35873a5822623f39ba5b53753bfd5b4336a0 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
 @@ -496,7 +496,12 @@ void MoveTabsToWindowImpl(BrowserWindowInterface* source,
@@ -28,6 +28,15 @@ index 19b58e11263f194a50736c6b6fe8a681eab93f5b..88c6bf394c3fc2412a2957c0f4287ac4
  
    if (multiple_ui_tabs_selected) {
      // Reloading a tab may change the selection (see crbug.com/339061099), so
+@@ -959,7 +969,7 @@ void NewEmptyWindow(Profile* profile, bool should_trigger_session_restore) {
+   }
+ }
+ 
+-BrowserWindowInterface* OpenEmptyWindow(Profile* profile,
++BrowserWindowInterface* OpenEmptyWindow_ChromiumImpl(Profile* profile,
+                                         bool should_trigger_session_restore) {
+   if (GetBrowserWindowCreationStatusForProfile(*profile) !=
+       BrowserWindowInterface::CreationStatus::kOk) {
 @@ -1165,6 +1175,7 @@ void Reload(BrowserWindowInterface* browser,
  
  void ReloadBypassingCache(BrowserWindowInterface* browser,
@@ -36,6 +45,15 @@ index 19b58e11263f194a50736c6b6fe8a681eab93f5b..88c6bf394c3fc2412a2957c0f4287ac4
    base::RecordAction(UserMetricsAction("ReloadBypassingCache"));
    ReloadInternal(browser, disposition, true);
  }
+@@ -1363,7 +1374,7 @@ void OpenSizeWindow(BrowserWindowInterface* browser) {
+ }
+ #endif  // BUILDFLAG(IS_WIN)
+ 
+-content::WebContents& NewTab(BrowserWindowInterface* browser,
++content::WebContents& NewTab_ChromiumImpl(BrowserWindowInterface* browser,
+                              NewTabTypes context) {
+   if (context != NewTabTypes::kNoUserAction) {
+     base::RecordAction(base::UserMetricsAction("NewTab"));
 @@ -1465,7 +1476,9 @@ void CloseTab(BrowserWindowInterface* browser) {
        active_tab->IsSplit() &&
        browser->GetTabStripModel()->selection_model().size() == 2;
@@ -55,12 +73,16 @@ index 19b58e11263f194a50736c6b6fe8a681eab93f5b..88c6bf394c3fc2412a2957c0f4287ac4
    if (!toast_controller) {
      CloseSelectedTabAndRecordTabCountMetric(browser);
      return;
-@@ -1809,7 +1823,7 @@ void NewSplitTab(BrowserWindowInterface* browser,
-   const GURL new_tab_url =
-       !browser->GetProfile()->IsPrimaryOTRProfileWithRegularParent() &&
-               tab_strip_model->count() > 1
+@@ -1806,11 +1820,7 @@ void NewSplitTab(BrowserWindowInterface* browser,
+   const int active_index = tab_strip_model->active_index();
+   // In Incognito or Enterprise Isolated modes, we can't show the regular Split
+   // View NTP so default to the regular NTP which renders special content.
+-  const GURL new_tab_url =
+-      !browser->GetProfile()->IsPrimaryOTRProfileWithRegularParent() &&
+-              tab_strip_model->count() > 1
 -          ? GURL(chrome::kChromeUISplitViewNewTabPageURL)
-+          ? GURL(chrome::kChromeUINewTabURL)
-           : chrome::ChromeUINewTabURLAsGURL();
+-          : chrome::ChromeUINewTabURLAsGURL();
++  const GURL new_tab_url = NavigoPlusSplitViewNewTabURL(browser);
    tab_strip_model->delegate()->AddTabAt(
        new_tab_url, active_index + 1, true,
+       tab_strip_model->GetTabGroupForTab(active_index),

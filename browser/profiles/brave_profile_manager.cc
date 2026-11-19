@@ -21,6 +21,7 @@
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
+#include "brave/components/brave_shields/core/common/brave_shields_settings_values.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -41,6 +42,7 @@
 #include "chrome/common/chrome_paths.h"
 #include "chrome/common/pref_names.h"
 #include "components/bookmarks/common/bookmark_pref_names.h"
+#include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/gcm_driver/gcm_buildflags.h"
 #include "components/prefs/pref_service.h"
 #include "components/signin/public/base/signin_pref_names.h"
@@ -142,6 +144,33 @@ void MigrateHttpsUpgradeSettings(Profile* profile) {
   }
 }
 
+// NavigoPlus: allow ads on Yahoo (NavigoPlus's default search engine) in
+// Brave Shields, matching uBlock Origin Lite's noFiltering exception (see
+// brave/components/brave_policy/navigoplus_policy_provider.h). Written once per
+// profile as ordinary Shields site exceptions for [*.]yahoo.com, the same
+// values that choosing to allow trackers & ads in the Shields panel writes, so
+// the panel shows it and the user can change it; the pref keeps their choice.
+void AddNavigoPlusYahooAdsAllowed(Profile* profile) {
+  auto* prefs = profile->GetPrefs();
+  auto* map = HostContentSettingsMapFactory::GetForProfile(profile);
+  if (!map || !profile->IsRegularProfile() ||
+      prefs->GetBoolean(brave_shields::prefs::kNavigoPlusYahooAdsAllowedAdded)) {
+    return;
+  }
+  prefs->SetBoolean(brave_shields::prefs::kNavigoPlusYahooAdsAllowedAdded,
+                    true);
+  const ContentSettingsPattern yahoo =
+      ContentSettingsPattern::FromString("[*.]yahoo.com");
+  const ContentSettingsPattern any = ContentSettingsPattern::Wildcard();
+  map->SetContentSettingCustomScope(yahoo, any, ContentSettingsType::BRAVE_ADS,
+                                    CONTENT_SETTING_ALLOW);
+  map->SetContentSettingCustomScope(
+      yahoo, any, ContentSettingsType::BRAVE_TRACKERS, CONTENT_SETTING_ALLOW);
+  map->SetWebsiteSettingCustomScope(
+      yahoo, any, brave_shields::CosmeticFilteringSetting::kContentSettingsType,
+      brave_shields::CosmeticFilteringSetting::ToValue(ControlType::ALLOW));
+}
+
 void RecordInitialP3AValues(Profile* profile) {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   // Preference is unregistered for some reason in profile_manager_unittest
@@ -202,7 +231,7 @@ void BraveProfileManager::InitProfileUserPrefs(Profile* profile) {
     pref_service->SetBoolean(kEnableMediaRouterOnRestart, enabled);
   } else {
     // For Desktop, kEnableMediaRouterOnRestart is used to track the current
-    // state of the media router switch in brave://settings/extensions. The
+    // state of the media router switch in navigoplus://settings/extensions. The
     // value of kEnableMediaRouter is only updated to match
     // kEnableMediaRouterOnRestart on restart
     auto enabled = pref_service->GetBoolean(kEnableMediaRouterOnRestart);
@@ -235,6 +264,7 @@ void BraveProfileManager::DoFinalInitForServices(Profile* profile,
   // TODO(https://github.com/brave/brave-browser/issues/50823)
   // Move MigrateHttpsUpgradeSettings from here as well
   MigrateHttpsUpgradeSettings(profile);
+  AddNavigoPlusYahooAdsAllowed(profile);
 
   ProfileManager::DoFinalInitForServices(profile, go_off_the_record);
   // Mirror the upstream guard so Brave services aren't created for profiles

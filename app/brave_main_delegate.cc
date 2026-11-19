@@ -59,7 +59,22 @@ std::string GetUpdateURLHost() {
   if (!command_line.HasSwitch(brave_component_updater::kUseGoUpdateDev) &&
       !base::FeatureList::IsEnabled(
           brave_component_updater::kUseDevUpdaterUrl)) {
-    return BUILDFLAG(UPDATER_PROD_ENDPOINT);
+    // NavigoPlus: don't route component updates through Brave's
+    // UPDATER_PROD_ENDPOINT (go-updater.brave.com). That proxy only serves
+    // requests signed with Brave's production service key, which this fork
+    // does not have, so it answered every update check with 403
+    // (update_client::Error::UPDATE_CHECK_ERROR) and no component ever
+    // downloaded -- including security data: the certificate revocation list
+    // (CRLSet), PKI metadata, Safety Tips and File Type Policies.
+    //
+    // Returning an empty string makes PostEarlyInitialization() skip the
+    // url-source override, so components use Chromium's default public server
+    // (update.googleapis.com), which needs no key. Brave-only components (ad
+    // block lists, Brave local data, user-agent exceptions, NTP images) are not
+    // hosted there and still won't download; ad blocking comes from the
+    // force-installed uBlock Origin Lite instead (see
+    // brave/components/brave_policy/navigoplus_policy_provider.cc).
+    return std::string();
   }
   return BUILDFLAG(UPDATER_DEV_ENDPOINT);
 }

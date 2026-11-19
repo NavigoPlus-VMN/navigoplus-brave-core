@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave एक्सटेंशन",
+    "message": "NavigoPlus एक्सटेंशन",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "आप इस साइट को Brave के निजता और सुरक्षा के बिना ब्राउज़ कर रहे हैं। क्या यह Shields के साथ सही तरीके से काम नहीं करता है?",
+    "message": "आप इस साइट को NavigoPlus के निजता और सुरक्षा के बिना ब्राउज़ कर रहे हैं। क्या यह Shields के साथ सही तरीके से काम नहीं करता है?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "साइटों में अक्सर कुकीज़ और स्क्रिप्ट होते हैं जो आपकी और आपके डिवाइस की पहचान करने की कोशिश करते हैं (अक्सर विज्ञापनों में शामिल होते हैं)। वे जानना चाहते हैं कि आप कौन हैं और पूरे वेब पर आपको फ़ॉलो करते हैं — हर साइट पर आपकी गतिविधि को ट्रैक करते हैं। Brave इन चीज़ों को ब्लॉक करता है, ताकि किसी के फ़ॉलो किए बिना आप ब्राउज कर सकें।",
+    "message": "साइटों में अक्सर कुकीज़ और स्क्रिप्ट होते हैं जो आपकी और आपके डिवाइस की पहचान करने की कोशिश करते हैं (अक्सर विज्ञापनों में शामिल होते हैं)। वे जानना चाहते हैं कि आप कौन हैं और पूरे वेब पर आपको फ़ॉलो करते हैं — हर साइट पर आपकी गतिविधि को ट्रैक करते हैं। NavigoPlus इन चीज़ों को ब्लॉक करता है, ताकि किसी के फ़ॉलो किए बिना आप ब्राउज कर सकें।",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Brave में जोड़ें",
+    "message": "NavigoPlus में जोड़ें",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Brave से हटाएँ",
+    "message": "NavigoPlus से हटाएँ",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

@@ -130,11 +130,11 @@ export function Reactions() {
             Reactions recorded via the "{retentionDays}-day Ads History"
             button on{' '}
             <Link
-              href='brave://rewards'
+              href='navigoplus://rewards'
               target='_blank'
               rel='noopener noreferrer'
             >
-              brave://rewards
+              navigoplus://rewards
             </Link>{' '}
             over the last {retentionDays} days.{' '}
             <ReactionIconLegendPhrase />{' '}

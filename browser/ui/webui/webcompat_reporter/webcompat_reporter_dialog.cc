@@ -153,6 +153,11 @@ void PrepareParamsAndShowDialog(content::WebContents* initiator,
 }
 
 void OpenReporterDialog(content::WebContents* initiator, UISource source) {
+  // NavigoPlus: the broken-site reporter sends to webcompat.brave.com; never
+  // open it.
+  if (/* NavigoPlus: disabled */ (true)) {
+    return;
+  }
   const auto* manager =
       web_modal::WebContentsModalDialogManager::FromWebContents(initiator);
   if (manager && manager->IsDialogActive()) {

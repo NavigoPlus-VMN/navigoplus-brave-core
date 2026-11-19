@@ -212,7 +212,9 @@ void BraveSettingsUI::AddResources(content::WebUIDataSource* html_source,
   html_source->AddBoolean("isSyncDisabled", !syncer::IsSyncAllowedByFlag());
   html_source->AddString(
       "braveProductVersion",
-      version_info::GetBraveVersionWithoutChromiumMajorVersion());
+      // NavigoPlus: the real product version ("1.97.1"), the same one About
+      // shows, rather than the build's Brave version ("1.97.0").
+      version_info::GetNavigoPlusVersion());
   html_source->AddBoolean(
       "isIdleDetectionFeatureEnabled",
       base::FeatureList::IsEnabled(features::kIdleDetection));

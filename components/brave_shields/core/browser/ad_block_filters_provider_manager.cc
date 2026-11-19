@@ -24,12 +24,13 @@
 
 namespace brave_shields {
 
-AdBlockFiltersProviderManager::AdBlockFiltersProviderManager() {
-  suppress_default_engine_startup_change_notification_ =
-      base::FeatureList::IsEnabled(features::kAdblockDATCache);
-  suppress_additional_engine_startup_change_notification_ =
-      base::FeatureList::IsEnabled(features::kAdblockDATCache);
-}
+// NavigoPlus: the first engine-change notification is never suppressed (both
+// flags keep their false defaults). Upstream suppresses it when the DAT cache
+// feature is on, assuming a cached engine was loaded and the component gates
+// (see AdBlockComponentServiceManager) delay that notification until every
+// list is ready. This fork has no gates, and on first run no cache, so
+// suppressing it would leave the engine unbuilt until some later list update.
+AdBlockFiltersProviderManager::AdBlockFiltersProviderManager() = default;
 
 AdBlockFiltersProviderManager::~AdBlockFiltersProviderManager() = default;
 

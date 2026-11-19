@@ -32,10 +32,15 @@ std::wstring& BraveAppendChromeInstallSubDirectory(const InstallConstants& mode,
   // Special case to handle the Policy version of the path for Brave.
   // Brave uses `SOFTWARE\Policies\BraveSoftware\Brave`
   // instead of `SOFTWARE\Policies\BraveSoftware\Brave-Browser`
+  // NavigoPlus: mirrors that as `SOFTWARE\Policies\NavigoPlus\NavigoPlus`
+  // instead of `SOFTWARE\Policies\NavigoPlus\NavigoPlus-Browser` - was
+  // hardcoded to "Brave" here, which would have left this one path still
+  // pointing at Brave's own policy namespace even after the rest of the
+  // isolation fix in chromium_install_modes.h.
   if (!include_suffix && path->starts_with(L"SOFTWARE\\Policies\\") &&
       path->ends_with(kProductPathName)) {
     *path = path->substr(0, (path->length() - kProductPathNameLength));
-    path->append(L"Brave");
+    path->append(L"NavigoPlus");
   }
 
   return *path;

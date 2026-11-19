@@ -66,6 +66,23 @@ void BraveUserAgentExceptions::OnComponentReady(const base::FilePath& path) {
 }
 
 bool BraveUserAgentExceptions::CanShowBrave(const GURL& url) {
+  // NavigoPlus: the real exceptions list below is a remote component
+  // (brave-checks.txt, delivered via Brave's own component-update
+  // infrastructure), which this fork isn't authorized to fetch (see the
+  // Chrome Web Store / go-updater.brave.com notes elsewhere in this fork) -
+  // so `is_ready_` never becomes true and the list stays empty here. Chrome
+  // Web Store's own page shows a "Switch to Chrome?" promo whenever it
+  // detects a non-Chrome browser via this exact UA-CH brand signal, so
+  // hardcode these two exact hosts locally rather than depending on the
+  // remote list. Matching the full host (not the registrable domain via
+  // GetDomainAndRegistry, which would collapse to "google.com" and wrongly
+  // cover every Google property - Gmail, Docs, Search, etc.) keeps this
+  // scoped to only the Web Store, not all of Google's services.
+  if (url.host() == "chromewebstore.google.com" ||
+      url.host() == "chrome.google.com") {
+    return false;
+  }
+
   if (!is_ready_) {
     // We don't have the exceptions list loaded yet. To avoid breakage,
     // show Brave for any website.

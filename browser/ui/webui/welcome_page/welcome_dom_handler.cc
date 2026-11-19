@@ -15,6 +15,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "brave/browser/brave_browser_features.h"
+#include "brave/browser/navigoplus/navigoplus_external_settings.h"
 #include "brave/common/importer/importer_constants.h"
 #include "brave/components/brave_education/buildflags.h"
 #include "brave/components/constants/pref_names.h"
@@ -184,7 +185,7 @@ void WelcomeDOMHandler::HandleOpenSettingsPage(const base::ListValue& args) {
       ProfileBrowserCollection::GetForProfile(profile_)->FindTabbedBrowser();
   if (browser) {
     content::OpenURLParams open_params(
-        GURL("brave://settings/privacy"), content::Referrer(),
+        GURL("navigoplus://settings/privacy"), content::Referrer(),
         WindowOpenDisposition::NEW_BACKGROUND_TAB,
         ui::PAGE_TRANSITION_AUTO_TOPLEVEL, false);
     browser->OpenURL(open_params, /*navigation_handle_callback=*/{});
@@ -245,6 +246,9 @@ void WelcomeDOMHandler::OnGettingStartedServerCheck(
 #else
   url = GURL(chrome::kChromeUINewTabURL);
 #endif  // BUILDFLAG(ENABLE_BRAVE_EDUCATION)
+  // NavigoPlus: finishing the welcome flow opens the NavigoPlus homepage, not
+  // Brave's New Tab Page (Brave Search box) or Brave's getting-started page.
+  url = navigoplus::GetHomepageURL();
   ResolveJavascriptCallback(base::Value(callback_id), base::Value(url.spec()));
 }
 

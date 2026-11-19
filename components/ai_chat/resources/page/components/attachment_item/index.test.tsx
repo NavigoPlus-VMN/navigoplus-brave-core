@@ -140,11 +140,11 @@ describe('attachment page item', () => {
     render(
       <AttachmentPageItem
         title='Title'
-        url='brave://newtab'
+        url='navigoplus://newtab'
       />,
     )
     expect(
-      screen.getByText('brave://newtab', {
+      screen.getByText('navigoplus://newtab', {
         selector: 'leo-tooltip div:first-child',
       }),
     ).toBeInTheDocument()

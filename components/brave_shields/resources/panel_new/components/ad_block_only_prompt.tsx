@@ -14,7 +14,7 @@ import { formatString } from '$web-common/formatString'
 import { style } from './ad_block_only_prompt.style'
 
 const learnMoreURL =
-  'https://support.brave.app/hc/en-us/articles/38076796692109'
+  'https://www.navigoplus.com/'
 
 export function MaybeAdBlockOnlyPrompt() {
   const api = useShieldsApi()
@@ -107,14 +107,7 @@ function AdBlockOnlyFeedbackPrompt() {
             'BRAVE_SHIELDS_IS_THIS_SITE_WORKING_CORRECTLY_NOW_LOOKS_GOOD',
           )}
         </Button>
-        <Button
-          kind='plain'
-          onClick={api.openWebCompatWindow}
-        >
-          {getString(
-            'BRAVE_SHIELDS_IS_THIS_SITE_WORKING_CORRECTLY_NOW_REPORT_SITE',
-          )}
-        </Button>
+        {/* NavigoPlus: no "Report site" (webcompat.brave.com). */}
       </div>
     </div>
   )

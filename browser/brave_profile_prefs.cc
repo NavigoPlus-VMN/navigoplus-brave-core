@@ -8,8 +8,11 @@
 #include <string>
 
 #include "base/feature_list.h"
+#include "base/values.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
+#include "brave/browser/navigoplus/navigoplus_external_settings.h"
+#include "brave/browser/navigoplus/navigoplus_launch_stats.h"
 #include "brave/browser/new_tab/new_tab_shows_options.h"
 #include "brave/browser/search_engines/search_engine_tracker.h"
 #include "brave/browser/translate/brave_translate_prefs_migration.h"
@@ -416,6 +419,35 @@ void RegisterProfilePrefsForMigration(
 }
 
 void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+  // NavigoPlus: Settings > Data collection > Send anonymous launch statistics.
+  navigoplus::RegisterLaunchStatsProfilePrefs(registry);
+
+  // NavigoPlus: on a fresh browser launch (not "continue where you left
+  // off"), open the NavigoPlus homepage instead of the New Tab Page. The URL
+  // can come from the partner's external settings file.
+  registry->SetDefaultPrefValue(
+      prefs::kRestoreOnStartup,
+      base::Value(SessionStartupPref::kPrefValueURLs));
+  base::ListValue startup_urls;
+  startup_urls.Append(navigoplus::GetHomepageURL().spec());
+  registry->SetDefaultPrefValue(prefs::kURLsToRestoreOnStartup,
+                                base::Value(std::move(startup_urls)));
+
+  // NavigoPlus: on first run, automatically import bookmarks from
+  // whatever browser is currently set as the OS default (Chrome, Edge,
+  // Firefox, etc.) - no user click required. This only flips the "should we
+  // import this item" default; first_run::AutoImport() (already called
+  // unconditionally on every first run) reads this pref to decide what to
+  // pull in. Left at Chromium's default (false) for history/passwords/
+  // autofill/search engines/homepage - bookmarks only, deliberately, since
+  // those are more privacy-sensitive to import without an explicit prompt.
+  registry->SetDefaultPrefValue(prefs::kImportBookmarks, base::Value(true));
+
+  // NavigoPlus: see AddNavigoPlusYahooAdsAllowed() in
+  // browser/profiles/brave_profile_manager.cc.
+  registry->RegisterBooleanPref(
+      brave_shields::prefs::kNavigoPlusYahooAdsAllowedAdded, false);
+
   brave_shields::BraveShieldsWebContentsObserver::RegisterProfilePrefs(
       registry);
 

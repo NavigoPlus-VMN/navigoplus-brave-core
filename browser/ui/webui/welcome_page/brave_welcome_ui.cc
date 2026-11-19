@@ -55,6 +55,19 @@ constexpr webui::LocalizedString kLocalizedStrings[] = {
     {"headerText", IDS_WELCOME_HEADER},
     {"braveWelcomeTitle", IDS_BRAVE_WELCOME_TITLE},
     {"braveWelcomeDesc", IDS_BRAVE_WELCOME_DESC},
+    // NavigoPlus: rendered as two hard lines (joined with <br/> in welcome/index.tsx) to match
+    // a fixed VMN mockup line break instead of relying on CSS auto-wrap.
+    {"braveWelcomeTitleLine1", IDS_BRAVE_WELCOME_TITLE_LINE_1},
+    {"braveWelcomeTitleLine2", IDS_BRAVE_WELCOME_TITLE_LINE_2},
+    {"braveWelcomeDescLine1", IDS_BRAVE_WELCOME_DESC_LINE_1},
+    {"braveWelcomeDescLine2", IDS_BRAVE_WELCOME_DESC_LINE_2},
+    // NavigoPlus: privacy reassurance card shown below "Maybe later" on the first welcome screen.
+    {"braveWelcomePrivacyCardTitle", IDS_BRAVE_WELCOME_PRIVACY_CARD_TITLE},
+    {"braveWelcomePrivacyCardDesc", IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC},
+    {"braveWelcomePrivacyCardDescLine1",
+     IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC_LINE_1},
+    {"braveWelcomePrivacyCardDescLine2",
+     IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC_LINE_2},
     {"braveWelcomeImportSettingsTitle",
      IDS_BRAVE_WELCOME_IMPORT_SETTINGS_TITLE},
     {"braveWelcomeImportSettingsDesc", IDS_BRAVE_WELCOME_IMPORT_SETTINGS_DESC},
@@ -64,6 +77,8 @@ constexpr webui::LocalizedString kLocalizedStrings[] = {
     {"braveWelcomeImportProfilesButtonLabel",
      IDS_BRAVE_WELCOME_IMPORT_PROFILES_BUTTON_LABEL},
     {"braveWelcomeSkipButtonLabel", IDS_BRAVE_WELCOME_SKIP_BUTTON_LABEL},
+    {"braveWelcomeMaybeLaterButtonLabel",
+     IDS_BRAVE_WELCOME_MAYBE_LATER_BUTTON_LABEL},
     {"braveWelcomeBackButtonLabel", IDS_BRAVE_WELCOME_BACK_BUTTON_LABEL},
     {"braveWelcomeNextButtonLabel", IDS_BRAVE_WELCOME_NEXT_BUTTON_LABEL},
     {"braveWelcomeFinishButtonLabel", IDS_BRAVE_WELCOME_FINISH_BUTTON_LABEL},
@@ -172,18 +187,14 @@ BraveWelcomeUI::BraveWelcomeUI(content::WebUI* web_ui, std::string_view name)
 
   // Add managed state information for welcome flow logic
   PrefService* local_state = g_browser_process->local_state();
-  source->AddBoolean(
-      "isWebDiscoveryEnabledManaged",
-#if BUILDFLAG(ENABLE_WEB_DISCOVERY)
-      profile->GetPrefs()->IsManagedPreference(kWebDiscoveryEnabled));
-#else
-      false);
-#endif
+  // NavigoPlus: "true" makes the welcome flow skip the "Want better search
+  // results?" step (Brave Search's Web Discovery Project).
+  source->AddBoolean("isWebDiscoveryEnabledManaged", true);
   source->AddBoolean("isMetricsReportingEnabledManaged",
                      local_state->IsManagedPreference(
                          metrics::prefs::kMetricsReportingEnabled));
-  source->AddBoolean("isP3AEnabledManaged",
-                     local_state->IsManagedPreference(p3a::kP3AEnabled));
+  // NavigoPlus: P3A is forced off; don't offer it in the welcome flow.
+  source->AddBoolean("isP3AEnabledManaged", true);
 
   profile->GetPrefs()->SetBoolean(
       brave_welcome_page::prefs::kHasSeenBraveWelcomePage, true);

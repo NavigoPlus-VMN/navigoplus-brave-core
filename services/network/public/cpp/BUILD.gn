@@ -9,7 +9,7 @@ component("cpp") {
     "//services/network/public/cpp",
   ]
 
-  output_name = "brave_network_cpp"
+  output_name = "navigoplus_network_cpp"
 
   sources = [
     "system_request_handler.cc",

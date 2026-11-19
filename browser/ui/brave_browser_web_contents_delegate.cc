@@ -8,10 +8,12 @@
 #include <utility>
 
 #include "base/check.h"
+#include "brave/browser/navigoplus/navigoplus_new_tab_focus.h"
 #include "brave/browser/ui/brave_browser.h"
 #include "brave/browser/ui/brave_file_select_utils.h"
 #include "brave/browser/ui/split_view/split_view_link_redirect_utils.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/unload_controller.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/render_frame_host.h"
@@ -104,6 +106,18 @@ bool BraveBrowserWebContentsDelegate::ShouldSuppressDialogs(
   return (tab && brave_browser->ShouldIgnoreBeforeUnloadHandlerForTab(
                      tab->GetHandle())) ||
          BrowserWebContentsDelegate::ShouldSuppressDialogs(source);
+}
+
+// NavigoPlus: a tab opened by New Tab or New Window shows a navigoplus.com
+// page instead of chrome://newtab. Focus the address bar on it, as Chromium
+// does for its own New Tab Page.
+bool BraveBrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(
+    content::WebContents* source) {
+  if (BrowserWebContentsDelegate::ShouldFocusLocationBarByDefault(source)) {
+    return true;
+  }
+  return source == browser_->GetTabStripModel()->GetActiveWebContents() &&
+         navigoplus::IsShowingNewTabPage(source);
 }
 
 void BraveBrowserWebContentsDelegate::RunFileChooser(

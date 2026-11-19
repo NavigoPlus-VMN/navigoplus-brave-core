@@ -221,7 +221,7 @@ export const ConnectHardwareWalletPanel = ({ hardwareWalletCode }: Props) => {
 
   React.useEffect(() => {
     // After Panel V2 this is needed to reset the origin
-    // back to brave://wallet-panel.top-chrome/ without any
+    // back to navigoplus://wallet-panel.top-chrome/ without any
     // params. Otherwise hardware authorization will fail.
     history.push('')
   }, [history])

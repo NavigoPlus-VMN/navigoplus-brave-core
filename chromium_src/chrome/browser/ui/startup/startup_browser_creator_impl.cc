@@ -33,8 +33,21 @@ void BraveModifyStartupTabNavigationParams(const StartupTab& tab,
 
 }  // namespace
 
+// NavigoPlus: after the startup window exists, fill it from --np-layout (see
+// brave/browser/ui/startup/navigoplus_startup_layout.h). Hooked on the call
+// right after RestoreOrCreateBrowser() in DetermineURLsAndLaunch(), the only
+// use of this name in the .cc; its header is included first so the
+// declaration is not renamed.
+#include "brave/browser/ui/startup/navigoplus_startup_layout.h"
+#include "chrome/browser/ui/tabs/shared_tab_group_version_upgrade_modal.h"
+
+#define MaybeShowSharedTabGroupVersionOutOfDateModal(BROWSER) \
+  MaybeShowSharedTabGroupVersionOutOfDateModal(BROWSER);      \
+  navigoplus::MaybeApplyStartupLayout(BROWSER, *command_line_, cur_dir_)
+
 #define StartupTabProviderImpl BraveStartupTabProviderImpl
 
 #include <chrome/browser/ui/startup/startup_browser_creator_impl.cc>
 
 #undef StartupTabProviderImpl
+#undef MaybeShowSharedTabGroupVersionOutOfDateModal

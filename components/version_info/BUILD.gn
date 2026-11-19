@@ -29,6 +29,10 @@ process_version("generate_version") {
 # time defines.
 process_version("generate_version_info") {
   template_file = "version_info_values.h.version"
+
+  # NavigoPlus: read chrome/VERSION too, for kNavigoPlusVersion (its
+  # MINOR.BUILD.PATCH), and so a version bump regenerates this header.
+  sources = [ "//chrome/VERSION" ]
   extra_args = [
     "-e",
     "BRAVE_BROWSER_VERSION=\"$brave_version\"",

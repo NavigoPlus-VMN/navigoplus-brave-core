@@ -508,7 +508,7 @@ IN_PROC_BROWSER_TEST_F(TorProfileManagerTest, CanShare) {
 
   BrowserWindowInterface* tor_browser =
       SwitchToTorProfile(browser()->GetProfile(), GetTorLauncherFactory(), 1,
-                         GURL("brave://newtab"));
+                         GURL("navigoplus://newtab"));
   Profile* tor_profile = tor_browser->GetProfile();
 
   auto* tor_contents = tor_browser->tab_strip_model()->GetActiveWebContents();
@@ -521,7 +521,7 @@ IN_PROC_BROWSER_TEST_F(TorProfileManagerTest, CanShare) {
   EXPECT_EQ(false, content::EvalJs(tor_contents, kCheckNavigatorShare));
 
   auto* regular_contents =
-      ui_test_utils::NavigateToURL(browser(), GURL("brave://newtab"));
+      ui_test_utils::NavigateToURL(browser(), GURL("navigoplus://newtab"));
   // Enabled in regular windows (except Linux, where it is not implemented).
   EXPECT_EQ(kDefaultValue,
             content::EvalJs(regular_contents, kCheckNavigatorShare));
@@ -552,7 +552,7 @@ IN_PROC_BROWSER_TEST_F(TorProfileManagerTest, CanWebRTC) {
 
   BrowserWindowInterface* tor_browser =
       SwitchToTorProfile(browser()->GetProfile(), GetTorLauncherFactory(), 1,
-                         GURL("brave://newtab"));
+                         GURL("navigoplus://newtab"));
   Profile* tor_profile = tor_browser->GetProfile();
 
   auto* tor_contents = tor_browser->tab_strip_model()->GetActiveWebContents();
@@ -561,7 +561,7 @@ IN_PROC_BROWSER_TEST_F(TorProfileManagerTest, CanWebRTC) {
   EXPECT_EQ(false, content::EvalJs(tor_contents, kCheckWebRTC));
 
   auto* regular_contents =
-      ui_test_utils::NavigateToURL(browser(), GURL("brave://newtab"));
+      ui_test_utils::NavigateToURL(browser(), GURL("navigoplus://newtab"));
   EXPECT_EQ(true, content::EvalJs(regular_contents, kCheckWebRTC));
 
   EXPECT_CALL(*GetTorLauncherFactory(), KillTorProcess);

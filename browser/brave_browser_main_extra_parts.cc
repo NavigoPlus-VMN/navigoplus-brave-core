@@ -9,6 +9,7 @@
 #include "brave/browser/brave_browser_process_impl.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
+#include "brave/browser/navigoplus/navigoplus_external_settings.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
 #include "brave/components/p3a/p3a_service.h"
 #include "components/metrics/metrics_pref_names.h"
@@ -61,6 +62,11 @@ BraveBrowserMainExtraParts::BraveBrowserMainExtraParts() = default;
 BraveBrowserMainExtraParts::~BraveBrowserMainExtraParts() = default;
 
 void BraveBrowserMainExtraParts::PreProfileInit() {
+  // NavigoPlus: read the partner's external settings file before any profile
+  // registers its homepage defaults or loads its search engines (blocking file
+  // access is still allowed here), and start watching it for changes.
+  navigoplus::StartExternalSettings();
+
   // Early initialize referrals
   g_brave_browser_process->brave_referrals_service();
 

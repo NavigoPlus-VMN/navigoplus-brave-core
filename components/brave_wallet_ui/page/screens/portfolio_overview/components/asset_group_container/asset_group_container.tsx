@@ -210,7 +210,7 @@ export const AssetGroupContainer = (props: Props) => {
   const onStartShieldSync = React.useCallback(async () => {
     if (isPanel && account) {
       openTab(
-        'brave://wallet'
+        'navigoplus://wallet'
           + makeAccountRoute(account, AccountPageTabs.AccountAssetsSub),
       )
       return

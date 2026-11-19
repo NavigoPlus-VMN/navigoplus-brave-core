@@ -10,6 +10,8 @@ static_library("brave_policy") {
     "brave_policy_profile_id.cc",
     "brave_profile_policy_provider.cc",
     "brave_profile_policy_provider.h",
+    "navigoplus_policy_provider.cc",
+    "navigoplus_policy_provider.h",
   ]
 
   deps = [

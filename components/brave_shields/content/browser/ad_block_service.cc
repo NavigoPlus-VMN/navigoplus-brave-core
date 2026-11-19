@@ -25,6 +25,7 @@
 #include "brave/components/brave_shields/content/browser/ad_block_engine.h"
 #include "brave/components/brave_shields/content/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/content/browser/ad_block_localhost_filters_provider.h"
+#include "brave/components/brave_shields/content/browser/ad_block_navigoplus_filters_provider.h"
 #include "brave/components/brave_shields/content/browser/ad_block_subscription_service_manager.h"
 #include "brave/components/brave_shields/core/browser/ad_block_component_filters_provider.h"
 #include "brave/components/brave_shields/core/browser/ad_block_component_service_manager.h"
@@ -252,6 +253,11 @@ AdBlockService::AdBlockService(
             filters_provider_manager_.get());
   }
 
+  // NavigoPlus: always-on built-in rules; see the provider's header.
+  navigoplus_filters_provider_ =
+      std::make_unique<AdBlockNavigoPlusFiltersProvider>(
+          filters_provider_manager_.get());
+
   const bool debug_mode = IsDebugMode();
   if (debug_mode) {
     LOG(WARNING) << "Adblock debug mode is enabled. Extra CPU and memory usage "
@@ -456,6 +462,9 @@ void RegisterPrefsForAdBlockService(PrefRegistrySimple* registry) {
   registry->RegisterStringPref(prefs::kAdBlockCustomFilters, std::string());
   registry->RegisterDictionaryPref(prefs::kAdBlockRegionalFilters);
   registry->RegisterDictionaryPref(prefs::kAdBlockListSubscriptions);
+  // NavigoPlus: see AdBlockSubscriptionServiceManager::LoadSubscriptionServices.
+  registry->RegisterBooleanPref(prefs::kNavigoPlusDefaultSubscriptionsAdded,
+                                false);
   registry->RegisterBooleanPref(prefs::kAdBlockCheckedDefaultRegion, false);
   registry->RegisterBooleanPref(prefs::kAdBlockCheckedAllDefaultRegions, false);
   registry->RegisterBooleanPref(prefs::kAdBlockOnlyModeEnabled, false);

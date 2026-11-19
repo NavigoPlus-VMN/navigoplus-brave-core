@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave გაფართოება",
+    "message": "NavigoPlus გაფართოება",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "თქვენ ათვალიერებთ ამ საიტს Brave-ის კონფიდენციალურობის დაცვის გარეშე. დარწმუნებული ხართ, რომ დაცვა გააქტიურებულია?",
+    "message": "თქვენ ათვალიერებთ ამ საიტს NavigoPlus-ის კონფიდენციალურობის დაცვის გარეშე. დარწმუნებული ხართ, რომ დაცვა გააქტიურებულია?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "საიტები ხშირად იყენებენ ქუქებსა და სკრიპტებს, რომლებიც ცდილობენ თქვენი და თქვენი მოწყობილობის იდენტიფიცირებას (ხშირად ჩასმულია რეკლამებში). მათი მიზანია დაადგინონ, ვინ ხართ და გამოგყვეთ მთელი ინტერნეტის მასშტაბით — თვალყური ადევნონ თქვენს თითოეულ ნაბიჯს. Brave ამ ყველაფერს ბლოკავს, რათა თავისუფლად და უსაფრთხოდ გამოიყენოთ ინტერნეტი, თვალყურის გარეშე.",
+    "message": "საიტები ხშირად იყენებენ ქუქებსა და სკრიპტებს, რომლებიც ცდილობენ თქვენი და თქვენი მოწყობილობის იდენტიფიცირებას (ხშირად ჩასმულია რეკლამებში). მათი მიზანია დაადგინონ, ვინ ხართ და გამოგყვეთ მთელი ინტერნეტის მასშტაბით — თვალყური ადევნონ თქვენს თითოეულ ნაბიჯს. NavigoPlus ამ ყველაფერს ბლოკავს, რათა თავისუფლად და უსაფრთხოდ გამოიყენოთ ინტერნეტი, თვალყურის გარეშე.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Brave-ში დამატება",
+    "message": "NavigoPlus-ში დამატება",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Brave-დან წაშლა",
+    "message": "NavigoPlus-დან წაშლა",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

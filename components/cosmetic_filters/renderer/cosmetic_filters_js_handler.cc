@@ -225,7 +225,7 @@ namespace cosmetic_filters {
 
 // A class to record performance events from content_filter.ts.
 // The events are reported as async traces and/or UMAs and can be retrived by
-// brave://tracing & brave://histograms.
+// navigoplus://tracing & navigoplus://histograms.
 class CosmeticFilterPerfTracker {
  public:
   int OnHandleMutationsBegin() {

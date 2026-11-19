@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/mini_installer/chrome.release b/chrome/installer/mini_installer/chrome.release
-index 037b80488cf24ffe8be09cb4166be618141cdd33..50b0501f6cf38e199fbf2cdbd8041c63ac46c7a7 100644
+index 037b80488cf24ffe8be09cb4166be618141cdd33..3ba40a4637f9d24033c2a5c3c09b643477ad02ea 100644
 --- a/chrome/installer/mini_installer/chrome.release
 +++ b/chrome/installer/mini_installer/chrome.release
 @@ -6,7 +6,7 @@
@@ -7,7 +7,7 @@ index 037b80488cf24ffe8be09cb4166be618141cdd33..50b0501f6cf38e199fbf2cdbd8041c63
  # Chrome Application dir entries, sorted alphabetically.
  #
 -chrome.exe: %(ChromeDir)s\
-+brave.exe: %(ChromeDir)s\
++navigoplus.exe: %(ChromeDir)s\
  chrome_proxy.exe: %(ChromeDir)s\
  #
  # Chrome version dir assembly manifest.
@@ -15,7 +15,7 @@ index 037b80488cf24ffe8be09cb4166be618141cdd33..50b0501f6cf38e199fbf2cdbd8041c63
  #
  # Chrome version dir entries, sorted alphabetically.
  #
-+brave.exe.sig: %(VersionDir)s\
++navigoplus.exe.sig: %(VersionDir)s\
 +brave_vpn_helper.exe: %(VersionDir)s\
 +brave_vpn_wireguard_service.exe: %(VersionDir)s\BraveVpnWireguardService\
 +tunnel.dll: %(VersionDir)s\BraveVpnWireguardService\
@@ -31,7 +31,21 @@ index 037b80488cf24ffe8be09cb4166be618141cdd33..50b0501f6cf38e199fbf2cdbd8041c63
  chrome_elf.dll: %(VersionDir)s\
  chrome_pwa_launcher.exe: %(VersionDir)s\
  chrome_renderer.dll: %(VersionDir)s\
-@@ -73,6 +83,7 @@ IwaKeyDistribution\manifest.json: %(VersionDir)s\IwaKeyDistribution\
+@@ -42,7 +52,12 @@ v8_context_snapshot.bin: %(VersionDir)s\
+ # Sub directories living in the version dir
+ #
+ Extensions\*.*: %(VersionDir)s\Extensions\
+-locales\*.pak: %(VersionDir)s\Locales
++# NavigoPlus: ship only the English (en-US, en-GB) and French UI languages, to keep the
++# installer and update packages small (the other 65 .pak files are ~8 MB compressed).
++# Chromium offers only languages whose .pak is present and otherwise falls back to en-US.
++locales\en-US.pak: %(VersionDir)s\Locales
++locales\en-GB.pak: %(VersionDir)s\Locales
++locales\fr.pak: %(VersionDir)s\Locales
+ 
+ #
+ # VisualElements sub-dir.
+@@ -73,6 +88,7 @@ IwaKeyDistribution\manifest.json: %(VersionDir)s\IwaKeyDistribution\
  
  [HIDPI]
  chrome_200_percent.pak: %(VersionDir)s\

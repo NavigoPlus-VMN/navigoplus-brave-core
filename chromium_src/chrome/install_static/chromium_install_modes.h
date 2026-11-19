@@ -21,9 +21,12 @@ namespace install_static {
 
 // Brand-specific constants and install modes for Brave.
 
-// The brand-specific company name to be included as a component of the install
-// and user data directory paths. May be empty if no such dir is to be used.
-inline constexpr wchar_t kCompanyPathName[] = L"BraveSoftware";
+// NavigoPlus: was "BraveSoftware" (then "VisicomMedia" during the earlier
+// Visicom Media rebrand) - totally isolate this fork's install and
+// user-data directories from any real Brave Browser installed on the same
+// machine (they were previously colliding on the exact same profile
+// directory, silently sharing extensions/settings/history with real Brave).
+inline constexpr wchar_t kCompanyPathName[] = L"NavigoPlus";
 
 // The brand-specific product name to be included as a component of the install
 // and user data directory paths.
@@ -33,7 +36,9 @@ inline constexpr wchar_t kCompanyPathName[] = L"BraveSoftware";
 // side-by-side installation with Brave Browser.
 inline constexpr wchar_t kProductPathName[] = L"Brave-Origin";
 #else
-inline constexpr wchar_t kProductPathName[] = L"Brave-Browser";
+// NavigoPlus: was "Brave-Browser" (then "Visicom-Media-Browser") - see
+// kCompanyPathName above.
+inline constexpr wchar_t kProductPathName[] = L"NavigoPlus-Browser";
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 #else
 // If you change this, then you also need to change occurrences of this string
@@ -261,6 +266,14 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
 #else   // !BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
     // The primary install mode for stable Brave.
+    // NavigoPlus: app identity, ProgIDs, and URL scheme below are changed
+    // from Brave's own values (previously NavigoPlus's) to totally
+    // isolate this fork's Windows-level registration (taskbar/jump-list
+    // identity, file type associations, COM elevator/toast-notification
+    // registration) from a real Brave Browser installed on the same
+    // machine. GUIDs/CLSIDs kept from the NavigoPlus rebrand - they're
+    // opaque identifiers, not brand text, and were already freshly
+    // generated (not derived from Brave's originals) at that time.
     {
         .size = sizeof(InstallConstants),
         .index = STABLE_INDEX,  // The first mode is for stable/beta/dev.
@@ -269,32 +282,44 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
         .install_suffix =
             L"",  // Empty install_suffix for the primary install mode.
         .logo_suffix = L"",  // No logo suffix for the primary install mode.
-        .app_guid = L"{AFE6A462-C574-4B8A-AF43-4CC60DF4563B}",
-        .base_app_name = L"Brave",               // A distinct base_app_name.
-        .base_app_id = L"Brave",                 // A distinct base_app_id.
-        .browser_prog_id_prefix = L"BraveHTML",  // Browser ProgID prefix.
+        .app_guid = L"{FFFEF072-CFF0-440D-9135-F807A0630E69}",
+        .base_app_name = L"NavigoPlus",  // A distinct base_app_name.
+        .base_app_id = L"NavigoPlus",     // A distinct base_app_id.
+        // NavigoPlus: ProgIDs are capped at 39 chars total by Windows
+        // (see ShellUtil::LegalizeNewProgId), and a per-user install appends
+        // a 27-char hash suffix (a dot plus a base32-encoded MD5 of the
+        // user's SID) to this prefix - so the prefix itself must stay <= 12
+        // chars. The original "NavigoPlusHTML"/"NavigoPlusPDF" (14/13 chars)
+        // blew that budget, which hit a NOTREACHED() in
+        // default_protocol_handler_utils_win.cc's GetBrowserProgId() and
+        // crashed the browser the moment "Set as default browser" was
+        // clicked. Shortened to match the safety margin Brave's own prefixes
+        // use (e.g. "BraveHTML" is 9 chars). The user-visible
+        // *_description strings below are unaffected - only this internal
+        // registry key name needed to shrink.
+        .browser_prog_id_prefix = L"NPlusHTML",  // Browser ProgID prefix.
         .browser_prog_id_description =
-            L"Brave HTML Document",  // Browser ProgID description.
-        .direct_launch_url_scheme = "brave-browser",
-        .pdf_prog_id_prefix = L"BravePDF",  // PDF ProgID prefix.
+            L"NavigoPlus HTML Document",  // Browser ProgID description.
+        .direct_launch_url_scheme = "navigoplus-browser",
+        .pdf_prog_id_prefix = L"NPlusPDF",  // PDF ProgID prefix.
         .pdf_prog_id_description =
-            L"Brave PDF Document",  // PDF ProgID description.
+            L"NavigoPlus PDF Document",  // PDF ProgID description.
         .active_setup_guid =
-            L"{AFE6A462-C574-4B8A-AF43-4CC60DF4563B}",  // Active Setup GUID.
-        .toast_activator_clsid = {0x6c9646d,
-                                  0x2807,
-                                  0x44c0,
-                                  {0x97, 0xd2, 0x6d, 0xa0, 0xdb, 0x62, 0x3d,
-                                   0xb4}},  // Toast activator CLSID.
-        .elevator_clsid = {0x576b31af,
-                           0x6369,
-                           0x4b6b,
-                           {0x85, 0x60, 0xe4, 0xb2, 0x3, 0xa9, 0x7a,
-                            0x8b}},  // Elevator CLSID.
-        .elevator_iid = {0xf396861e,
-                         0x0c8e,
-                         0x4c71,
-                         {0x82, 0x56, 0x2f, 0xae, 0x6d, 0x75, 0x9c, 0xe9}},
+            L"{8DC71D12-37C0-4A61-8C48-67A50F6B7B11}",  // Active Setup GUID.
+        .toast_activator_clsid = {0xc595e954,
+                                  0xea6f,
+                                  0x4683,
+                                  {0xa9, 0x7f, 0xbf, 0x27, 0x76, 0x77, 0xad,
+                                   0xfa}},  // Toast activator CLSID.
+        .elevator_clsid = {0x4fcdfc9e,
+                           0x2bc8,
+                           0x411c,
+                           {0x93, 0xba, 0x71, 0x6d, 0x26, 0xf5, 0x8a,
+                            0x9e}},  // Elevator CLSID.
+        .elevator_iid = {0xc0afb394,
+                         0x8c65,
+                         0x4bdb,
+                         {0xa8, 0x4b, 0x1f, 0x04, 0xfe, 0xda, 0xb0, 0x15}},
         .default_channel_name = L"",  // The empty string means "stable".
         .channel_strategy = ChannelStrategy::FLOATING,
         .supports_system_level = true,  // Supports system-level installs.
@@ -305,7 +330,7 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
         .app_icon_resource_id = IDR_MAINFRAME,  // App icon resource id.
         .sandbox_sid_prefix =
             L"S-1-15-2-3251537155-1984446955-2931258699-841473695-1938553385-"
-            L"934012149-",  // App container sid prefix for sandbox.
+            L"934099001-",  // App container sid prefix for sandbox.
     },
     // A secondary install mode for Brave Beta
     {

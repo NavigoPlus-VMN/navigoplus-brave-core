@@ -6,5 +6,11 @@
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 
 declare_args() {
-  enable_email_aliases = !is_ios && !is_android && !is_brave_origin_branded
+  # NavigoPlus: hardcoded off (was !is_ios && !is_android &&
+  # !is_brave_origin_branded, true for this Windows desktop build). Email
+  # Aliases independently forces brave_account::features::IsBraveAccountEnabled()
+  # to true via an OR condition even though kBraveAccount (features.cc) already
+  # defaults to FEATURE_DISABLED_BY_DEFAULT on its own - this is why "Log in or
+  # create a NavigoPlus account" was showing despite that feature flag being off.
+  enable_email_aliases = false
 }

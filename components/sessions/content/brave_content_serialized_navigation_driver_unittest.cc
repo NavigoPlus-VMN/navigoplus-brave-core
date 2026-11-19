@@ -61,7 +61,7 @@ TEST(BraveContentSerializedNavigationDriverTest,
   EXPECT_EQ(std::string(), driver->GetSanitizedPageStateForPickle(&navigation));
 }
 
-// Tests that restored brave:// pages are converted to chrome://
+// Tests that restored navigoplus:// pages are converted to chrome://
 TEST(BraveContentSerializedNavigationDriverTest,
      SanitizeConvertsBraveVirtualUrlToChrome) {
   ContentSerializedNavigationDriver* driver =
@@ -71,7 +71,7 @@ TEST(BraveContentSerializedNavigationDriverTest,
 
   // Check encoded data is not empty but clean state only with url info for
   // chrome overridable url by extension.
-  navigation.set_virtual_url(GURL("brave://flags"));
+  navigation.set_virtual_url(GURL("navigoplus://flags"));
   driver->Sanitize(&navigation);
   EXPECT_EQ(GURL("chrome://flags"), navigation.virtual_url());
 }

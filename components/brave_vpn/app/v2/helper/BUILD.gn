@@ -32,7 +32,7 @@ if (is_win) {
 }
 
 executable("helper") {
-  output_name = "brave_vpn_helper_app"
+  output_name = "navigoplus_vpn_helper_app"
 
   configs += [ "//build/config/compiler:wexit_time_destructors" ]
   sources = [ "main.cc" ]

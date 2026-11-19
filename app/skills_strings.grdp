@@ -34,7 +34,7 @@
     Manage your custom workflows powered by
   </message>
   <message name="IDS_SKILLS_SIDEBAR_FOOTER_BRANDING" desc="The branding text 'Gemini in Brave' displayed in the sidebar footer">
-    Gemini in Brave
+    Gemini in NavigoPlus
   </message>
 
   <!-- chrome://skills error page -->
@@ -42,10 +42,10 @@
     Skills aren't available
   </message>
   <message name="IDS_SKILLS_ERROR_PAGE_DESCRIPTION" desc="Description of the error page that occurs when chrome://skills is not accessible because Glic is not enabled">
-    To use Skills, sign in to Brave with a Brave account that has Gemini in Brave enabled
+    To use Skills, sign in to NavigoPlus with a NavigoPlus account that has Gemini in NavigoPlus enabled
   </message>
   <message name="IDS_SKILLS_DISABLED_ERROR_PAGE_DESCRIPTION" desc="Description of the error page that occurs when chrome://skills is disabled by the settings toggle">
-    The Skills feature is currently disabled. Update your Brave Settings to get started.
+    The Skills feature is currently disabled. Update your NavigoPlus Settings to get started.
   </message>
   <message name="IDS_SKILLS_REMOTE_AUTHORITY_UNREACHABLE_DESCRIPTION" desc="Description of the error page that occurs when the remote guest skills webview cannot load or be reached.">
     We're having trouble connecting to the server. Please try again later.
@@ -54,7 +54,7 @@
     Go to Settings
   </message>
   <message name="IDS_SKILLS_SIGN_IN_TO_CHROME" desc="Label of the button that prompts the user to sign in to Brave on the Skills error page.">
-    Sign in to Brave
+    Sign in to NavigoPlus
   </message>
   <message name="IDS_SKILLS_NO_SEARCH_RESULT_TITLE" desc="Title of the page that occurs when chrome://skills has no search results">
     No search results
@@ -141,7 +141,7 @@
     <ph name="MAX_CHARS">$1<ex>20,000</ex></ph> character limit reached
   </message>
   <message name="IDS_SKILLS_DIALOG_ACCOUNT_INFO" desc="Text for account info in the skills dialog">
-    Your skills get saved to your Brave sync chain,
+    Your skills get saved to your NavigoPlus sync chain,
   </message>
   <message name="IDS_SKILLS_DIALOG_SAVE_ERROR" desc="Error message for saving a skill">
     Unable to save. Try again

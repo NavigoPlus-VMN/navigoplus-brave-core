@@ -157,12 +157,15 @@ AdBlockComponentServiceManager::AdBlockComponentServiceManager(
   // without DAT cache, the pre-existing startup-suppression flag is
   // sufficient and we want to avoid changing behavior for users not on
   // the new path.
-  if (base::FeatureList::IsEnabled(features::kAdblockDATCache)) {
-    default_gate_ = std::make_unique<ComponentProvidersGate>(
-        true, filters_provider_manager_);
-    additional_gate_ = std::make_unique<ComponentProvidersGate>(
-        false, filters_provider_manager_);
-  }
+  //
+  // NavigoPlus: the gates are never created. They open only once the filter
+  // list catalog has loaded, and that catalog is a Brave component, served
+  // only by Brave's component server, which refuses this fork (HTTP 403). With
+  // the gates in place neither engine was ever built, so even directly
+  // downloaded subscription lists (EasyList, EasyPrivacy) blocked nothing.
+  // Without them the engines build from whatever providers are ready, as on
+  // iOS, where the DAT cache feature is off. OnFilterListCatalogLoaded()
+  // already treats the gates as optional.
 
   catalog_provider_->LoadFilterListCatalog(
       base::BindOnce(&AdBlockComponentServiceManager::OnFilterListCatalogLoaded,

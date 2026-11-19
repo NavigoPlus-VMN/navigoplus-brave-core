@@ -19,7 +19,7 @@ declare_args() {
   sparkle_eddsa_private_key = ""
   sparkle_eddsa_public_key = ""
 
-  brave_product_name = "brave"
+  brave_product_name = "navigoplus"
   brave_exe = ""
   target_android_output_format = ""
   brave_android_keystore_path = "."
@@ -129,20 +129,22 @@ if (is_win) {
     _arch = "32"
   }
 
-  brave_installer_exe = "brave_installer.exe"
-  brave_stub_installer_exe = "Brave$_product_brand$_channel" +
+  # NavigoPlus: all installer exe name variables below use the NavigoPlus
+  # brand prefix for consistency (a few were previously missed).
+  brave_installer_exe = "navigoplus_installer.exe"
+  brave_stub_installer_exe = "NavigoPlus$_product_brand$_channel" +
                              "Setup$_arch$brave_underline_full_version.exe"
   brave_untagged_stub_installer_exe =
-      "Brave${_product_brand}Untagged$_channel" +
+      "NavigoPlus${_product_brand}Untagged$_channel" +
       "Setup$_arch$brave_underline_full_version.exe"
   brave_standalone_installer_exe =
-      "Brave${_product_brand}Standalone$_channel" +
+      "NavigoPlus${_product_brand}Standalone$_channel" +
       "Setup$_arch$brave_underline_full_version.exe"
   brave_silent_installer_exe =
-      "Brave${_product_brand}StandaloneSilent$_channel" +
+      "NavigoPlus${_product_brand}StandaloneSilent$_channel" +
       "Setup$_arch$brave_underline_full_version.exe"
   brave_untagged_installer_exe =
-      "Brave${_product_brand}StandaloneUntagged$_channel" +
+      "NavigoPlus${_product_brand}StandaloneUntagged$_channel" +
       "Setup$_arch$brave_underline_full_version.exe"
 } else if (is_mac) {
   brave_exe = "$chrome_product_full_name.app"

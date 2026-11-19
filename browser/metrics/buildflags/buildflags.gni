@@ -4,5 +4,16 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 declare_args() {
-  enable_crash_dialog = !is_android && is_official_build
+  # NavigoPlus: unconditionally disabled (was !is_android && is_official_build).
+  # The crash-report opt-in dialog asked users to send diagnostics that, per the
+  # upstream Brave crash_reporter_client.cc override, upload to Brave's own
+  # server (cr.brave.com) - not anywhere NavigoPlus/VMN can see. Rather than
+  # show a consent dialog for a destination that isn't ours, disable the ask
+  # entirely until a NavigoPlus-owned crash-collection endpoint exists. See
+  # also the upload-URL override in
+  # chromium_src/components/crash/core/app/crash_reporter_client.cc, which is
+  # hardcoded to empty independently of this flag - that's the actual kill
+  # switch for any upload; this flag only controls whether the (now moot) ask
+  # dialog is shown.
+  enable_crash_dialog = false
 }

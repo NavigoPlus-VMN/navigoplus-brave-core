@@ -9,7 +9,7 @@
 namespace email_aliases {
 
 inline constexpr char kEmailAliasesSettingsURL[] =
-    "brave://settings/email-aliases";
+    "navigoplus://settings/email-aliases";
 
 }  // namespace email_aliases
 

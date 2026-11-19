@@ -6,55 +6,25 @@
 #include "brave/common/extensions/brave_extensions_client.h"
 
 #include <string>
-#include <vector>
 
 #include "base/check_is_test.h"
 #include "base/command_line.h"
-#include "base/strings/string_split.h"
-#include "base/strings/string_util.h"
 #include "brave/components/skus/common/skus_utils.h"
-#include "components/component_updater/component_updater_switches.h"
 #include "extensions/common/extension_urls.h"
 
 namespace extensions {
-
-namespace {
-
-std::string ParseUpdateUrlHost(std::string options) {
-  std::vector<std::string> flags = base::SplitString(
-      options, ",", base::KEEP_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
-
-  for (const auto& flag : flags) {
-    std::vector<std::string> values = base::SplitString(
-        flag, "=", base::KEEP_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
-
-    if (values.size() != 2) {
-      continue;
-    }
-
-    std::string name = base::ToLowerASCII(values[0]);
-    std::string value = values[1];
-
-    if (name == "url-source") {
-      return value;
-    }
-  }
-
-  return "";
-}
-
-}  // namespace
 
 BraveExtensionsClient::BraveExtensionsClient() = default;
 
 void BraveExtensionsClient::InitializeWebStoreUrls(
     base::CommandLine* command_line) {
-  if (command_line->HasSwitch(switches::kComponentUpdater)) {
-    webstore_update_url_ = GURL(ParseUpdateUrlHost(
-        command_line->GetSwitchValueASCII(switches::kComponentUpdater)));
-  } else {
-    webstore_update_url_ = extension_urls::GetDefaultWebstoreUpdateUrl();
-  }
+  // Upstream Brave rewrites the webstore update URL to their own
+  // go-updater.brave.com proxy (via the --component-updater=url-source=
+  // switch appended in BraveMainDelegate::PostEarlyInitialization). That
+  // proxy requires a production brave_services_key to authenticate and is
+  // not available to this fork, so Chrome Web Store installs/updates must
+  // go to the real, public Google endpoint instead.
+  webstore_update_url_ = extension_urls::GetDefaultWebstoreUpdateUrl();
   ChromeExtensionsClient::InitializeWebStoreUrls(command_line);
 }
 

@@ -10,7 +10,9 @@
 
 namespace {
 
-constexpr char kBraveBrandNameForCHUA[] = "Brave";
+// NavigoPlus: renamed from "Brave" so navigator.userAgentData.brands
+// (Sec-CH-UA) reports this fork's own name to websites.
+constexpr char kBraveBrandNameForCHUA[] = "NavigoPlus";
 
 }  // namespace
 

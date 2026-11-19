@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "components/prefs/pref_service.h"
+#include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "components/search_engines/template_url.h"
 #include "components/search_engines/template_url_data_util.h"
 #include "components/search_engines/template_url_service.h"
@@ -118,10 +119,29 @@ void BravePrivateNewTabPageHandler::GoToBraveSearch(const std::string& input,
                                                     bool open_new_tab) {
   CHECK(profile_);
 
-  auto provider_data = TemplateURLDataFromPrepopulatedEngine(
-      profile_->IsTor() ? TemplateURLPrepopulateData::brave_search_tor
-                        : TemplateURLPrepopulateData::brave_search);
-  auto t_url = std::make_unique<TemplateURL>(*provider_data);
+  // NavigoPlus: this search box previously always searched via
+  // TemplateURLPrepopulateData::brave_search regardless of the private
+  // window's actual configured default search engine (set to Yahoo by
+  // SetBraveAsDefaultPrivateSearchProvider() in
+  // browser/search_engines/search_engine_provider_util.cc) - a fifth,
+  // independent "private search" mechanism nobody had noticed used a
+  // hardcoded destination instead of going through TemplateURLService like
+  // the omnibox does. Use the profile's real default search provider
+  // instead so this box actually respects the configured default. Tor mode
+  // keeps its own dedicated brave_search_tor engine untouched - that's a
+  // deliberate, separate choice from the regular private-window default.
+  std::unique_ptr<TemplateURL> t_url;
+  if (profile_->IsTor()) {
+    auto provider_data = TemplateURLDataFromPrepopulatedEngine(
+        TemplateURLPrepopulateData::brave_search_tor);
+    t_url = std::make_unique<TemplateURL>(*provider_data);
+  } else {
+    auto* service = TemplateURLServiceFactory::GetForProfile(profile_);
+    CHECK(service);
+    const TemplateURL* default_provider = service->GetDefaultSearchProvider();
+    CHECK(default_provider);
+    t_url = std::make_unique<TemplateURL>(default_provider->data());
+  }
   SearchTermsData search_terms_data;
 
   auto url = GURL(t_url->url_ref().ReplaceSearchTerms(
@@ -159,7 +179,7 @@ void BravePrivateNewTabPageHandler::GoToBraveSupport() {
     web_contents = web_contents_;
 
   web_contents->OpenURL(
-      content::OpenURLParams(GURL("https://support.brave.app/"),
+      content::OpenURLParams(GURL("https://www.navigoplus.com/"),
                              content::Referrer(),
                              WindowOpenDisposition::NEW_FOREGROUND_TAB,
                              ui::PageTransition::PAGE_TRANSITION_LINK, false),

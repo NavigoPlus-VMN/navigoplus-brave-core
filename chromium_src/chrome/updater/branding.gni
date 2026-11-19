@@ -11,102 +11,128 @@
 # So we define our values in a scope here, then use forward_variables_from(...)
 # in upstream's .gni file to apply the changes from this scope.
 
-import("//brave/components/brave_origin/buildflags/buildflags.gni")
+# NavigoPlus: every value below is NavigoPlus's own (2026-11-04), replacing
+# Brave's. The updater is NavigoPlus's auto-updater (Chromium's "Omaha 4"
+# updater, built as UpdaterSetup.exe / updater.exe). Its registry root is
+# Software\NavigoPlus\Update\ (from updater_company_short_name), which must
+# match install_static/install_modes.cc and installer/util/
+# google_update_constants.cc. Every COM class/interface GUID, app id and mutex
+# was freshly generated so NavigoPlus's updater can never answer to (or take
+# over) a real Brave or Chrome updater installed on the same PC. This includes
+# the few GUIDs Brave's version left at upstream Chromium's values. The
+# browser's own update client (google_update_win.cc, upgrade_util_win.cc)
+# uses the IDL generated from these same values, so browser and updater always
+# agree. Crash upload and event logging are off (empty URLs).
+
 import("//build/config/chrome_build.gni")
 import("//build/util/branding.gni")
 
 brave_updater_branding = {
-  browser_name = "Brave"
+  browser_name = "NavigoPlus"
   browser_product_name = chrome_product_full_name
-  crash_product_name = "BraveUpdater"
-  crash_upload_url = "https://cr.brave.com"
-  help_center_url = "https://support.brave.app/hc/sections/360003286112"
-  updater_company_full_name = "Brave Software, Inc"
-  updater_company_short_name = "BraveSoftware"
-  updater_company_short_name_uppercase = "BRAVESOFTWARE"
-  updater_copyright = "Copyright 2024 The Brave Authors. All rights reserved."
-  updater_product_full_name = "BraveUpdater"
-  mac_team_identifier = "KL8N8XSYF4"
+  crash_product_name = "NavigoPlusUpdater"
+  crash_upload_url = ""
+  help_center_url = "https://navigoplus.com/"
+  app_logo_url = ""
+  updater_company_full_name = "NavigoPlus"
+  updater_company_short_name = "NavigoPlus"
+  updater_company_short_name_lowercase = "navigoplus"
+  updater_company_short_name_uppercase = "NAVIGOPLUS"
+  updater_copyright = "Copyright 2026 NavigoPlus. All rights reserved."
+  updater_product_full_name = "NavigoPlusUpdater"
+  updater_product_full_name_dashed_lowercase = "navigoplus-updater"
+  updater_product_full_display_name = "NavigoPlus Updater"
+  updater_metainstaller_name = "NavigoPlus Installer"
+  updater_event_logging_url = ""
   grdfile_name = "brave_strings"
 
-  # The updater (Omaha 4) is shared between Brave Browser and Brave Origin.
-  # It manages multiple applications, so we don't need separate updater
-  # installations - just different app registrations within the same updater.
-  # The following vars are intentionally the same for both brands:
-  keystone_app_name = "BraveSoftwareUpdate"
-  keystone_bundle_identifier = "com.brave.Keystone"
-  mac_updater_bundle_identifier = "com.brave.BraveUpdater"
-  privileged_helper_bundle_name = "BraveUpdaterPrivilegedHelper"
-  updater_app_icon_path = "//brave/app/theme/brave/mac/app.icns"
-
-  # Brave Origin uses a separate browser bundle identifier for side-by-side
-  # installation with Brave Browser.
-  if (is_brave_origin_branded) {
-    mac_browser_bundle_identifier = "com.brave.Browser.origin"
-  } else {
-    mac_browser_bundle_identifier = "com.brave.Browser"
-  }
+  # macOS-only values (NavigoPlus ships on Windows only); rebranded anyway so
+  # nothing Brave-named is left in the scope.
+  mac_team_identifier = "PLACEHOLDER"
+  keystone_app_name = "NavigoPlusSoftwareUpdate"
+  keystone_bundle_identifier = "com.navigoplus.Keystone"
+  mac_browser_bundle_identifier = "com.navigoplus.Browser"
+  mac_updater_bundle_identifier = "com.navigoplus.NavigoPlusUpdater"
+  privileged_helper_bundle_name = "NavigoPlusUpdaterPrivilegedHelper"
   privileged_helper_name =
       "${mac_browser_bundle_identifier}.UpdaterPrivilegedHelper"
+  updater_app_icon_path = "//brave/app/theme/brave/mac/app.icns"
 
-  # The following values come from our Omaha 3 implementation:
-  legacy_service_name_prefix = "brave"
-  UpdaterLegacyLibGUID = "6FF4F468-0B5A-4878-ACEB-86263DAAD877"
-  GoogleUpdate3WebUserClassGUID = "2F78AECB-0A7F-4474-89D5-C325293DE960"
-  GoogleUpdate3WebSystemClassGUID = "00B16F95-319A-4F01-AC81-CE69B8F4E387"
-  GoogleUpdate3WebServiceClassGUID = "3A9D7221-2278-41DD-930B-C2356B7D3725"
-  PolicyStatusUserClassGUID = "02FA9A9C-3856-48A8-A62B-F898C64E45C5"
-  PolicyStatusSystemClassGUID = "598BBE98-5919-4392-B62A-50D7115F10A3"
-  ProcessLauncherClassGUID = "4C3BA8F3-1264-4BDB-BB2D-CA44734AD00D"
-  IAppVersionWebGUID = "35A4470F-5EEC-4715-A2DC-6AA9F8E21183"
-  ICurrentStateGUID = "E6836CFF-5949-44BC-B6BE-9C8C48DD8D97"
-  IGoogleUpdate3WebGUID = "C9190589-ECEC-43F8-8AEC-62496BB87B26"
-  IAppBundleWebGUID = "852A0F87-D117-4B7C-ABA9-2F76D91BCB9D"
-  IAppWebGUID = "FB43AAD0-DDBA-4D01-A3E0-FAB100E7926B"
-  IAppCommandWebGUID = "19F4616B-B7DD-4B3F-8084-C81C5C77AAA4"
-  IPolicyStatusGUID = "10DB7BD5-BD0B-4886-9705-174203FE0ADA"
-  IPolicyStatus2GUID = "EFF9CA12-4CD3-474B-B881-CDE1D92F1996"
-  IPolicyStatus3GUID = "C974F2DD-CFB8-4466-8E6D-96ED901DAACA"
-  IPolicyStatusValueGUID = "931E73FD-D487-4458-AA08-1FF41413377B"
-  IProcessLauncherGUID = "70E5ECF5-2CA7-4019-9B23-916789A13C2C"
-  IProcessLauncher2GUID = "D5627FC9-E2F0-484B-89A4-5DACFE7FAAD3"
-  if (is_mac) {
-    # Mirror upstream:
-    legacy_google_update_appid = keystone_bundle_identifier
-  } else {
-    legacy_google_update_appid = "{B131C935-9BE6-41DA-9599-1F776BEB8019}"
-  }
+  # NavigoPlus: update packages (CRX3) must be signed by NavigoPlus's own CRX
+  # key: base64 SHA-256 of D:\NavigoPlus_keys\update_signing\
+  # navigoplus_crx_public.der (CRX id nhphjhbhghnkepjjpjommfpkicecliel).
+  # Enforced as a required key by components/update_client/unpacker.cc; the
+  # matching verifier format is set in chromium_src/chrome/updater/
+  # external_constants_default.cc (CRX3, not Google/Brave publisher proof).
+  crx_pkhash = "1/eXF2faT5n57MX6gkK4Syk7w3fZY7nXOkpts5DQmKI="
 
-  # These constants are defined upstream, but not in Omaha 3. Their values
-  # were randomly generated to make sure our GUIDs do not clash with upstream:
-  updater_appid = "{72cffe90-7630-4699-85ef-e1ca7199f29c}"
-  qualification_appid = "{912564a7-d68a-4db7-9c0c-9053037b0c96}"
-  prefs_access_mutex = "{102CE911-5DF8-471E-98DD-7EA671821241}"
-  setup_mutex_prefix = "{96CFCDD9-360E-4F0B-A133-A4495C726440}"
-  IAppVersionWebUserGUID = "B1FC3654-D8D0-466C-A048-A9DCB7ADB1F3"
-  IAppVersionWebSystemGUID = "69F71AD3-C3AE-45C1-A39B-35E013BB162A"
-  ICurrentStateUserGUID = "AEA2D927-1846-45D3-BA0A-AEC6B13A663D"
-  ICurrentStateSystemGUID = "DC2BD9D2-0933-4775-B13B-2EFBD927BD23"
-  IGoogleUpdate3WebUserGUID = "D9D17688-1005-4BA6-9A49-E7BB21383A95"
-  IGoogleUpdate3WebSystemGUID = "542FDCA9-D22F-458C-823A-35C268A7D7D4"
-  IAppBundleWebUserGUID = "BDC213E1-5D1B-4573-B271-F4FEF558BCB8"
-  IAppBundleWebSystemGUID = "AFDC61C3-CF90-4111-BB47-CFB493F39650"
-  IAppWebUserGUID = "0C1FE5B1-C4D8-433D-942F-85C2F1D6BAC1"
-  IAppWebSystemGUID = "A503E901-FA2B-4CCF-A127-C3ED8E1007B3"
-  IAppCommandWebUserGUID = "2060892B-2104-4D2D-84BE-0D8519ABA2A3"
-  IAppCommandWebSystemGUID = "236890BC-E89C-4540-8B37-BA2DE9239D90"
-  IPolicyStatusUserGUID = "6A158B68-78AD-4269-A589-1AFE9442B029"
-  IPolicyStatusSystemGUID = "F5AD0205-0CBC-470F-96BC-8986DCBF4591"
-  IPolicyStatus2UserGUID = "20643077-D0AC-4C46-97E6-31C364B726AB"
-  IPolicyStatus2SystemGUID = "047DE128-B634-4C05-A18E-756AA4C8C409"
-  IPolicyStatus3UserGUID = "A3335B17-1DEE-45DB-A2DF-357942F04DE7"
-  IPolicyStatus3SystemGUID = "F7F9F3E7-4EAF-41B4-901F-250B8EBA8D6C"
-  IPolicyStatusValueUserGUID = "63107867-A897-46C3-AC56-89A07C0A2044"
-  IPolicyStatusValueSystemGUID = "2592AA42-E23E-43C8-829A-46ECE27A5AA3"
+  # The browser's app id with the updater: the NavigoPlus stable install
+  # mode's app_guid (chromium_install_modes.h).
+  browser_appid = "{FFFEF072-CFF0-440D-9135-F807A0630E69}"
+
+  # Freshly generated (2026-11-04):
+  updater_appid = "{c64f2af2-749d-466c-a848-cc6ccd372c3b}"
+  qualification_appid = "{a5731000-f683-4ec1-89a1-a8c77cef6e0e}"
+  platform_experience_helper_appid = "{ca7b6cca-4917-4c1d-adca-629a48127848}"
+  legacy_google_update_appid = "{292A9D91-FF65-4A4D-8E4E-C7FF9EFB063E}"
+  legacy_service_name_prefix = "navigoplus"
+  prefs_access_mutex = "{7051C2B6-F9BE-4F15-9DA7-EC86AF5FE055}"
+  setup_mutex_prefix = "{7A8504B2-66D5-496F-940D-682965516BB6}"
+
+  UpdaterLegacyLibGUID = "32256E5B-E02A-41C8-89F0-698A9A1FE5E1"
+  GoogleUpdate3WebUserClassGUID = "50A66827-C75D-430D-B65F-D56FEFFA4832"
+  GoogleUpdate3WebSystemClassGUID = "8824A6DF-43E8-4050-B3F8-502A579ADA17"
+  GoogleUpdate3WebServiceClassGUID = "69D20DC9-1FE7-48FA-ADF3-52232DC8EBE5"
+  PolicyStatusUserClassGUID = "D204A075-38FB-43DF-81AB-1FE1958B5FCD"
+  PolicyStatusSystemClassGUID = "64702EA8-8C3A-4CE7-B6A9-D66EEECFD5BA"
+  ProcessLauncherClassGUID = "62A3D9A2-3CF9-4509-AB75-E74EAE5B4F91"
+  IAppVersionWebGUID = "1B1223BF-75CC-4DB5-937D-8B592BB3BFE8"
+  IAppVersionWebUserGUID = "4AC7EC0A-8B94-4688-A1C5-190E88459EB5"
+  IAppVersionWebSystemGUID = "B91FFEA6-8B18-4C02-81FD-DD421D672A95"
+  ICurrentStateGUID = "F2A5AE0A-63FB-4720-AF99-5156DB32107E"
+  ICurrentStateUserGUID = "BD19E0CC-6159-4A3B-91EF-43F8D8004DE2"
+  ICurrentStateSystemGUID = "F115C078-137D-4C70-BE0E-175069D34613"
+  IGoogleUpdate3WebGUID = "307052C8-F2BE-4669-9FDD-03F144334E67"
+  IGoogleUpdate3WebUserGUID = "048AD3ED-B20B-4AF0-8343-87A6162C1CFE"
+  IGoogleUpdate3WebSystemGUID = "839C6C0D-0155-4C91-B2CC-60DF1A5E7E09"
+  IAppBundleWebGUID = "B9BE1E38-CA82-424B-9A55-CAFA9528EE41"
+  IAppBundleWebUserGUID = "A245FF63-6A3C-4722-94BD-D6D27AFF423F"
+  IAppBundleWebSystemGUID = "35A9963E-FC5E-42CB-BF45-BFBF43FD61DD"
+  IAppWebGUID = "77EA3688-0846-4EA7-8E06-70E321ADF916"
+  IAppWebUserGUID = "FBC66DE7-3E61-4785-81ED-AFDDC6F841C8"
+  IAppWebSystemGUID = "C80F0678-FFAE-437C-82DB-FB3CFAC52055"
+  IAppCommandWebGUID = "8AD9F5B4-E6CE-4AAC-9E3A-1DB6C68F361F"
+  IAppCommandWebUserGUID = "78FC0E3A-2103-4175-80D3-A69AD0FFC7C2"
+  IAppCommandWebSystemGUID = "68F28662-C959-4722-91E7-932D66EB9863"
+  IPolicyStatusGUID = "E5291478-EAF7-4565-8330-61ADA9105752"
+  IPolicyStatusUserGUID = "3B3D2C37-4614-40E9-B720-637B38D830DC"
+  IPolicyStatusSystemGUID = "5374F35E-2F81-4382-8A87-A703DDAC995A"
+  IPolicyStatus2GUID = "BB6FA1CF-EB00-43EF-B673-137EB8583D6D"
+  IPolicyStatus2UserGUID = "666E13ED-DB38-4D73-B0B9-0E2D6B528D5B"
+  IPolicyStatus2SystemGUID = "11BEFC69-5697-4839-857E-D2DFFC13DF42"
+  IPolicyStatus3GUID = "B87132E5-2F0D-429A-A27B-59D45A86ACD7"
+  IPolicyStatus3UserGUID = "D9AF6BF0-5A42-42F3-90EA-39D41184149C"
+  IPolicyStatus3SystemGUID = "6C19AC8E-D7B3-4A1F-B489-C5C62CB8F012"
+  IPolicyStatus4GUID = "B0BB6DC0-67D9-4695-B9E5-5E0BA489DC48"
+  IPolicyStatus4UserGUID = "67A1410A-DB4F-41FF-A0C0-F8493C16737D"
+  IPolicyStatus4SystemGUID = "DC539490-142B-44EE-A5F5-85F7720BC641"
+  IPolicyStatusValueGUID = "708690D0-27F6-453F-9025-9F9C9154BF22"
+  IPolicyStatusValueUserGUID = "F000612B-D2E7-4BF9-A97C-00D257803A3F"
+  IPolicyStatusValueSystemGUID = "86A5665E-0B43-41F5-AA09-900C5629765E"
+  IProcessLauncherGUID = "52109C97-F8C9-404C-B58C-1F294B436A19"
+  IProcessLauncherSystemGUID = "C1B49C39-3C2E-4E39-BE8A-81F5DBE9DD5A"
+  IProcessLauncher2GUID = "2EB94CF5-F6E4-40E2-A077-18E1C7E6A3D5"
+  IProcessLauncher2SystemGUID = "5265A088-8429-4D64-A51C-7E72BA15543C"
 
   declare_args() {
-    # Omaha 4 update server:
-    update_check_url =
-        "https://updates.bravesoftware.com/prod/service/update2/json"
+    # NavigoPlus update server (Omaha 4 JSON protocol, CUP-signed answers):
+    # tools/update_server/node/server.js behind nginx on VMN's Linux host
+    # navigoplus.mystartcdn.com (host decided 2026-11-11, before the first
+    # release; it replaced update.navigoplus.com). This URL is compiled into
+    # every shipped updater and can never change for installed users; it must
+    # equal tools/update_server/production.json in the project repo (test
+    # S-UPDATE-HOST). out/Dev overrides it in args.gn with the local test server
+    # (http://127.0.0.1:8789/...).
+    update_check_url = "https://navigoplus.mystartcdn.com/service/update2/json"
   }
 }

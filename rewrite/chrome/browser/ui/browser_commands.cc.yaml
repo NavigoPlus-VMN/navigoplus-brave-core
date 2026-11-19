@@ -16,13 +16,44 @@ substitutions:
       return_if: 'BraveMaybeHandleReloadBypassingCache(browser)'
 
   - description:
-      Replace chrome::kChromeUISplitViewNewTabPageURL to kChromeUINewTabURL in
-      NewSplitTab(). We don't want to have a separate NTP URL for split view.
+      Rename OpenEmptyWindow's definition to OpenEmptyWindow_ChromiumImpl so
+      Brave's override (which opens NavigoPlus's homepage instead of the
+      New Tab Page) is used by other internal callers in this file (e.g.
+      NewEmptyWindow), not just external callers.
+    regex:
+      re_pattern: (BrowserWindowInterface\* OpenEmptyWindow)\(
+      replace: \1_ChromiumImpl(
+
+  - description:
+      Rename NewTab's definition to NewTab_ChromiumImpl so Brave's override
+      (which opens NavigoPlus's homepage instead of the New Tab Page for
+      the New Tab button/Ctrl+T) is used by other internal callers in this
+      file (e.g. CreateNewTabGroup), not just external callers.
+    regex:
+      re_pattern: (content::WebContents& NewTab)\(
+      replace: \1_ChromiumImpl(
+
+  - description: |
+      NavigoPlus: open a new split view's second pane on the NavigoPlus
+      homepage, by replacing NewSplitTab()'s whole `new_tab_url` initializer
+      with a call to NavigoPlusSplitViewNewTabURL(), which is defined in
+      chromium_src/chrome/browser/ui/browser_commands.cc.
+
+      This supersedes brave's own rule here, which only swapped
+      kChromeUISplitViewNewTabPageURL for kChromeUINewTabURL because brave does
+      not want a separate split-view NTP. That covered one branch of upstream's
+      ternary; the other branch (a window with a single tab) still opened the
+      regular New Tab Page. Replacing the whole initializer covers both, and
+      still never uses the split-view NTP, so brave's intent is preserved.
+
+      Chromium 155 wraps the initializer onto the next line after `=`, hence
+      `=\s*` rather than `= `. Written against pristine upstream text, which is
+      what plaster evaluates. `[^}]` keeps the match inside NewSplitTab's own body.
     regex:
       re_pattern: |-
-        (void NewSplitTab\(.*?)(chrome::kChromeUISplitViewNewTabPageURL)(.*?^})
-      re_flags: [DOTALL, MULTILINE]
-      replace: \1chrome::kChromeUINewTabURL\3
+        (void NewSplitTab\([^}]*?)const GURL new_tab_url =\s*[^;]*;
+      replace: |-
+        \1const GURL new_tab_url = NavigoPlusSplitViewNewTabURL(browser);
 
   - description:
       Nullify toast controller in CloseTab() not to show toast when closing a

@@ -66,6 +66,7 @@ source_set("lib") {
 }
 
 executable("brave_vpn_helper") {
+  output_name = "navigoplus_vpn_helper"
   sources = [
     "brave_vpn_helper_crash_reporter_client.cc",
     "brave_vpn_helper_crash_reporter_client.h",

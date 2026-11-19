@@ -41,6 +41,7 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/defaults.h"
 #include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/ui/actions/actions_util.h"
 #include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -385,6 +386,40 @@ void BraveToolbarView::Init() {
           browser()->GetFeatures().sidebar_controller(), profile->GetPrefs()),
       *GetIndexOf(app_menu_button_) - 1);
   SetBraveButtonFlexBehavior(side_panel_);
+
+  // NavigoPlus: always-visible "New Private Window" shortcut next to the
+  // Sidebar toggle, so users don't have to open the app menu for it.
+  new_private_window_button_ = AddChildViewAt(
+      std::make_unique<ToolbarButton>(base::BindRepeating(
+          callback, browser_, IDC_NEW_INCOGNITO_WINDOW)),
+      *GetIndexOf(app_menu_button_) - 1);
+  new_private_window_button_->SetVectorIcon(kLeoWindowTabPrivateIcon);
+  new_private_window_button_->SetTooltipText(
+      chrome::GetCleanTitleAndTooltipText(
+          l10n_util::GetStringUTF16(IDS_NEW_INCOGNITO_WINDOW)));
+  new_private_window_button_->GetViewAccessibility().SetName(
+      chrome::GetCleanTitleAndTooltipText(
+          l10n_util::GetStringUTF16(IDS_NEW_INCOGNITO_WINDOW)));
+  SetBraveButtonFlexBehavior(new_private_window_button_);
+
+  // NavigoPlus: always-visible "New split view with current tab" shortcut, in
+  // the same group as the Sidebar toggle and the New Private Window button.
+  // IDC_NEW_SPLIT_TAB runs chrome::NewSplitTab(), which opens a new tab beside
+  // the active one and splits the two side by side (it is a no-op when the
+  // active tab is already in a split). The new pane's content is decided in
+  // NewSplitTab() -- see chromium_src/chrome/browser/ui/browser_commands.cc.
+  // The label reuses the tab context menu's existing string, so it needs no new
+  // grd message.
+  new_split_view_button_ = AddChildViewAt(
+      std::make_unique<ToolbarButton>(
+          base::BindRepeating(callback, browser_, IDC_NEW_SPLIT_TAB)),
+      *GetIndexOf(app_menu_button_) - 1);
+  new_split_view_button_->SetVectorIcon(kLeoBrowserSplitViewVerticalIcon);
+  new_split_view_button_->SetTooltipText(
+      l10n_util::GetStringUTF16(IDS_TAB_CXMENU_NEW_SPLIT_WITH_CURRENT));
+  new_split_view_button_->GetViewAccessibility().SetName(
+      l10n_util::GetStringUTF16(IDS_TAB_CXMENU_NEW_SPLIT_WITH_CURRENT));
+  SetBraveButtonFlexBehavior(new_split_view_button_);
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   wallet_ =

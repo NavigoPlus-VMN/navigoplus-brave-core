@@ -1,11 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <grit-part>
   <message name="IDS_BRAVE_WELCOME_TITLE" desc="A title for screen on the first step of welcome page">
-  Privacy. By Default.
+  Make NavigoPlus your default browser
+</message>
+
+<!-- NavigoPlus: title/subtitle are rendered as two explicit hard lines (joined with <br/> in
+     welcome/index.tsx) to match a fixed VMN mockup line break, rather than relying on CSS to
+     auto-wrap - so each line is its own message rather than one message split in JS. The
+     original single-line IDS_BRAVE_WELCOME_TITLE/_DESC above are kept only because other code
+     (Storybook mocks) may still reference them; the welcome screen itself now uses the _LINE_1/2
+     pair below. -->
+<message name="IDS_BRAVE_WELCOME_TITLE_LINE_1" desc="First line of the two-line title for screen on the first step of welcome page">
+  Make NavigoPlus
+</message>
+
+<message name="IDS_BRAVE_WELCOME_TITLE_LINE_2" desc="Second line of the two-line title for screen on the first step of welcome page">
+  your default browser
 </message>
 
 <message name="IDS_BRAVE_WELCOME_DESC" desc="A subtitle for screen on the first step of welcome page">
-  Get Brave protection on every link you click. Just set Brave as default and browse. Privately.
+  Enjoy a faster, cleaner and more inspiring way to browse the web.
+</message>
+
+<message name="IDS_BRAVE_WELCOME_DESC_LINE_1" desc="First line of the two-line subtitle for screen on the first step of welcome page">
+  Enjoy a faster, cleaner and more inspiring
+</message>
+
+<message name="IDS_BRAVE_WELCOME_DESC_LINE_2" desc="Second line of the two-line subtitle for screen on the first step of welcome page">
+  way to browse the web.
+</message>
+
+<!-- NavigoPlus: privacy reassurance card shown below the "Maybe later" link on the first welcome
+     screen, per the VMN mockup. -->
+<message name="IDS_BRAVE_WELCOME_PRIVACY_CARD_TITLE" desc="Title of the privacy reassurance card on the first step of welcome page">
+  Browse with more privacy
+</message>
+
+<message name="IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC" desc="Description text of the privacy reassurance card on the first step of welcome page">
+  Built-in protections help reduce unwanted tracking and keep you in control.
+</message>
+
+<!-- NavigoPlus: forced two-line break (matching the VMN mockup) rather than relying on CSS
+     auto-wrap at the card's width, same pattern as the title/subtitle _LINE_1/2 pairs above. -->
+<message name="IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC_LINE_1" desc="First line of the two-line description text of the privacy reassurance card">
+  Built-in protections help reduce unwanted
+</message>
+
+<message name="IDS_BRAVE_WELCOME_PRIVACY_CARD_DESC_LINE_2" desc="Second line of the two-line description text of the privacy reassurance card">
+  tracking and keep you in control.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_IMPORT_SETTINGS_TITLE" desc="A title for screen to select browser">
@@ -36,6 +78,10 @@
   Skip
 </message>
 
+<message name="IDS_BRAVE_WELCOME_MAYBE_LATER_BUTTON_LABEL" desc="A button to skip the first welcome/default-browser step - phrased more softly than the generic Skip label used on later steps">
+  Maybe later
+</message>
+
 <message name="IDS_BRAVE_WELCOME_BACK_BUTTON_LABEL" desc="A button that goes back from selecting profile">
   Back
 </message>
@@ -49,7 +95,7 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SET_DEFAULT_BUTTON_LABEL" desc="A button that sets Brave browser as default">
-  Set Brave as default browser
+  Set as Default Browser
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SELECT_ALL_BUTTON_LABEL" desc="A button label to select all profiles">
@@ -57,7 +103,7 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_HELP_IMPROVE_BRAVE_TITLE" desc="A title for screen that asks user to opt-in for analytics and reports">
-  Help make Brave better.
+  Help make NavigoPlus better.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_STABILITY_DIAGNOSTICS_TITLE" desc="A title for screen that asks user to opt-in for diagnostic reports (Brave Origin)">
@@ -69,7 +115,7 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SEND_INSIGHTS_LABEL" desc="A checkbox label for user to opt-in opt-out to share anonymous, product insights information">
-  Share private and anonymous product insights about what features are being used by Brave's users. <ph name="LINK_BEFORE">$1</ph>Learn more.<ph name="LINK_AFTER">/$1</ph>
+  Share private and anonymous product insights about what features are being used by NavigoPlus's users. <ph name="LINK_BEFORE">$1</ph>Learn more.<ph name="LINK_AFTER">/$1</ph>
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SETUP_COMPLETE_LABEL" desc="A title for screen when user has completed all the steps">
@@ -77,7 +123,7 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_CHANGE_SETTINGS_NOTE" desc="A footnote with a link to change settings.">
-  Change these choices at any time in Brave at <ph name="LINK_BEFORE1">$1</ph>brave://settings/privacy<ph name="LINK_AFTER2">/$1</ph>.
+  Change these choices at any time in NavigoPlus at <ph name="LINK_BEFORE1">$1</ph>navigoplus://settings/privacy<ph name="LINK_AFTER2">/$1</ph>.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_PRIVACY_POLICY_NOTE" desc="A footnote with a link to Brave's privacy polcy.">
@@ -89,7 +135,7 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SELECT_THEME_NOTE" desc="A note for user to change theme in settings">
-  You can change this at any time in Brave settings.
+  You can change this at any time in NavigoPlus settings.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_SELECT_THEME_SYSTEM_LABEL" desc="A label to match system setting">
@@ -109,11 +155,11 @@
 </message>
 
 <message name="IDS_BRAVE_WELCOME_HELP_WDP_SUBTITLE" desc="A subtitle in 'help wdp' page">
-  Join the movement, contribute to Brave Search.
+  Join the movement, contribute to NavigoPlus Search.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_HELP_WDP_DESCRIPTION" desc="A description in 'help wdp' page">
-  Help us fix the web by participating in Brave’s Web Discovery Project. By sharing completely anonymous search signals, you can help Brave grow the search index.
+  Help us fix the web by participating in NavigoPlus’s Web Discovery Project. By sharing completely anonymous search signals, you can help NavigoPlus grow the search index.
 </message>
 
 <message name="IDS_BRAVE_WELCOME_HELP_WDP_LEARN_MORE" desc="Text for 'Learn More' link in 'help wdp' page">
@@ -129,7 +175,7 @@
 </message>
 
 <message name="IDS_WELCOME_HEADER" desc="A message which will appear as the header on the Welcome UI if the user has never run Brave before.">
-  Welcome to Brave
+  Welcome to NavigoPlus
 </message>
 
 </grit-part>

@@ -60,8 +60,8 @@ class BraveHelpMenuModel : public ui::SimpleMenuModel {
   void Build() {
     AddItemWithStringId(IDC_ABOUT, IDS_ABOUT);
     AddItemWithStringId(IDC_HELP_PAGE_VIA_MENU, IDS_HELP_PAGE);
-    AddItemWithStringId(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER,
-                        IDS_SHOW_BRAVE_WEBCOMPAT_REPORTER);
+    // NavigoPlus: no "Report a broken site" (it sends reports to
+    // webcompat.brave.com).
   }
 };
 }  // namespace

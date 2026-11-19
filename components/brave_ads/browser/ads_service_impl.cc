@@ -290,8 +290,8 @@ bool AdsServiceImpl::CanStartBatAdsService() const {
   }
 
   if (UserHasJoinedBraveRewards()) {
-    // Always start the service to update brave://ads-internals,
-    // brave://rewards, and brave://rewards-internals if the user has joined
+    // Always start the service to update navigoplus://ads-internals,
+    // navigoplus://rewards, and navigoplus://rewards-internals if the user has joined
     // Brave Rewards, even if all ad units are disabled.
     return true;
   }

@@ -28,8 +28,11 @@ void BraveConfirmP3AInfoBarDelegate::Create(
   // Don't show infobar if:
   // - P3A is disabled
   // - notice has already been acknowledged
+  // NavigoPlus: P3A is forced off (P3AService::IsP3AEnabled()), so never show
+  // its notice, even to profiles that stored kP3AEnabled=true earlier.
   if (local_state) {
-    if (!local_state->GetBoolean(p3a::kP3AEnabled) ||
+    if (/* NavigoPlus: always */ (true) ||
+        !local_state->GetBoolean(p3a::kP3AEnabled) ||
         local_state->GetBoolean(p3a::kP3ANoticeAcknowledged)) {
       local_state->SetBoolean(p3a::kP3ANoticeAcknowledged, true);
       return;

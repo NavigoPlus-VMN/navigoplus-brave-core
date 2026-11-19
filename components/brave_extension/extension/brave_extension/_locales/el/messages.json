@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Η Επέκταση Brave",
+    "message": "Η Επέκταση NavigoPlus",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Περιηγείστε σ' αυτόν τον ιστότοπο χωρίς τις προστασίες απορρήτου και ασφάλειας του Brave. Δεν λειτουργεί σωστά με τις Ασπίδες ενεργοποιημένες;",
+    "message": "Περιηγείστε σ' αυτόν τον ιστότοπο χωρίς τις προστασίες απορρήτου και ασφάλειας του NavigoPlus. Δεν λειτουργεί σωστά με τις Ασπίδες ενεργοποιημένες;",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Οι ιστοσελίδες περιλαμβάνουν συχνά cookies και δέσμες ενεργειών που προσπαθούν να αναγνωρίσουν εσάς και τη συσκευή σας (συχνά ενσωματωμένα σε διαφημίσεις). Θέλουν να βρουν ποιος είστε και σας ακολουθούν στον ιστό — παρακολουθώντας τι κάνετε σε κάθε ιστοσελίδα. Το Brave αποκλείει αυτά τα πράγματα έτσι ώστε να μπορείτε να περιηγείστε χωρίς να σας ακολουθούν.",
+    "message": "Οι ιστοσελίδες περιλαμβάνουν συχνά cookies και δέσμες ενεργειών που προσπαθούν να αναγνωρίσουν εσάς και τη συσκευή σας (συχνά ενσωματωμένα σε διαφημίσεις). Θέλουν να βρουν ποιος είστε και σας ακολουθούν στον ιστό — παρακολουθώντας τι κάνετε σε κάθε ιστοσελίδα. Το NavigoPlus αποκλείει αυτά τα πράγματα έτσι ώστε να μπορείτε να περιηγείστε χωρίς να σας ακολουθούν.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Προσθήκη στο Brave",
+    "message": "Προσθήκη στο NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Κατάργηση από το Brave",
+    "message": "Κατάργηση από το NavigoPlus",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

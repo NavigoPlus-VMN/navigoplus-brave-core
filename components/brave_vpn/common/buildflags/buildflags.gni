@@ -6,14 +6,14 @@
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 
 declare_args() {
+  # NavigoPlus: VPN is not part of this fork's product, so both
+  # architectures are disabled unconditionally (was gated on is_win/is_mac/etc).
   # On macOS, vpn is not available w/o signing.
   # Build with Brave VPN architecture 1.0 support.
-  enable_brave_vpn_v1 =
-      (is_win || is_android || is_mac || is_ios) && !is_brave_origin_branded
+  enable_brave_vpn_v1 = false
 
   # Build with Brave VPN architecture 2.0 support.
-  enable_brave_vpn_v2 =
-      (is_win || is_android || is_mac || is_ios) && !is_brave_origin_branded
+  enable_brave_vpn_v2 = false
 }
 
 # Brave VPN is enabled, if at least one VPN architecture is enabled.

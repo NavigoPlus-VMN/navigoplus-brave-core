@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Sambungan Brave",
+    "message": "Sambungan NavigoPlus",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Anda melayari laman ini tanpa perlindungan privasi dan keselamatan Brave. Adakah ia tidak berfungsi dengan betul apabila Perisai dihidupkan?",
+    "message": "Anda melayari laman ini tanpa perlindungan privasi dan keselamatan NavigoPlus. Adakah ia tidak berfungsi dengan betul apabila Perisai dihidupkan?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Laman web sering menggunakan kuki dan skrip yang cuba mengenal pasti diri anda dan peranti anda (biasanya dimasukkan ke dalam iklan). Kuki dan skrip ini ingin mengenal pasti identiti anda dan mengikuti anda di serata web - menjejak aktiviti anda di setiap laman. Brave menyekat perkara ini supaya anda boleh belayar tanpa dikesan.",
+    "message": "Laman web sering menggunakan kuki dan skrip yang cuba mengenal pasti diri anda dan peranti anda (biasanya dimasukkan ke dalam iklan). Kuki dan skrip ini ingin mengenal pasti identiti anda dan mengikuti anda di serata web - menjejak aktiviti anda di setiap laman. NavigoPlus menyekat perkara ini supaya anda boleh belayar tanpa dikesan.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Tambah ke Brave",
+    "message": "Tambah ke NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Alih keluar daripada Brave",
+    "message": "Alih keluar daripada NavigoPlus",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

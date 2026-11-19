@@ -9,7 +9,7 @@
 namespace brave_vpn {
 
 inline constexpr char kBraveVpnHelperCrashMe[] = "crash-me";
-inline constexpr wchar_t kBraveVPNHelperExecutable[] = L"brave_vpn_helper.exe";
+inline constexpr wchar_t kBraveVPNHelperExecutable[] = L"navigoplus_vpn_helper.exe";
 inline constexpr wchar_t kBraveVpnHelperFiltersInstalledValue[] = L"filters";
 inline constexpr wchar_t kBraveVpnOneTimeServiceCleanupValue[] = L"ran";
 

@@ -25,6 +25,15 @@ inline constexpr char kAdBlockRegionalFilters[] =
     "brave.ad_block.regional_filters";
 inline constexpr char kAdBlockListSubscriptions[] =
     "brave.ad_block.list_subscriptions";
+// NavigoPlus: set once the default filter-list subscriptions (EasyList,
+// EasyPrivacy) have been added, so a list the user later removes stays
+// removed.
+inline constexpr char kNavigoPlusDefaultSubscriptionsAdded[] =
+    "navigoplus.ad_block.default_subscriptions_added";
+// NavigoPlus (profile pref): set once the "allow ads" Shields exceptions for
+// Yahoo have been added, so a user who later changes them keeps their choice.
+inline constexpr char kNavigoPlusYahooAdsAllowedAdded[] =
+    "navigoplus.shields.yahoo_ads_allowed_added";
 inline constexpr char kAdBlockDebugMode[] = "brave.ad_block.debug_mode";
 inline constexpr char kAdBlockDeveloperMode[] = "brave.ad_block.developer_mode";
 

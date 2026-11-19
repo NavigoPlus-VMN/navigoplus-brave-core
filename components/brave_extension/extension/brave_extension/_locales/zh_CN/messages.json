@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": " Brave 扩展名",
+    "message": " NavigoPlus 扩展名",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "您正浏览的网站不受 Brave 的隐私和安全保护。Shields 被设置为 \"up\" 时无法正常工作吗？",
+    "message": "您正浏览的网站不受 NavigoPlus 的隐私和安全保护。Shields 被设置为 \"up\" 时无法正常工作吗？",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "站点通常包含 Cookie 和脚本（通常嵌入在广告中），用于识别您和您的设备。他们希望了解您是谁，并在网上关注您 - 跟踪您在各个网站上的活动。Brave 会拦截这些内容，让您安全浏览，而不会被跟踪。",
+    "message": "站点通常包含 Cookie 和脚本（通常嵌入在广告中），用于识别您和您的设备。他们希望了解您是谁，并在网上关注您 - 跟踪您在各个网站上的活动。NavigoPlus 会拦截这些内容，让您安全浏览，而不会被跟踪。",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,7 +208,7 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "添加到 Brave",
+    "message": "添加到 NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {

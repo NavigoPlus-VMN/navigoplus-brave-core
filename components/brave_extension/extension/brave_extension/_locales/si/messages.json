@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave දිගුව",
+    "message": "NavigoPlus දිගුව",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "ඔබ මෙම අඩවිය Brave පෞද්ගලිකත්වය සහ ආරක්‍ෂාව නැතිව පිරික්සයි. පලිහ සක්‍රිය විට අඩවිය නිවැරදිව ක්‍රීයා නොකරයිද?",
+    "message": "ඔබ මෙම අඩවිය NavigoPlus පෞද්ගලිකත්වය සහ ආරක්‍ෂාව නැතිව පිරික්සයි. පලිහ සක්‍රිය විට අඩවිය නිවැරදිව ක්‍රීයා නොකරයිද?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "ඔබ සහ ඔබගේ උපාංගය හඳුනා ගැනීමට උත්සාහ කරන දත්තකඩ සහ අත්පත් අඩවි වලට නිතර ඇතුළත් කරයි (බොහෝ විට දැන්වීම් තුළට කාවද්දා ඇත). ඔවුන්ට වුවමනා වන්නේ ඔබ කවුරුන්ද සොයා බැලීම සහ වියමන පුරා ඔබව ලුහුබැඳීමයි — සෑම අඩවියකම ඔබ කරන දෑ නිරීක්ෂණය කරයි. Brave මෙම දේවල් අවහිර කරයි එවිට ලුහුබැඳීම් මගහැර පිරික්සීමට හැකිය.",
+    "message": "ඔබ සහ ඔබගේ උපාංගය හඳුනා ගැනීමට උත්සාහ කරන දත්තකඩ සහ අත්පත් අඩවි වලට නිතර ඇතුළත් කරයි (බොහෝ විට දැන්වීම් තුළට කාවද්දා ඇත). ඔවුන්ට වුවමනා වන්නේ ඔබ කවුරුන්ද සොයා බැලීම සහ වියමන පුරා ඔබව ලුහුබැඳීමයි — සෑම අඩවියකම ඔබ කරන දෑ නිරීක්ෂණය කරයි. NavigoPlus මෙම දේවල් අවහිර කරයි එවිට ලුහුබැඳීම් මගහැර පිරික්සීමට හැකිය.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Brave වෙත එක් කරන්න",
+    "message": "NavigoPlus වෙත එක් කරන්න",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Brave වෙතින් ඉවත් කරන්න",
+    "message": "NavigoPlus වෙතින් ඉවත් කරන්න",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

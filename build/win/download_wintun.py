@@ -10,7 +10,7 @@ Downloads and stages the Wintun prebuilt binaries for Brave VPN on Windows.
 Invoked from DEPS as a hook on Windows checkouts. Downloads the archive from
 DEPS_PACKAGES_URL, verifies its SHA-256, replaces the destination directory
 with a fresh extraction, and writes a README.chromium so the binaries show up
-in brave://credits.
+in navigoplus://credits.
 """
 
 from argparse import ArgumentParser

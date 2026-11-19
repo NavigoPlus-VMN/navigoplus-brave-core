@@ -29,10 +29,6 @@ function IsTheSiteWorkingCorrectlyNowAdBlockOnlyModeNotice(
     getPanelBrowserAPI().panelHandler.closeUI()
   }
 
-  const onReportClick = () => {
-    getPanelBrowserAPI().dataHandler.openWebCompatWindow()
-  }
-
   return (
     <Container>
       <HeaderRow>
@@ -60,20 +56,12 @@ function IsTheSiteWorkingCorrectlyNowAdBlockOnlyModeNotice(
           {getLocale('braveShieldsIsThisSiteWorkingCorrectlyNowDesc')}
         </div>
         <div slot='actions' className={styles.actionsWrapper}>
-          {isBraveShieldsEnabled ? (
-            <div className={styles.buttonsWrapper}>
-              <Button size="medium" onClick={onLooksGoodClick}>
-                {getLocale('braveShieldsIsThisSiteWorkingCorrectlyNowLooksGood')}
-              </Button>
-              <Button kind="plain" size="medium" onClick={onReportClick}>
-                {getLocale('braveShieldsIsThisSiteWorkingCorrectlyNowReportSite')}
-              </Button>
-            </div>
-          ) : (
-            <Button size="medium" onClick={onReportClick}>
-              {getLocale('braveShieldsIsThisSiteWorkingCorrectlyNowReportSite')}
+          {/* NavigoPlus: no "Report site" (webcompat.brave.com). */}
+          <div className={styles.buttonsWrapper}>
+            <Button size="medium" onClick={onLooksGoodClick}>
+              {getLocale('braveShieldsIsThisSiteWorkingCorrectlyNowLooksGood')}
             </Button>
-          )}
+          </div>
         </div>
       </Alert>
     </Container>

@@ -11,10 +11,6 @@ import WebAnimationPlayer from '../../api/web_animation_player'
 import DataContext from '../../state/context'
 import { shouldPlayAnimations } from '../../state/hooks'
 
-import Stars01 from '../svg/stars01'
-import Stars02 from '../svg/stars02'
-import Stars03 from '../svg/stars03'
-import Stars04 from '../svg/stars04'
 import fullCompositeBgUrl
   from 'gen/brave/components/brave_welcome_ui/background@2x.webp'
 import skyBgUrl from 'gen/brave/components/brave_welcome_ui/sky.webp'
@@ -110,14 +106,14 @@ function Background (props: BackgroundProps) {
 
   return (
     <S.Box ref={isReadyForAnimation ? ref : null}>
-      {shouldShowStars && (
-        <div className="stars-container">
-          <Stars01 />
-          <Stars02 />
-          <Stars03 />
-          <Stars04 />
-        </div>
-      )}
+      {/* NavigoPlus: the illustrated stars/hills/pyramid parallax layers below
+          used to sit on top of this image - they were Brave-brand cartoon
+          illustrations that made sense over the old stylized gradient sky,
+          but would look visually broken layered over a real photo. Removed
+          rather than kept hidden, since there's no reachable code path where
+          they'd render correctly again without a matching illustrated
+          background. See VMN's uploaded background photo replacing
+          background@2x.webp/sky.webp below. */}
       <div className="content-box">
         {props.children}
       </div>
@@ -130,14 +126,6 @@ function Background (props: BackgroundProps) {
         src={!props.static ? skyBgUrl : fullCompositeBgUrl}
         onLoad={handleImgLoad}
       />
-      {isReadyForAnimation && (
-        <div className="hills-container">
-          <div className="hills-base hills03"></div>
-          <div className="hills-base hills02"></div>
-          <div className="hills-base hills01"></div>
-          <div className="pyramid"></div>
-        </div>
-      )}
     </S.Box>
   )
 }

@@ -4,7 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
-import Button from '@brave/leo/react/button'
 import Toggle from '@brave/leo/react/toggle'
 
 import { formatString } from '$web-common/formatString'
@@ -28,14 +27,8 @@ export function MainCard() {
 
   function renderBlockInfo() {
     if (!shieldsEnabled) {
-      return (
-        <div className='report-prompt'>
-          {getString('BRAVE_SHIELDS_SITE_NOT_WORKING')}
-          <Button onClick={api.openWebCompatWindow}>
-            {getString('BRAVE_SHIELDS_REPORT')}
-          </Button>
-        </div>
-      )
+      // NavigoPlus: no "Report a broken site" (webcompat.brave.com).
+      return null
     }
     return (
       <div className='block-info'>

@@ -8,6 +8,7 @@
 #include <string>
 
 #include "base/functional/bind.h"
+#include "brave/browser/navigoplus/navigoplus_external_settings.h"
 #include "brave/browser/search_engines/pref_names.h"
 #include "brave/browser/search_engines/search_engine_provider_util.h"
 #include "brave/components/l10n/common/locale_util.h"
@@ -59,6 +60,9 @@ void NormalWindowSearchEngineProviderService::OnTemplateURLServiceLoaded() {
   template_url_service_subscription_ = {};
   PrepareInitialPrivateSearchProvider();
   MigrateSearchEnginePrefsInJP();
+  // NavigoPlus: an engine the user picked keeps the search URL saved with it;
+  // bring the NavigoPlus engine up to the partner's external settings.
+  navigoplus::ApplyExternalSearchURL(profile_);
 }
 
 void NormalWindowSearchEngineProviderService::

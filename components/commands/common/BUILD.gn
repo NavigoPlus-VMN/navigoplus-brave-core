@@ -28,7 +28,7 @@ component("common") {
 }
 
 mojom_component("mojom") {
-  output_prefix = "brave_commands_mojom"
+  output_prefix = "navigoplus_commands_mojom"
   macro_prefix = "BRAVE_COMMANDS_MOJOM"
 
   sources = [ "commands.mojom" ]

@@ -34,6 +34,8 @@ namespace {
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesDefault[] = {
+        // NavigoPlus: Yahoo is the fork's default search engine.
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO,
@@ -47,6 +49,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesWithEcosia[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO,
@@ -60,6 +63,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesWithYandex[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YANDEX,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
@@ -73,6 +77,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesDE[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO_DE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_QWANT,
@@ -86,6 +91,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesFR[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_QWANT,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
@@ -99,6 +105,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesAUIE[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO_AU_NZ_IE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
@@ -112,6 +119,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesJP[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO_JP,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
@@ -125,6 +133,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesKR[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_NAVER,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DAUM,
@@ -135,6 +144,7 @@ constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
 // LINT.IfChange
 constexpr TemplateURLPrepopulateData::BravePrepopulatedEngineID
     kBraveEnginesNZ[] = {
+        TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO_AU_NZ_IE,
         TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE,
@@ -239,13 +249,16 @@ GetBravePrepopulatedEnginesForCountryID(country_codes::CountryId country_id) {
 // - `SetDefaultSearchVersion` in `//brave/browser/profiles/profile_util.cc`
 // - `//brave/browser/profiles/brave_profile_manager.cc` where it is called
 //
-// If that person resets the profile using brave://settings/reset, we need to
+// If that person resets the profile using navigoplus://settings/reset, we need to
 // set the default search engine back to what it was when the profile was
 // originally created. This way, a person doesn't get a new unexpected default
 // when they reset the profile; it goes back to the original value.
-TemplateURLPrepopulateData::BravePrepopulatedEngineID GetDefaultSearchEngine(
-    country_codes::CountryId country_id,
-    int version) {
+// NavigoPlus: kept intact (renamed) so the historical per-country/version
+// resolution logic remains compiled and available, but its result is no
+// longer used as the default; see GetDefaultSearchEngine() below.
+TemplateURLPrepopulateData::BravePrepopulatedEngineID
+GetVersionedDefaultSearchEngine(country_codes::CountryId country_id,
+                                int version) {
   // LINT.IfChange
   const TemplateURLPrepopulateData::BravePrepopulatedEngineID default_v6 =
       TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE;
@@ -729,6 +742,17 @@ TemplateURLPrepopulateData::BravePrepopulatedEngineID GetDefaultSearchEngine(
     return default_v6;
   }
   return *content;
+}
+
+// NavigoPlus: Yahoo is the fork's default search engine everywhere,
+// regardless of country/profile-version.
+TemplateURLPrepopulateData::BravePrepopulatedEngineID GetDefaultSearchEngine(
+    country_codes::CountryId country_id,
+    int version) {
+  // Still computed (and ignored) so the historical resolution logic above
+  // stays exercised/compiled rather than becoming dead code.
+  (void)GetVersionedDefaultSearchEngine(country_id, version);
+  return TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO;
 }
 
 }  // namespace

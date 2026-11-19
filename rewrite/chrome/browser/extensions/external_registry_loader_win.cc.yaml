@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      NavigoPlus - use our own branded registry key for external
+      extensions instead of the unbranded, OS-wide key Chromium shares
+      with every other Chromium-based browser on the machine. This keeps
+      third-party installers that only target Google Chrome's key from
+      leaking their extensions into this browser, while still letting our
+      own installer register its own preinstalled extensions under a key
+      that belongs only to us.
+    regex:
+      re_pattern: (kRegistryExtensions\[\] = L)"Software\\\\Google\\\\Chrome\\\\Extensions"
+      replace: \1"Software\\\\NavigoPlus\\\\Extensions"

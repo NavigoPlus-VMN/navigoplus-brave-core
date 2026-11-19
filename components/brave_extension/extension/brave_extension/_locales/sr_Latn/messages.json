@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave dodatak",
+    "message": "NavigoPlus dodatak",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Pregledate ovaj sajt bez Brave-ove zaštite privatnosti i bezbednosti. Da li sajt ne funkcioniše ispravno sa uključenim štitovima?",
+    "message": "Pregledate ovaj sajt bez NavigoPlus-ove zaštite privatnosti i bezbednosti. Da li sajt ne funkcioniše ispravno sa uključenim štitovima?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Sajtovi često uključuju kolačiće i skripte koji pokušavaju da identifikuju vas i vaš uređaj (često su ugrađeni u oglase). Žele da utvrde ko ste i da vas prate vas na vebu – da prate šta radite na svakom sajtu. Brave blokira te stvari, tako da možete da pregledate veb, a da pritom ne budete praćeni.",
+    "message": "Sajtovi često uključuju kolačiće i skripte koji pokušavaju da identifikuju vas i vaš uređaj (često su ugrađeni u oglase). Žele da utvrde ko ste i da vas prate vas na vebu – da prate šta radite na svakom sajtu. NavigoPlus blokira te stvari, tako da možete da pregledate veb, a da pritom ne budete praćeni.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Dodaj u Brave",
+    "message": "Dodaj u NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Ukloni iz Brave-a",
+    "message": "Ukloni iz NavigoPlus-a",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

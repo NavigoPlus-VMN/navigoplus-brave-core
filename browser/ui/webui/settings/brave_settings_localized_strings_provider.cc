@@ -96,20 +96,14 @@ namespace settings {
 namespace {
 
 constexpr char16_t kWebRTCLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/"
-    u"360017989132-How-do-I-change-my-Privacy-Settings-#webrtc";
-constexpr char16_t kBraveBuildInstructionsUrl[] =
-    u"https://github.com/brave/brave-browser/wiki";
-constexpr char16_t kBraveLicenseUrl[] = u"https://mozilla.org/MPL/2.0/";
-constexpr char16_t kBraveReleaseTagPrefix[] =
-    u"https://github.com/brave/brave-browser/releases/tag/v";
+    u"https://www.navigoplus.com/";
 #if BUILDFLAG(ENABLE_CONTAINERS)
 constexpr char16_t kContainersLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/39077103885325";
+    u"https://www.navigoplus.com/";
 #endif
 #if BUILDFLAG(ENABLE_TRAFFIC_CONTROL)
 constexpr char16_t kTrafficControlLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/48295270280333";
+    u"https://www.navigoplus.com/";
 #endif
 constexpr char16_t kGoogleLoginLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/"
@@ -120,9 +114,9 @@ constexpr char16_t kUnstoppableDomainsLearnMoreURL[] =
 constexpr char16_t kEnsOffchainLookupLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/ENS-offchain-lookup";
 constexpr char16_t kBraveSyncGuideUrl[] =
-    u"https://support.brave.app/hc/en-us/articles/360047642371-Sync-FAQ";
+    u"https://www.navigoplus.com/";
 constexpr char16_t kDeAmpLearnMoreUrl[] =
-    u"https://support.brave.app/hc/en-us/articles/8611298579981";
+    u"https://www.navigoplus.com/";
 constexpr char16_t kDebounceLearnMoreUrl[] =
     u"https://brave.com/privacy-updates/11-debouncing/";
 constexpr char16_t kEnableNftDiscoveryLearnMoreUrl[] =
@@ -134,34 +128,32 @@ constexpr char16_t kBlockAllCookiesLearnMoreUrl[] =
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 constexpr char16_t kLeoCustomModelsLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/"
-    u"34070140231821-How-do-I-use-the-Bring-Your-Own-Model-BYOM-with-Brave-Leo";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kTabOrganizationLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/"
-    u"35200007195917-How-to-use-Tab-Focus-Mode";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kLeoMemoryLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/38441287509261";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kLeoPrivacyPolicyURL[] =
     u"https://brave.com/privacy/browser/#brave-leo";
 #endif
 
 constexpr char16_t kAdBlockOnlyModeLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/38076796692109";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kSponsoredAdsLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/48376231110413";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kSurveyPanelistLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/36550092449165";
+    u"https://www.navigoplus.com/";
 
 constexpr char16_t kExtensionsV2LearnMoreURL[] =
     u"https://brave.com/blog/brave-shields-manifest-v3/";
 
 constexpr char16_t kBraveAccountLearnMoreURL[] =
-    u"https://support.brave.app/hc/en-us/articles/45530506862349";
+    u"https://www.navigoplus.com/";
 
 void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                            Profile* profile) {
@@ -949,6 +941,9 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
       {"statsUsagePingEnabledTitle", IDS_BRAVE_STATS_USAGE_PING_SETTING},
       {"statsUsagePingEnabledDesc", IDS_BRAVE_STATS_USAGE_PING_SETTING_SUBITEM},
       {"p3aEnableTitle", IDS_BRAVE_P3A_ENABLE_SETTING},
+      {"navigoplusLaunchStatsTitle", IDS_NAVIGOPLUS_LAUNCH_STATS_SETTING},
+      {"navigoplusLaunchStatsDesc",
+       IDS_NAVIGOPLUS_LAUNCH_STATS_SETTING_SUBITEM},
       {"p3aEnabledDesc", IDS_BRAVE_P3A_ENABLE_SETTING_SUBITEM},
       {"sponsoredAdsEnabledTitle",
        IDS_BRAVE_SETTINGS_SPONSORED_ADS_ENABLED_TITLE},
@@ -1304,13 +1299,30 @@ void BraveAddResources(content::WebUIDataSource* html_source,
 
 void BraveAddAboutStrings(content::WebUIDataSource* html_source,
                           Profile* profile) {
-  std::u16string license = l10n_util::GetStringFUTF16(
-      IDS_BRAVE_VERSION_UI_LICENSE, kBraveLicenseUrl,
-      chrome::kChromeUICreditsURL16, kBraveBuildInstructionsUrl,
-      kBraveReleaseTagPrefix +
-          base::UTF8ToUTF16(
-              version_info::GetBraveVersionWithoutChromiumMajorVersion()));
-  html_source->AddString("aboutProductLicense", license);
+  // NavigoPlus: the license paragraph under the copyright line on
+  // Settings -> About ("NavigoPlus is made available to you under the Mozilla
+  // Public License 2.0 ... source code used to create this copy.") is hidden at
+  // VMN's request. An empty string removes the text and its links from the page;
+  // brave/browser/resources/settings/br/about_page.ts then hides the empty
+  // section so it leaves no gap.
+  //
+  // Licensing note: that paragraph is how this build told recipients where to
+  // get the source code, which the MPL 2.0 (section 3.2) requires when
+  // distributing it in executable form. That obligation now has to be met some
+  // other way (e.g. a page on navigoplus.com or the installer's license screen).
+  // chrome://credits, with the open-source license notices, is still reachable.
+  //
+  // To restore it: IDS_BRAVE_VERSION_UI_LICENSE is unchanged in
+  // app/brave_generated_resources.grd and takes four URLs -- the MPL text, the
+  // credits page, build instructions, and the source for this exact release.
+  // Point the last two at NavigoPlus's own source rather than Brave's, which is
+  // where they pointed before.
+  html_source->AddString("aboutProductLicense", std::u16string());
+
+  // NavigoPlus: the NavigoPlus version ("1.97.1") shown above the Chromium
+  // version; about_page.ts renders it.
+  html_source->AddString("navigoplusVersion",
+                         version_info::GetNavigoPlusVersion());
 }
 
 void BraveAddSyncStrings(content::WebUIDataSource* html_source) {
@@ -1350,7 +1362,7 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
   BraveAddEmailAliasesStrings(html_source);
   BraveAddBraveAccountStrings(html_source);
 
-  // Load time data for brave://settings/extensions
+  // Load time data for navigoplus://settings/extensions
   html_source->AddBoolean(
       "signInAllowedOnNextStartupInitialValue",
       profile->GetPrefs()->GetBoolean(prefs::kSigninAllowedOnNextStartup));

@@ -13,7 +13,7 @@ import {
 export { SponsoredSite, TopSite, TopSitesListKind }
 
 export const sponsoredSiteLearnMoreURL =
-  'https://support.brave.app/hc/en-us/articles/47175807694989'
+  'https://www.navigoplus.com/'
 
 export interface TopSitesState {
   initialized: boolean

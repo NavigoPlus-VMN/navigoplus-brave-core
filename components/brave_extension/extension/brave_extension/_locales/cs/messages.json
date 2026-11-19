@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Rozšíření Brave",
+    "message": "Rozšíření NavigoPlus",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Tyto stránky si prohlížíte bez nastavení soukromí a bezpečnosti Brave. Nefunguje to s aktivní ochranou Shields správně?",
+    "message": "Tyto stránky si prohlížíte bez nastavení soukromí a bezpečnosti NavigoPlus. Nefunguje to s aktivní ochranou Shields správně?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Na stránkách se často objevují cookies a skripty, které se snaží identifikovat vás a vaše zařízení (často jsou součástí reklam). Chtějí zjistit, kdo jste a sledovat vás na síti - stopovat tak vaši aktivitu na všech stránkách. Brave tyto věci blokuje, takže můžete brouzdat po internetu, aniž byste byli sledováni.",
+    "message": "Na stránkách se často objevují cookies a skripty, které se snaží identifikovat vás a vaše zařízení (často jsou součástí reklam). Chtějí zjistit, kdo jste a sledovat vás na síti - stopovat tak vaši aktivitu na všech stránkách. NavigoPlus tyto věci blokuje, takže můžete brouzdat po internetu, aniž byste byli sledováni.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,7 +208,7 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Přidat do prohlížeče Brave",
+    "message": "Přidat do prohlížeče NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {

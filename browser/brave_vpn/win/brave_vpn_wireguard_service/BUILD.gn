@@ -31,11 +31,12 @@ group("wireguard_service") {
 
 generate_resource_allowlist("wireguard_resource_allowlist") {
   deps = [ ":brave_vpn_wireguard_service" ]
-  inputs = [ "$root_out_dir/brave_vpn_wireguard_service.exe.pdb" ]
+  inputs = [ "$root_out_dir/navigoplus_vpn_wireguard_service.exe.pdb" ]
   output = wireguard_resource_allowlist_file
 }
 
 executable("brave_vpn_wireguard_service") {
+  output_name = "navigoplus_vpn_wireguard_service"
   visibility = [ ":*" ]
   sources = [
     "brave_vpn_wireguard_service.rc",

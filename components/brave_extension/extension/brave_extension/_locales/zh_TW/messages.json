@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave 擴充功能",
+    "message": "NavigoPlus 擴充功能",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "您瀏覽此網站時沒有 Brave 的隱私與安全保護。盾牌開啟時無法正常運作嗎？",
+    "message": "您瀏覽此網站時沒有 NavigoPlus 的隱私與安全保護。盾牌開啟時無法正常運作嗎？",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "網站經常包含試圖辨識您與您的裝置的 cookies 與指令碼（通常會嵌入到廣告中）。他們希望了解您的身份，並在網路上追蹤您，每個網站上都是。Brave 會阻擋這些事情，這樣您就可以不被追蹤地瀏覽網頁。",
+    "message": "網站經常包含試圖辨識您與您的裝置的 cookies 與指令碼（通常會嵌入到廣告中）。他們希望了解您的身份，並在網路上追蹤您，每個網站上都是。NavigoPlus 會阻擋這些事情，這樣您就可以不被追蹤地瀏覽網頁。",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "新增至 Brave",
+    "message": "新增至 NavigoPlus",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "從 Brave 中移除",
+    "message": "從 NavigoPlus 中移除",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

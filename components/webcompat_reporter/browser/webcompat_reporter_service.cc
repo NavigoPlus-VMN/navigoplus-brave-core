@@ -237,6 +237,10 @@ void WebcompatReporterService::Bind(
 
 void WebcompatReporterService::SubmitWebcompatReport(
     mojom::ReportInfoPtr report_info) {
+  // NavigoPlus: never send broken-site reports to webcompat.brave.com.
+  if (/* NavigoPlus: disabled */ (true)) {
+    return;
+  }
   ReportFiller(report_info,
                service_delegate_ ? service_delegate_.get() : nullptr)
       .FillChannel()

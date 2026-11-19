@@ -11,6 +11,7 @@ assert(enable_containers)
 # target does NOT depend on //components/sessions and is safe to use from
 # sessions code (e.g. content_serialized_navigation_driver.cc).
 component("browser") {
+  output_name = "navigoplus_components_containers_content_browser"
   defines = [ "IS_CONTAINERS_CONTENT_BROWSER_IMPL" ]
 
   sources = [
@@ -35,6 +36,7 @@ component("browser") {
 # Tab restore utilities that depend on //components/sessions. Separated from
 # :browser to avoid a circular dependency (sessions -> :browser -> sessions).
 component("tab_restore") {
+  output_name = "navigoplus_components_containers_content_browser_tab_restore"
   defines = [ "IS_CONTAINERS_CONTENT_BROWSER_TAB_RESTORE_IMPL" ]
 
   sources = [

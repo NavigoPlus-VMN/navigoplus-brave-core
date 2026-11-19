@@ -1,5 +1,12 @@
 <style include="settings-shared"></style>
 <settings-section page-title="$i18n{braveDataCollection}">
+  <!-- NavigoPlus: the anonymous "browser started" event (navigoplus_launch_stats.h). -->
+  <settings-toggle-button id="navigoplusLaunchStats"
+      class="cr-row first"
+      pref="{{prefs.navigoplus.launch_stats_enabled}}"
+      label="$i18n{navigoplusLaunchStatsTitle}"
+      sub-label="$i18n{navigoplusLaunchStatsDesc}">
+  </settings-toggle-button>
   <template is="dom-if" if="[[!isP3AEnabledManaged_]]">
     <settings-toggle-button id="p3aEnabled"
         class="cr-row"

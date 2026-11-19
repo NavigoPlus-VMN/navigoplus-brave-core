@@ -26,7 +26,10 @@ namespace TemplateURLPrepopulateData {
 // For more info, see:
 // ComputeMergeEnginesRequirements in components/search_engines/util.cc;
 
-inline constexpr int kBraveCurrentDataVersion = 35;
+// NavigoPlus: bumped past both Brave 1.97 (35) and NavigoPlus 153 (34) so every
+// upgraded profile re-merges its prepopulated engines and picks up brave_yahoo
+// (36), then again when brave_yahoo became NavigoPlus search (37).
+inline constexpr int kBraveCurrentDataVersion = 37;
 
 // DO NOT CHANGE THIS ONE. Used for backfilling kBraveDefaultSearchVersion.
 inline constexpr int kBraveFirstTrackedDataVersion = 6;
@@ -85,7 +88,8 @@ enum BravePrepopulatedEngineID : unsigned int {
   PREPOPULATED_ENGINE_ID_DUCKDUCKGO_DE,
   PREPOPULATED_ENGINE_ID_DUCKDUCKGO_AU_NZ_IE,
 
-  // Yahoo deprecated (12/2020)
+  // Yahoo deprecated (12/2020), revived as the NavigoPlus default search
+  // engine (see brave_yahoo in brave_prepopulated_engines.cc).
   PREPOPULATED_ENGINE_ID_YAHOO,
   PREPOPULATED_ENGINE_ID_YAHOO_AR,
   PREPOPULATED_ENGINE_ID_YAHOO_AT,
@@ -140,6 +144,7 @@ extern const PrepopulatedEngine brave_search_tor;
 extern const PrepopulatedEngine brave_bing;
 extern const PrepopulatedEngine brave_yahoo_jp;
 extern const PrepopulatedEngine brave_google;
+extern const PrepopulatedEngine brave_yahoo;
 
 // Maps BravePrepopulatedEngineID to Chromium's PrepopulatedEngine.
 // LINT.IfChange
@@ -159,6 +164,7 @@ inline constexpr auto kBraveEngines =
         {PREPOPULATED_ENGINE_ID_ECOSIA, &brave_ecosia},
         {PREPOPULATED_ENGINE_ID_BRAVE, &brave_search},
         {PREPOPULATED_ENGINE_ID_YAHOO_JP, &brave_yahoo_jp},
+        {PREPOPULATED_ENGINE_ID_YAHOO, &brave_yahoo},
     });
 // LINT.ThenChange(//brave/components/search_engines/brave_prepopulated_engines.h:kBraveCurrentDataVersion)
 

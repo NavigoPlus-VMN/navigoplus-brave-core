@@ -100,6 +100,7 @@
 
 #if BUILDFLAG(ENABLE_TRAFFIC_CONTROL)
 #include "brave/components/traffic_control/core/browser/pref_names.h"
+#include "brave/browser/navigoplus/navigoplus_launch_stats.h"
 #endif
 
 namespace extensions {
@@ -119,6 +120,9 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   const auto chromium_prefs = PrefsUtil::GetAllowlistedKeys();
   s_brave_allowlist->insert(chromium_prefs.begin(), chromium_prefs.end());
   // Add Brave values to the allowlist
+  // NavigoPlus: Settings > Data collection > Send anonymous launch statistics.
+  (*s_brave_allowlist)[navigoplus::kLaunchStatsEnabled] =
+      settings_api::PrefType::kBoolean;
   // import data
   (*s_brave_allowlist)[kImportDialogExtensions] =
       settings_api::PrefType::kBoolean;

@@ -36,7 +36,7 @@ static_library("common") {
 }
 
 mojom_component("mojom") {
-  output_prefix = "brave_shields_mojom"
+  output_prefix = "navigoplus_shields_mojom"
   macro_prefix = "BRAVE_SHIELDS_MOJOM"
 
   generate_java = true

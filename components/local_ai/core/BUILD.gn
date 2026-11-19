@@ -24,6 +24,7 @@ mojom_component("speech_recognition_mojom") {
 }
 
 component("features") {
+  output_name = "navigoplus_components_local_ai_core_features"
   defines = [ "IS_LOCAL_AI_FEATURES_IMPL" ]
 
   sources = [

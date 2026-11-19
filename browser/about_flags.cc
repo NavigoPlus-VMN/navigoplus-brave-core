@@ -250,7 +250,7 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
       EXPAND_FEATURE_ENTRIES({                                                 \
           "brave-module-filename-patch",                                       \
           "Enable Module Filename patch",                                      \
-          "Enables patching of executable's name from brave.exe to "           \
+          "Enables patching of executable's name from navigoplus.exe to "           \
           "chrome.exe in sandboxed processes.",                                \
           kOsWin,                                                              \
           FEATURE_VALUE_TYPE(sandbox::policy::features::kModuleFileNamePatch), \
@@ -396,8 +396,8 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
       ENABLE_BRAVE_ADS,                                                   \
       EXPAND_FEATURE_ENTRIES({                                            \
           "ads-internals-verbose-mode",                                   \
-          "Enable brave://ads-internals verbose mode",                    \
-          "Shows extra debugging tabs and tools on brave://ads-"          \
+          "Enable navigoplus://ads-internals verbose mode",                    \
+          "Shows extra debugging tabs and tools on navigoplus://ads-"          \
           "internals.",                                                   \
           kOsDesktop | kOsAndroid,                                        \
           FEATURE_VALUE_TYPE(brave_ads::kAdsInternalsVerboseModeFeature), \
@@ -927,7 +927,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "Automatically Update Extensions",                                   \
           "Automatically update user-installed Web extensions. When "          \
           "disabled, extensions will not update in the background. Folks can " \
-          "still update them manually from the brave://extensions page.",      \
+          "still update them manually from the navigoplus://extensions page.",      \
           kOsWin | kOsLinux | kOsMac,                                          \
           FEATURE_VALUE_TYPE(                                                  \
               extensions::features::kBraveAutoUpdateExtensions),               \
@@ -1132,7 +1132,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "brave-adblock-cookie-list-default",                                 \
           "Treat 'Easylist-Cookie List' as a default list source",             \
           "Enables the 'Easylist-Cookie List' regional list if its toggle in " \
-          "brave://adblock hasn't otherwise been modified",                    \
+          "navigoplus://adblock hasn't otherwise been modified",                    \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(                                                  \
               brave_shields::features::kBraveAdblockCookieListDefault),        \
@@ -1168,7 +1168,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "source",                                                            \
                                                                                \
           "Enables the 'Fanboy's Mobile Notifications List' regional list if " \
-          "its toggle in brave://adblock hasn't otherwise been modified",      \
+          "its toggle in navigoplus://adblock hasn't otherwise been modified",      \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(brave_shields::features::                         \
                                  kBraveAdblockMobileNotificationsListDefault), \
@@ -1187,7 +1187,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "source",                                                            \
                                                                                \
           "Enables the 'Brave Experimental Adblock Rules' regional list if "   \
-          "its toggle in brave://adblock hasn't otherwise been modified",      \
+          "its toggle in navigoplus://adblock hasn't otherwise been modified",      \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(                                                  \
               brave_shields::features::kBraveAdblockExperimentalListDefault),  \
@@ -1206,7 +1206,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "brave-adblock-show-hidden-components",                              \
           "Show hidden adblock filter list components",                        \
           "Reveals adblock filter list components in "                         \
-          "brave://settings/shields/filters that would normally be hidden.",   \
+          "navigoplus://settings/shields/filters that would normally be hidden.",   \
           kOsAll,                                                              \
           FEATURE_VALUE_TYPE(                                                  \
               brave_shields::features::kBraveAdblockShowHiddenComponents),     \
@@ -1583,7 +1583,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabCollapseDelayChoices[] = {
           "Adblock-Only mode availability",                                    \
           "Adds an option in settings for Adblock-Only mode, which retains "   \
           "core ad blocking rules of Brave Shields. This is an experimental "  \
-          "mode, go to brave://settings/shields to enable.",                   \
+          "mode, go to navigoplus://settings/shields to enable.",                   \
           kOsWin | kOsLinux | kOsMac,                                          \
           FEATURE_VALUE_TYPE(brave_shields::features::kAdblockOnlyMode),       \
       },                                                                       \

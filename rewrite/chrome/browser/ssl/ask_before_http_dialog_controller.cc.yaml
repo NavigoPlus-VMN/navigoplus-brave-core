@@ -4,9 +4,9 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: 'Point Learn More link to the Brave support article.'
+  - description: 'NavigoPlus: point Learn More link to the NavigoPlus site.'
     regex:
       re_pattern: '(kLearnMoreLink[^=]*=\s*)(?:"[^"]*"\s*)+;'
-      replace: '\1"https://support.brave.app/hc/en-us/articles/15513090104717";'
+      replace: '\1"https://www.navigoplus.com/";'
 
     count: 1

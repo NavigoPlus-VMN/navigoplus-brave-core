@@ -6,6 +6,7 @@
 import("//testing/test.gni")
 
 component("json") {
+  output_name = "navigoplus_components_json"
   sources = [
     "json_export.h",
     "json_helper.cc",

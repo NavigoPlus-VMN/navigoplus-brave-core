@@ -1,0 +1,52 @@
+diff --git a/extensions/browser/api/declarative_net_request/ruleset_manager.cc b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
+index c8ecdcbe30c9faefbeadcea6d78ce3c95507a978..8d54d28bcf8394b24513926674b5ed2fa8336ac7 100644
+--- a/extensions/browser/api/declarative_net_request/ruleset_manager.cc
++++ b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
+@@ -50,6 +50,35 @@ using PageAccess = PermissionsData::PageAccess;
+ constexpr char kAllowWebViewDeclarativeNetRequest[] =
+     "allow-webview-declarative-net-request";
+ 
++// NavigoPlus: Yahoo-served ads are not blocked anywhere, so the built-in
++// uBlock Origin Lite's rules are skipped for requests to domains Yahoo Inc.
++// uses to serve and measure ads (Yahoo SSP/DSP and Gemini, yimg, the former
++// AOL ad-tech domains). Yahoo Japan (yahoo.co.jp, yimg.jp) is a separate
++// company and not included. Keep in sync with kNavigoPlusYahooAdsExceptions in
++// brave/components/brave_shields/content/browser/
++// ad_block_navigoplus_filters_provider.cc, which does the same for Shields.
++// Only uBlock Origin Lite is affected; other extensions keep their own rules.
++constexpr char kNavigoPlusUBlockOriginLiteId[] =
++    "ddkjiahejlhfcafbddmgiahcphecmpfh";
++constexpr const char* kNavigoPlusYahooAdDomains[] = {
++    "yahoo.com",       "yahoo.net",  "yimg.com",
++    "yahoodns.net",    "aol.com",    "advertising.com",
++    "adtech.com",      "adtechus.com", "brightroll.com",
++};
++
++bool IsNavigoPlusYahooAdRequestForUBlock(const ExtensionId& extension_id,
++                                         const GURL& url) {
++  if (extension_id != kNavigoPlusUBlockOriginLiteId) {
++    return false;
++  }
++  for (const char* domain : kNavigoPlusYahooAdDomains) {
++    if (url.DomainIs(domain)) {
++      return true;
++    }
++  }
++  return false;
++}
++
+ bool IsRedirectToFileUrl(const std::optional<RequestAction>& action) {
+   return action && action->IsRedirectOrUpgrade() && action->redirect_url &&
+          action->redirect_url->SchemeIsFile();
+@@ -620,6 +649,11 @@ bool RulesetManager::ShouldEvaluateRulesetForRequest(
+     const WebRequestInfo& request,
+     bool is_incognito_context,
+     PageAccess& host_permission_access) const {
++  // NavigoPlus: see IsNavigoPlusYahooAdRequestForUBlock().
++  if (IsNavigoPlusYahooAdRequestForUBlock(ruleset.extension_id, request.url)) {
++    return false;
++  }
++
+   // Extensions should not generally have access to non-main-frame requests
+   // initiated by other extensions, though the --extensions-on-chrome-urls
+   // switch overrides that restriction.

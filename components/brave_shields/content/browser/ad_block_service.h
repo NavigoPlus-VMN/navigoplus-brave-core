@@ -58,6 +58,7 @@ class AdBlockComponentServiceManager;
 class AdBlockCustomFiltersProvider;
 class AdBlockCustomResourceProvider;
 class AdBlockLocalhostFiltersProvider;
+class AdBlockNavigoPlusFiltersProvider;
 class AdBlockFilterListCatalogProvider;
 class AdBlockSubscriptionServiceManager;
 
@@ -185,7 +186,7 @@ class AdBlockService {
   void ResetCosmeticFilter(std::string_view host);
   bool AreAnyBlockedElementsPresent(std::string_view host);
 
-  // Methods for brave://adblock-internals.
+  // Methods for navigoplus://adblock-internals.
   using GetDebugInfoCallback =
       base::OnceCallback<void(std::pair<base::DictValue, base::DictValue>)>;
   void GetDebugInfoAsync(GetDebugInfoCallback callback);
@@ -266,6 +267,9 @@ class AdBlockService {
   std::unique_ptr<AdBlockCustomFiltersProvider> custom_filters_provider_
       GUARDED_BY_CONTEXT(sequence_checker_);
   std::unique_ptr<AdBlockLocalhostFiltersProvider> localhost_filters_provider_
+      GUARDED_BY_CONTEXT(sequence_checker_);
+  // NavigoPlus: built-in rules (Yahoo-served ads allowed on every site).
+  std::unique_ptr<AdBlockNavigoPlusFiltersProvider> navigoplus_filters_provider_
       GUARDED_BY_CONTEXT(sequence_checker_);
   std::unique_ptr<AdBlockComponentFiltersProvider> default_filters_provider_
       GUARDED_BY_CONTEXT(sequence_checker_);

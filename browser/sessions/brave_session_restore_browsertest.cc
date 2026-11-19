@@ -62,7 +62,7 @@ IN_PROC_BROWSER_TEST_F(BraveSessionRestoreBrowserTest,
   SessionService* const session_service =
       SessionServiceFactory::GetForProfile(browser()->GetProfile());
   ui_test_utils::NavigateToURLBlockUntilNavigationsComplete(
-      browser(), GURL("brave://newtab/"), 1);
+      browser(), GURL("navigoplus://newtab/"), 1);
   ASSERT_EQ(true, EvalJs(web_contents,
                          R"(
         var textarea = document.createElement('textarea')
@@ -105,7 +105,7 @@ IN_PROC_BROWSER_TEST_F(BraveSessionRestoreBrowserTest,
   SessionService* const session_service =
       SessionServiceFactory::GetForProfile(browser()->GetProfile());
   ui_test_utils::NavigateToURLBlockUntilNavigationsComplete(
-      browser(), GURL("brave://rewards/"), 1);
+      browser(), GURL("navigoplus://rewards/"), 1);
   ASSERT_EQ(true, EvalJs(web_contents,
                          R"(
         var textarea = document.createElement('textarea')

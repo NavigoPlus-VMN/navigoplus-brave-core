@@ -43,6 +43,16 @@ class BraveToolbarView : public ToolbarView,
   ~BraveToolbarView() override;
 
   BraveBookmarkButton* bookmark_button() const { return bookmark_; }
+  // NavigoPlus: always-visible toolbar shortcut for opening a new private
+  // window, next to the Sidebar toggle, so it doesn't require opening the
+  // app menu.
+  ToolbarButton* new_private_window_button() const {
+    return new_private_window_button_;
+  }
+  // NavigoPlus: always-visible "New split view with current tab" shortcut.
+  ToolbarButton* new_split_view_button() const {
+    return new_split_view_button_;
+  }
   WalletButton* wallet_button() const { return wallet_; }
   SidePanelButton* side_panel_button() const { return side_panel_; }
   ScreenshotButton* screenshot_button() const { return screenshot_button_; }
@@ -118,6 +128,10 @@ class BraveToolbarView : public ToolbarView,
 
   raw_ptr<WalletButton> wallet_ = nullptr;
   raw_ptr<SidePanelButton> side_panel_ = nullptr;
+  // NavigoPlus: see new_private_window_button() above.
+  raw_ptr<ToolbarButton> new_private_window_button_ = nullptr;
+  // NavigoPlus: see new_split_view_button() above.
+  raw_ptr<ToolbarButton> new_split_view_button_ = nullptr;
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   raw_ptr<BraveVPNButton> brave_vpn_ = nullptr;

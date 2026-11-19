@@ -19,7 +19,10 @@ namespace {
 
 constexpr char kHeaderSecCHUA[] = "Sec-CH-UA";
 constexpr char kHeaderSecCHUAFullVersionList[] = "Sec-CH-UA-Full-Version-List";
-constexpr char kBraveBrand[] = "\"Brave\"";
+// NavigoPlus: matches the renamed brand value from user_agent_utils.cc /
+// brand_names.h so the "hide from special sites" rewrite below still finds
+// it in the Sec-CH-UA header.
+constexpr char kBraveBrand[] = "\"NavigoPlus\"";
 constexpr char kGoogleChromeBrand[] = "\"Google Chrome\"";
 
 bool ReplaceBraveWithGoogleChromeInHeader(net::HttpRequestHeaders* headers,

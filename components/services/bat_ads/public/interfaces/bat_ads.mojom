@@ -216,7 +216,7 @@ interface AdsInternalsPage {
   UpdateDidInitializeAdsService();
 };
 
-// Exposes the Brave Rewards diagnostic log to brave://ads-internals so it can
+// Exposes the Brave Rewards diagnostic log to navigoplus://ads-internals so it can
 // be viewed alongside ads-specific diagnostics without duplicating it.
 interface AdsInternalsLogs {
   // A null `num_lines` returns the full log.

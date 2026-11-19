@@ -312,4 +312,24 @@ const PrepopulatedEngine brave_google =
     ModifyEngineParams(google, nullptr, u":g", nullptr, nullptr, nullptr, 0);
 // LINT.ThenChange(//brave/components/search_engines/brave_prepopulated_engines.h:kBraveCurrentDataVersion)
 
+// NavigoPlus: the fork's default search engine, NavigoPlus search (it was
+// Yahoo until 2026-10). Keeps the Yahoo id so existing profiles' default
+// engine is re-merged onto it. The search URL here is the built-in one without
+// a tag; the partner's external settings file can replace it at runtime (see
+// SetNavigoPlusSearchURLOverride() in
+// chromium_src/components/search_engines/template_url_data_util.h).
+// Suggestions still come from Yahoo.
+// LINT.IfChange
+const PrepopulatedEngine brave_yahoo = MakeBravePrepopulatedEngine(
+    u"NavigoPlus",
+    u":n",
+    "https://navigoplus.com/nt/favicon.png",
+    nullptr,
+    "https://navigoplus.com/search?p={searchTerms}",
+    "UTF-8",
+    "https://search.yahoo.com/sugg/os?output=fxjsonp&command={searchTerms}",
+    SEARCH_ENGINE_OTHER,
+    PREPOPULATED_ENGINE_ID_YAHOO);
+// LINT.ThenChange(//brave/components/search_engines/brave_prepopulated_engines.h:kBraveCurrentDataVersion)
+
 }  // namespace TemplateURLPrepopulateData

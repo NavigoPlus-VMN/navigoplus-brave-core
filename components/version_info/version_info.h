@@ -20,6 +20,11 @@ constexpr std::string GetBraveVersionNumberForDisplay() {
 
 std::string GetBraveChromiumVersionNumber();
 
+// NavigoPlus: "1.97.1" for NavigoPlus 155.1.97.1 (see kNavigoPlusVersion).
+constexpr std::string GetNavigoPlusVersion() {
+  return constants::kNavigoPlusVersion;
+}
+
 }  // namespace version_info
 
 #endif  // BRAVE_COMPONENTS_VERSION_INFO_VERSION_INFO_H_

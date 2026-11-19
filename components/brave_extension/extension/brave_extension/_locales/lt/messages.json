@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "„Brave“ plėtiniai",
+    "message": "„NavigoPlus“ plėtiniai",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Šioje svetainėje naršote be „Brave“ privatumo ir saugumo apsaugos. Ar ji tinkamai veikia padidinus skydų apsaugą?",
+    "message": "Šioje svetainėje naršote be „NavigoPlus“ privatumo ir saugumo apsaugos. Ar ji tinkamai veikia padidinus skydų apsaugą?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "Svetainėse dažnai yra slapukų ir scenarijų, kurie bando identifikuoti jus ir jūsų įrenginį (dažnai būna įdėti reklamose). Jie nori išsiaiškinti, kas jūs, ir sekti jus žiniatinklyje – stebėti, ką veikiate kiekvienoje svetainėje. „Brave“ blokuoja šiuos dalykus, kad galėtumėte naršyti nesekami.",
+    "message": "Svetainėse dažnai yra slapukų ir scenarijų, kurie bando identifikuoti jus ir jūsų įrenginį (dažnai būna įdėti reklamose). Jie nori išsiaiškinti, kas jūs, ir sekti jus žiniatinklyje – stebėti, ką veikiate kiekvienoje svetainėje. „NavigoPlus“ blokuoja šiuos dalykus, kad galėtumėte naršyti nesekami.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Pridėti prie „Brave“",
+    "message": "Pridėti prie „NavigoPlus“",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Pašalinti iš „Brave“",
+    "message": "Pašalinti iš „NavigoPlus“",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

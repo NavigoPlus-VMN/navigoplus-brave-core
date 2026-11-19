@@ -12,6 +12,7 @@
 #include "base/command_line.h"
 #include "base/path_service.h"
 #include "brave/browser/browsing_data/brave_clear_browsing_data.h"
+#include "brave/browser/navigoplus/navigoplus_launch_stats.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
 #include "brave/components/brave_rewards/core/rewards_flags.h"
 #include "brave/components/brave_rewards/core/rewards_util.h"
@@ -103,6 +104,10 @@ void ChromeBrowserMainParts::PreBrowserStart() {
 
 void ChromeBrowserMainParts::PostBrowserStart() {
   ChromeBrowserMainParts_ChromiumImpl::PostBrowserStart();
+
+  // NavigoPlus: one anonymous "browser started" event to VMN's Matomo, about
+  // 10 s later (Settings switch; see navigoplus_launch_stats.h).
+  navigoplus::ScheduleLaunchStats();
 
 #if BUILDFLAG(ENABLE_TOR)
   ProfileManager* profile_manager = g_browser_process->profile_manager();

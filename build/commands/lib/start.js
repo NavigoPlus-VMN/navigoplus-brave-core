@@ -93,14 +93,14 @@ const start = (
         process.env.HOME,
         'Library',
         'Application\\ Support',
-        'BraveSoftware',
+        'NavigoPlus', // NavigoPlus: was 'BraveSoftware' - keep pnpm start's dev profile isolated too, matching chromium_install_modes.h
         options.user_data_dir_name,
       )
     } else if (process.platform === 'win32') {
       assert(process.env.LocalAppData, 'LocalAppData not set')
       userDataDir = path.join(
         process.env.LocalAppData,
-        'BraveSoftware',
+        'NavigoPlus', // NavigoPlus: was 'BraveSoftware' - keep pnpm start's dev profile isolated too, matching chromium_install_modes.h
         options.user_data_dir_name,
       )
     } else {
@@ -108,7 +108,7 @@ const start = (
       userDataDir = path.join(
         process.env.HOME,
         '.config',
-        'BraveSoftware',
+        'NavigoPlus', // NavigoPlus: was 'BraveSoftware' - keep pnpm start's dev profile isolated too, matching chromium_install_modes.h
         options.user_data_dir_name,
       )
     }
@@ -125,7 +125,7 @@ const start = (
 
   let outputPath = options.output_path
   if (!outputPath) {
-    outputPath = path.join(config.outputDir, 'brave')
+    outputPath = path.join(config.outputDir, 'navigoplus') // NavigoPlus: was 'NavigoPlus' (originally 'brave')
     if (process.platform === 'win32') {
       outputPath = outputPath + '.exe'
     } else if (process.platform === 'darwin') {

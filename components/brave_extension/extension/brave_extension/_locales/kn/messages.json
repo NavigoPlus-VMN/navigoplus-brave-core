@@ -1,6 +1,6 @@
 {
   "appName": {
-    "message": "Brave ವಿಸ್ತರಣೆ",
+    "message": "NavigoPlus ವಿಸ್ತರಣೆ",
     "description": "The name of the extension."
   },
   "shields": {
@@ -24,7 +24,7 @@
     "description": "Message telling the user to disable shields if a site appears broken"
   },
   "disabledMessage": {
-    "message": "Brave ನ ಗೌಪ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷತಾ ರಕ್ಷಣೆಗಳಿಲ್ಲದೆ ನೀವು ಈ ಸೈಟ್‌ ಅನ್ನು ಬ್ರೌಸ್ ಮಾಡುತ್ತಿದ್ದೀರಿ. ಇದು ಶಿಲ್ಡ್ಸ್ಅಪ್ ಜೊತೆಗೆ ಸರಿಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲವೇ?",
+    "message": "NavigoPlus ನ ಗೌಪ್ಯತೆ ಮತ್ತು ಸುರಕ್ಷತಾ ರಕ್ಷಣೆಗಳಿಲ್ಲದೆ ನೀವು ಈ ಸೈಟ್‌ ಅನ್ನು ಬ್ರೌಸ್ ಮಾಡುತ್ತಿದ್ದೀರಿ. ಇದು ಶಿಲ್ಡ್ಸ್ಅಪ್ ಜೊತೆಗೆ ಸರಿಯಾಗಿ ಕಾರ್ಯನಿರ್ವಹಿಸುವುದಿಲ್ಲವೇ?",
     "description": "Message telling the user that shields are disabled, and prompting them towards reporting an issue if necessary"
   },
   "reportBrokenSite": {
@@ -188,7 +188,7 @@
     "description": "Message for the simple view option"
   },
   "shieldsExplanation": {
-    "message": "ಸೈಟ್‌ಗಳು ಆಗಾಗ್ಗೆ ಕುಕೀಗಳು ಮತ್ತು ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿರುತ್ತವೆ ಮತ್ತು ಅವುಗಳು ನಿಮ್ಮನ್ನು ಮತ್ತು ನಿಮ್ಮ ಸಾಧನವನ್ನು (ಆಗಾಗ್ಗೆ ಜಾಹೀರಾತುಗಳಾಗಿ ಎಂಬೆಡ್ ಮಾಡಲಾಗಿರುವುದು) ಗುರುತಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತವೆ. ನೀವು ಯಾರೆಂದು ಪತ್ತೆಹಚ್ಚಲು ಅವುಗಳು ಬಯಸುತ್ತವೆ ಮತ್ತು ವೆಬ್‌ನಾದ್ಯಂತ ನಿಮ್ಮನ್ನು ಅನುಸರಣೆ ಮಾಡುತ್ತವೆ — ಈ ಮೂಲಕ ಪ್ರತಿ ಸೈಟ್‌ನಲ್ಲಿ ನೀವು ಏನನ್ನು ಮಾಡುತ್ತೀರೆಂದು ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತವೆ. ಈ ಸಂಗತಿಗಳನ್ನು Brave ನಿರ್ಬಂಧಿಸುತ್ತದೆ ಮತ್ತು ಈ ಮೂಲಕ ನೀವು ಅನುಸರಣೆ ಮಾಡಲ್ಪಡದೇ ಬ್ರೌಸ್ ಮಾಡಬಹುದು.",
+    "message": "ಸೈಟ್‌ಗಳು ಆಗಾಗ್ಗೆ ಕುಕೀಗಳು ಮತ್ತು ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳನ್ನು ಒಳಗೊಂಡಿರುತ್ತವೆ ಮತ್ತು ಅವುಗಳು ನಿಮ್ಮನ್ನು ಮತ್ತು ನಿಮ್ಮ ಸಾಧನವನ್ನು (ಆಗಾಗ್ಗೆ ಜಾಹೀರಾತುಗಳಾಗಿ ಎಂಬೆಡ್ ಮಾಡಲಾಗಿರುವುದು) ಗುರುತಿಸಲು ಪ್ರಯತ್ನಿಸುತ್ತವೆ. ನೀವು ಯಾರೆಂದು ಪತ್ತೆಹಚ್ಚಲು ಅವುಗಳು ಬಯಸುತ್ತವೆ ಮತ್ತು ವೆಬ್‌ನಾದ್ಯಂತ ನಿಮ್ಮನ್ನು ಅನುಸರಣೆ ಮಾಡುತ್ತವೆ — ಈ ಮೂಲಕ ಪ್ರತಿ ಸೈಟ್‌ನಲ್ಲಿ ನೀವು ಏನನ್ನು ಮಾಡುತ್ತೀರೆಂದು ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತವೆ. ಈ ಸಂಗತಿಗಳನ್ನು NavigoPlus ನಿರ್ಬಂಧಿಸುತ್ತದೆ ಮತ್ತು ಈ ಮೂಲಕ ನೀವು ಅನುಸರಣೆ ಮಾಡಲ್ಪಡದೇ ಬ್ರೌಸ್ ಮಾಡಬಹುದು.",
     "description": "Message in read-only view explaining what Brave Shields do"
   },
   "blockedResoucesExplanation": {
@@ -208,11 +208,11 @@
     "description": "Message inviting the user to learn more about Shields"
   },
   "addToBrave": {
-    "message": "Brave ಗೆ ಸೇರಿಸಿ",
+    "message": "NavigoPlus ಗೆ ಸೇರಿಸಿ",
     "description": "Message for adding an extension to Brave"
   },
   "removeFromBrave": {
-    "message": "Brave ನಿಂದ ತೆಗೆದುಹಾಕು",
+    "message": "NavigoPlus ನಿಂದ ತೆಗೆದುಹಾಕು",
     "description": "Message for removing an extension from Brave"
   },
   "addToChrome": {

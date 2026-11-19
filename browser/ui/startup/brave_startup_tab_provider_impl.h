@@ -23,6 +23,11 @@ class BraveStartupTabProviderImpl : public StartupTabProviderImpl {
   StartupTabs GetCommandLineTabs(const base::CommandLine& command_line,
                                  const base::FilePath& cur_dir,
                                  Profile* profile) const override;
+  // NavigoPlus: whenever startup logic decides to show the New Tab Page
+  // (default startup pref, first run, or crash/session-restore prompts all
+  // funnel through here), show the NavigoPlus homepage instead.
+  StartupTabs GetNewTabPageTabs(const base::CommandLine& command_line,
+                                Profile* profile) const override;
 };
 
 #endif  // BRAVE_BROWSER_UI_STARTUP_BRAVE_STARTUP_TAB_PROVIDER_IMPL_H_

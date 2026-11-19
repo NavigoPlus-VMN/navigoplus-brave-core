@@ -58,7 +58,7 @@ const RESOURCE_ENTRY_NAMES = new Set([
 
 // Diagnostic entries whose raw "true"/"false" value should be rendered as a
 // human-readable label. `isProblem` marks the value that's worth calling out
-// as a problem on brave://ads-internals; `isSuccess` marks the value worth
+// as a problem on navigoplus://ads-internals; `isSuccess` marks the value worth
 // calling out as a healthy state, so both stand out from ordinary values.
 const DIAGNOSTIC_VALUE_LABELS: Record<
   string,
@@ -411,11 +411,11 @@ export function Diagnostics() {
           <>
             Overview of the current state of the ads system. Enable{' '}
             <Link
-              href='brave://flags/#ads-internals-verbose-mode'
+              href='navigoplus://flags/#ads-internals-verbose-mode'
               target='_blank'
               rel='noopener noreferrer'
             >
-              brave://flags/#ads-internals-verbose-mode
+              navigoplus://flags/#ads-internals-verbose-mode
             </Link>{' '}
             for additional diagnostics.
           </>
