@@ -32,6 +32,8 @@ source_set("peek") {
     "peek_features.h",
     "peek_utils.cc",
     "peek_utils.h",
+    "peek_contents.h",
+    "peek_contents.cc",
   ]
 
   public_deps = [
