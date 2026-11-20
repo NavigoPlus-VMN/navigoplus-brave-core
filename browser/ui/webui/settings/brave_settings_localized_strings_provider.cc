@@ -96,14 +96,14 @@ namespace settings {
 namespace {
 
 constexpr char16_t kWebRTCLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 #if BUILDFLAG(ENABLE_CONTAINERS)
 constexpr char16_t kContainersLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 #endif
 #if BUILDFLAG(ENABLE_TRAFFIC_CONTROL)
 constexpr char16_t kTrafficControlLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 #endif
 constexpr char16_t kGoogleLoginLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/"
@@ -114,9 +114,9 @@ constexpr char16_t kUnstoppableDomainsLearnMoreURL[] =
 constexpr char16_t kEnsOffchainLookupLearnMoreURL[] =
     u"https://github.com/brave/brave-browser/wiki/ENS-offchain-lookup";
 constexpr char16_t kBraveSyncGuideUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 constexpr char16_t kDeAmpLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 constexpr char16_t kDebounceLearnMoreUrl[] =
     u"https://brave.com/privacy-updates/11-debouncing/";
 constexpr char16_t kEnableNftDiscoveryLearnMoreUrl[] =
@@ -128,32 +128,32 @@ constexpr char16_t kBlockAllCookiesLearnMoreUrl[] =
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 constexpr char16_t kLeoCustomModelsLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kTabOrganizationLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kLeoMemoryLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kLeoPrivacyPolicyURL[] =
     u"https://brave.com/privacy/browser/#brave-leo";
 #endif
 
 constexpr char16_t kAdBlockOnlyModeLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kSponsoredAdsLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kSurveyPanelistLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kExtensionsV2LearnMoreURL[] =
     u"https://brave.com/blog/brave-shields-manifest-v3/";
 
 constexpr char16_t kBraveAccountLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                            Profile* profile) {

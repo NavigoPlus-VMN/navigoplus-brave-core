@@ -32,7 +32,7 @@ import {
 import { style } from './background_panel.style'
 
 const sponsoredImageLearnMoreURL =
-  'https://www.navigoplus.com/'
+  'https://navigoplus.com/help'
 
 export function BackgroundPanel() {
   const actions = useBackgroundActions()

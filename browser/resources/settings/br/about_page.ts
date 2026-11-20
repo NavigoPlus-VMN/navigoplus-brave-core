@@ -79,7 +79,7 @@ const modifyAboutPage = (root: ShadowRoot) => {
   if (updateStatusMessageLink) {
     // <if expr="is_win">
     updateStatusMessageLink.href =
-      'https://www.navigoplus.com/'
+      'https://navigoplus.com/help'
     // </if>
 
     // <if expr="not is_win">

@@ -1,5 +1,5 @@
 diff --git a/components/policy/resources/webui/policy_app.ts b/components/policy/resources/webui/policy_app.ts
-index d11bfb2505a9b52939ab4ca35c1aaf020e22e7ec..1add2ce15a66532b76362e3a1df594462c7423f8 100644
+index d11bfb2505a9b52939ab4ca35c1aaf020e22e7ec..01690c8c29a83f939dca7f821db913a9bff68a39 100644
 --- a/components/policy/resources/webui/policy_app.ts
 +++ b/components/policy/resources/webui/policy_app.ts
 @@ -175,7 +175,7 @@ export class PolicyAppElement extends CrLitElement {
@@ -7,7 +7,7 @@ index d11bfb2505a9b52939ab4ca35c1aaf020e22e7ec..1add2ce15a66532b76362e3a1df59446
                  ].includes(knownPolicyNames) &&
                          knownPolicyNamesSet.has(name) ?
 -                    `https://chromeenterprise.google/policies/?policy=${name}` :
-+                    'https://www.navigoplus.com/' :
++                    'https://navigoplus.com/help' :
                      undefined,
                  isExtension: group.isExtension || false,
                },

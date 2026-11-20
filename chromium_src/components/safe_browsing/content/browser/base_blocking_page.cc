@@ -8,7 +8,7 @@
 namespace {
 
 constexpr char kSafeBrowsingHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 }  // namespace
 

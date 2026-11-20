@@ -14,7 +14,7 @@ import { DetailsHeader } from './details_header'
 import { style } from './fingerprinting_details.style'
 
 const learnMoreUrl =
-  'https://www.navigoplus.com/'
+  'https://navigoplus.com/help'
 
 const webcompatSettingNames = new Map(
   Object.entries(ContentSettingsType)

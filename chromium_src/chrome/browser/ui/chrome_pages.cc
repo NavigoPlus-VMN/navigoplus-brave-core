@@ -27,7 +27,7 @@
 #include "chrome/common/url_constants.h"
 
 namespace chrome {
-inline constexpr char kNavigoPlusHelpURL[] = "https://navigoplus.com/";
+inline constexpr char kNavigoPlusHelpURL[] = "https://navigoplus.com/help";
 }  // namespace chrome
 
 #define kChromeHelpViaKeyboardURL kNavigoPlusHelpURL

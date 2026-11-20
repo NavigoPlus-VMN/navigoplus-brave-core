@@ -9,7 +9,7 @@
 namespace ntp_background_images {
 
 inline constexpr char kNewTabTakeoverLearnMoreLinkUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 }  // namespace ntp_background_images
 

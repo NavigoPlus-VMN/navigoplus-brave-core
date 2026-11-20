@@ -46,7 +46,7 @@ function HelpWDP () {
         {getLocale('braveWelcomeHelpWDPDescription')}
         <span> </span>
         <a
-          href='https://www.navigoplus.com/'
+          href='https://navigoplus.com/help'
           target='_blank'
         >
           {getLocale('braveWelcomeHelpWDPLearnMore')}

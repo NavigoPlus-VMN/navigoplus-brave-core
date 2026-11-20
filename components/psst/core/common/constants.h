@@ -14,7 +14,7 @@ inline constexpr char kBravePsstHost[] = "psst";
 inline constexpr char kBraveUIPsstURL[] = "chrome://psst/";
 
 inline constexpr char16_t kPsstReportDialogLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 }  // namespace psst
 

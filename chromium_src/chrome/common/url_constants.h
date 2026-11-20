@@ -18,23 +18,23 @@ namespace chrome {
 
 // "Learn more" URL linked in the dialog to cast using a code.
 inline constexpr char kAccessCodeCastLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for accessibility image labels, linked from the permissions
 // dialog shown when a user enables the feature.
 inline constexpr char kAccessibilityLabelsLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for Ad Privacy.
-inline constexpr char kAdPrivacyLearnMoreURL[] = "https://www.navigoplus.com/";
+inline constexpr char kAdPrivacyLearnMoreURL[] = "https://navigoplus.com/help";
 
 // "Learn more" URL for when profile settings are automatically reset.
 inline constexpr char kAutomaticSettingsResetLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for Advanced Protection download warnings.
 inline constexpr char kAdvancedProtectionDownloadLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Chrome Settings" URL for the appearance page.
 inline constexpr char kBrowserSettingsSearchEngineURL[] =
@@ -42,20 +42,20 @@ inline constexpr char kBrowserSettingsSearchEngineURL[] =
 
 // "Learn more" URL for Battery Saver Mode.
 inline constexpr char16_t kBatterySaverModeLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for providing help when the Bluetooth adapter is off.
 inline constexpr char kBluetoothAdapterOffHelpURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL shown in the dialog to enable cloud services for Cast.
 inline constexpr char kCastCloudServicesHelpURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the help center article to show when no Cast destination has been
 // found.
 inline constexpr char kCastNoDestinationFoundURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the WebHID API help center article.
 inline constexpr char kChooserHidOverviewUrl[] =
@@ -75,20 +75,20 @@ inline constexpr char kChromeBetaForumURL[] =
 
 // The URL for the help center article to fix Chrome update problems.
 inline constexpr char16_t kChromeFixUpdateProblems[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // General help links for Chrome, opened using various actions.
 inline constexpr char kChromeHelpViaKeyboardURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
-inline constexpr char kChromeHelpViaMenuURL[] = "https://www.navigoplus.com/";
+inline constexpr char kChromeHelpViaMenuURL[] = "https://navigoplus.com/help";
 
 // NavigoPlus: Settings -> About -> "Get help with NavigoPlus" (the About
 // page calls ShowHelp(HelpSource::kWebUI), which opens this URL).
-inline constexpr char kChromeHelpViaWebUIURL[] = "https://navigoplus.com/";
+inline constexpr char kChromeHelpViaWebUIURL[] = "https://navigoplus.com/help";
 
 inline constexpr char kRelatedWebsiteSetsLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The isolated-app: scheme is used for Isolated Web Apps. A public explainer
 // can be found here: https://github.com/reillyeon/isolated-web-apps
@@ -155,50 +155,50 @@ inline constexpr char16_t kChromiumProjectURL[] =
     u"https://github.com/brave/brave-browser/";
 
 inline constexpr char16_t kContentSettingsExceptionsLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for cookies.
 inline constexpr char kCookiesSettingsHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for "Aw snap" page when showing "Reload" button.
 inline constexpr char kCrashReasonURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for "Aw snap" page when showing "Send feedback" button.
 inline constexpr char kCrashReasonFeedbackDisplayedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for the inactive tabs appearance setting.
 inline constexpr char16_t kDiscardRingTreatmentLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for the "Do not track" setting in the privacy section.
 inline constexpr char16_t kDoNotTrackLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for Universal Opt-Out.
 inline constexpr char16_t kUniversalOptOutLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for interrupted downloads.
 inline constexpr char kDownloadInterruptedLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for download scanning.
 inline constexpr char kDownloadScanningLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for blocked downloads.
 // Note: This is the same as the above URL. This is done to decouple the URLs,
 // in case the support page is split apart into separate pages in the future.
 inline constexpr char kDownloadBlockedLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for the Settings API, NTP bubble and other settings bubbles
 // showing which extension is controlling them.
 inline constexpr char kExtensionControlledSettingLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // URL used to indicate that an extension resource load request was invalid.
 inline constexpr char kExtensionInvalidRequestURL[] =
@@ -213,7 +213,7 @@ inline constexpr char16_t kFamilyGroupViewURL[] = u"https://www.navigoplus.com/"
 
 // "Learn more" URL for Incognito tracking protections.
 inline constexpr char kIncognitoTrackingProtectionsLearnMoreUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Url to a blogpost about Flash deprecation.
 inline constexpr char kFlashDeprecationLearnMoreURL[] =
@@ -269,16 +269,16 @@ inline constexpr char kGooglePasswordManagerURL[] = "https://www.navigoplus.com/
 
 // The URL for the "Learn more" link for the High Efficiency Mode.
 inline constexpr char16_t kMemorySaverModeLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL in the help text for the High Efficiency Mode tab discarding
 // exceptions add dialog.
 inline constexpr char16_t kMemorySaverModeTabDiscardingHelpUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL to the help center article of Incognito mode.
 inline constexpr char16_t kIncognitoHelpCenterURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // TODO(crbug.com/498632327): Replace this URL with P-link.
 // "Learn more" URL for the web app installation flow, linked from installation
@@ -293,21 +293,21 @@ inline constexpr char kIpProtectionHelpCenterURL[] =
 // The URL for the "Learn more" page for the usage/crash reporting option in the
 // first run dialog.
 inline constexpr char kLearnMoreReportingURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the Help Center page about managing third-party cookies.
-inline constexpr char kManage3pcHelpCenterURL[] = "https://www.navigoplus.com/";
+inline constexpr char kManage3pcHelpCenterURL[] = "https://navigoplus.com/help";
 
 // The URL for the tab group sync help center page.
-inline constexpr char kTabGroupsLearnMoreURL[] = "https://www.navigoplus.com/";
+inline constexpr char kTabGroupsLearnMoreURL[] = "https://navigoplus.com/help";
 
 // The URL for the Learn More page about policies and enterprise enrollment.
 inline constexpr char16_t kManagedUiLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for insecure download blocking.
 inline constexpr char kInsecureDownloadBlockingLearnMoreUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "myactivity.google.com" URLs with their respective UTM sources.
 // - In the Clear Browsing Data footer.
@@ -341,38 +341,38 @@ inline constexpr char16_t kMyActivitySearchServicesAppsUrl[] =
 
 // Help URL for the Omnibox setting.
 inline constexpr char16_t kOmniboxLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "What do these mean?" URL for the Page Info bubble.
 inline constexpr char kPageInfoHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help center article URL for automated password change.
 inline constexpr char16_t kPasswordChangeLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // Help URL for the bulk password check.
 inline constexpr char kPasswordCheckLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help URL for password generation.
 inline constexpr char kPasswordGenerationLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 inline constexpr char16_t kPasswordManagerLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // Help URL for passwords import.
 inline constexpr char kPasswordManagerImportLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help URL for password sharing.
 inline constexpr char kPasswordSharingLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help URL for troubleshooting password sharing.
 inline constexpr char kPasswordSharingTroubleshootURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help URL for the Payment methods page of the Google Pay site.
 inline constexpr char16_t kPaymentMethodsURL[] = u"https://www.navigoplus.com/";
@@ -383,26 +383,26 @@ inline constexpr char16_t kPaymentMethodsURLForGPayWeb[] =
 
 // The URL for the "Fill out forms automatically" support page.
 inline constexpr char kAddressesAndPaymentMethodsLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Pay over time" support page.
 inline constexpr char16_t kPayOverTimeLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the Wallet website.
 inline constexpr char16_t kWalletUrl[] = u"https://www.navigoplus.com/";
 
 // Help URL for Autofill Prediction Improvements.
 inline constexpr char16_t kAutofillAiLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for the autofill show card benefits setting.
 inline constexpr char16_t kCardBenefitsLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for the Gmail OTP filling setting.
 inline constexpr char16_t kGmailOtpFillingLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // URL for Gmail general settings.
 inline constexpr char16_t kGmailSettingsURL[] = u"https://www.navigoplus.com/";
@@ -413,51 +413,51 @@ inline constexpr char16_t kGmailSmartFeaturesURL[] =
 
 // "Learn more" URL for the performance intervention notification setting.
 inline constexpr char16_t kPerformanceInterventionLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for the preloading section in Performance settings.
 inline constexpr char16_t kPreloadingLearnMoreUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for the Privacy section under Options.
 inline constexpr char kPrivacyLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the Learn More link of the non-CWS bubble.
 inline constexpr char kRemoveNonCWSExtensionURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for resetting profile preferences.
 inline constexpr char kResetProfileSettingsLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for Safebrowsing
 inline constexpr char kSafeBrowsingHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for unsafe site warnings.
 inline constexpr char kUnsafeSiteWarningHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Updated "Info icon" URL for Safebrowsing
 inline constexpr char kSafeBrowsingHelpCenterUpdatedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // "Learn more" URL for Enhanced Protection
 inline constexpr char16_t kSafeBrowsingInChromeHelpCenterURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL of Safe Browsing p-tour.
 inline constexpr char16_t kSafeBrowsingUseInChromeURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for Safety Check page.
 inline constexpr char16_t kSafetyHubHelpCenterURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // "Learn more" URL for safety tip bubble.
 inline constexpr char kSafetyTipHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Google search history URL that leads users of the CBD dialog to their search
 // history in their Google account.
@@ -466,22 +466,22 @@ inline constexpr char16_t kSearchHistoryUrlInClearBrowsingData[] =
 
 // The URL for the "See more security tips" with advices how to create a strong
 // password.
-inline constexpr char kSeeMoreSecurityTipsURL[] = "https://www.navigoplus.com/";
+inline constexpr char kSeeMoreSecurityTipsURL[] = "https://navigoplus.com/help";
 
 // Help URL for the settings page's search feature.
 inline constexpr char16_t kSettingsSearchHelpURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the Learn More page about Sync and Google services.
 inline constexpr char kSyncAndGoogleServicesLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page on sync encryption.
 inline constexpr char16_t kSyncEncryptionHelpURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" link when there is a sync error.
-inline constexpr char kSyncErrorsHelpURL[] = "https://www.navigoplus.com/";
+inline constexpr char kSyncErrorsHelpURL[] = "https://navigoplus.com/help";
 
 // Legacy URL to the sync google dashboard.
 inline constexpr char kLegacySyncGoogleDashboardURL[] =
@@ -494,45 +494,45 @@ inline constexpr char kNewSyncGoogleDashboardURL[] =
 inline constexpr char kSyncGoogleDashboardURL[] = "https://www.navigoplus.com/";
 
 // The URL for the "Learn more" page for sync setup on the personal stuff page.
-inline constexpr char16_t kSyncLearnMoreURL[] = u"https://www.navigoplus.com/";
+inline constexpr char16_t kSyncLearnMoreURL[] = u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for signing in to chrome with expanded
 // section on "Sign in and turn on sync" in the Computer/Desktop tab.
 inline constexpr char kSigninOnDesktopLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for adding a new profile to Chrome.
 inline constexpr char kAddNewProfileOnDesktopLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for AI settings for managed users.
 inline constexpr char16_t kAiSettingsLearnMorePageManagedUrl[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for Help me Write.
-inline constexpr char kComposeLearnMorePageURL[] = "https://www.navigoplus.com/";
+inline constexpr char kComposeLearnMorePageURL[] = "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for Help me Write for managed users.
 inline constexpr char kComposeLearnMorePageManagedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" links for pages related to History search.
 // TODO(crbug.com/328300718): Update help article URL.
 inline constexpr char kHistorySearchLearnMorePageURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more about shortcuts" page for Glic.
 inline constexpr char kGlicKeyboardShortcutLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more about shortcuts" page for Glic for managed users.
 inline constexpr char kGlicKeyboardShortcutLearnMoreManagedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" links for pages related to History search for
 // managed users.
 inline constexpr char kHistorySearchLearnMorePageManagedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the Settings page to enable history search.
 inline constexpr char16_t kHistorySearchSettingURL[] =
@@ -545,60 +545,60 @@ inline constexpr char16_t kHistorySearchV2SettingURL[] =
 
 // The URL for the "Learn more" page for Wallpaper Search.
 inline constexpr char kWallpaperSearchLearnMorePageURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the passed in Google Wallet.
 inline constexpr char kWalletPassesPageURL[] = "https://www.navigoplus.com/";
 
 // The help center article URL on using Wallet private passes across Google.
 inline constexpr char kWalletPrivatePassHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for Wallpaper Search for managed users.
 inline constexpr char kWallpaperSearchLearnMorePageManagedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for Tab Organization.
 inline constexpr char kTabOrganizationLearnMorePageURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for Tab Organization for managed users.
 inline constexpr char kTabOrganizationLearnMorePageManagedURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" link in the enterprise disclaimer for managed
 // profile in the Signin Intercept bubble.
 inline constexpr char kSigninInterceptManagedDisclaimerLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 #if !BUILDFLAG(IS_ANDROID)
 // The URL for the trusted vault sync passphrase opt in.
 inline constexpr char kSyncTrustedVaultOptInURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 #endif
 
 // The URL for the "Learn more" link for the trusted vault sync passphrase.
 inline constexpr char kSyncTrustedVaultLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the Help Center page about Tracking Protection settings.
 inline constexpr char16_t kTrackingProtectionHelpCenterURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the Help Center page about User Bypass.
 inline constexpr char16_t kUserBypassHelpCenterURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 inline constexpr char kUpgradeHelpCenterBaseURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // Help center URL for who the account administrator is.
 inline constexpr char16_t kWhoIsMyAdministratorHelpURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL for the "Learn more" link about CWS Enhanced Safe Browsing.
 inline constexpr char16_t kCwsEnhancedSafeBrowsingLearnMoreURL[] =
-    u"https://www.navigoplus.com/";
+    u"https://navigoplus.com/help";
 
 // The URL path to Google's Privacy Policy page.
 inline constexpr char kPrivacyPolicyURL[] = "https://www.navigoplus.com/";
@@ -633,34 +633,34 @@ inline constexpr char kEnhancedPlaybackNotificationLearnMoreURL[] =
 #if BUILDFLAG(IS_MAC)
 // "Learn more" URL for the enterprise sign-in confirmation dialog.
 inline constexpr char kChromeEnterpriseSignInLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "learn more" link on the macOS version obsolescence infobar.
 inline constexpr char kMacOsObsoleteURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 #endif
 
 #if BUILDFLAG(IS_WIN)
 // The URL for the Windows XP/Vista deprecation help center article.
 inline constexpr char kWindowsXPVistaDeprecationURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the Windows 7/8.1 deprecation help center article.
 inline constexpr char kWindows78DeprecationURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 // The URL for the "Learn more" page for process isolation.
 inline constexpr char kProcessIsolationLearnMoreUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 #endif  // BUILDFLAG(IS_WIN)
 
 // "Learn more" URL for the one click signin infobar.
-inline constexpr char kChromeSyncLearnMoreURL[] = "https://www.navigoplus.com/";
+inline constexpr char kChromeSyncLearnMoreURL[] = "https://navigoplus.com/help";
 
 #if BUILDFLAG(ENABLE_PLUGINS)
 // The URL for the "Learn more" page for the outdated plugin infobar.
 inline constexpr char kOutdatedPluginLearnMoreURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 #endif
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
@@ -680,7 +680,7 @@ inline constexpr char kChromeRootStoreSettingsHelpCenterURL[] =
 // TODO(crbug.com/436926181): Make sure the URL is not a dead link.
 // "Learn more" URL for how to save PDF to Google Drive from the PDF viewer.
 inline constexpr char kPdfViewerSaveToDriveHelpCenterURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 #endif
 
 #if defined(UNIT_TEST)

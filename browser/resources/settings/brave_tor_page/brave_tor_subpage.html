@@ -47,7 +47,7 @@
   <template is="dom-if" if="[[!isTorManaged_]]">
     <settings-toggle-button id="torEnabled" class="cr-row" pref="[[torEnabledPref_]]" label="$i18n{torEnabledLabel}"
       sub-label="$i18n{torEnabledDesc}"
-      learn-more-url="https://www.navigoplus.com/"
+      learn-more-url="https://navigoplus.com/help"
       on-settings-boolean-control-change="onTorEnabledChange_">
     </settings-toggle-button>
   </template>
@@ -58,11 +58,11 @@
     <settings-toggle-button id="torSnowflake" pref="[[torSnowflakeExtensionEnabledPref_]]"
       label="$i18n{torSnowflakeExtensionLabel}" sub-label="$i18n{torSnowflakeExtensionDesc}"
       disabled="[[!torSnowflakeExtensionAllowed_]]" on-settings-boolean-control-change="onTorSnowflakeExtensionChange_"
-      learn-more-url="https://www.navigoplus.com/" class="cr-row">
+      learn-more-url="https://navigoplus.com/help" class="cr-row">
     </settings-toggle-button>
   </if>
   <settings-toggle-button id="useBridges" class="cr-row" label="$i18n{torUseBridgesTitle}"
-    sub-label="$i18n{torUseBridgesDesc}" learn-more-url="https://www.navigoplus.com/"
+    sub-label="$i18n{torUseBridgesDesc}" learn-more-url="https://navigoplus.com/help"
     pref="{{isUsingBridgesPref_}}" disabled="[[!torEnabledPref_.value]]"
     on-settings-boolean-control-change="onUseBridgesChange_">
     <template is="dom-if" if="[[isConfigChanged_]]">

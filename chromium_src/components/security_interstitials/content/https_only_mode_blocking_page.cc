@@ -12,7 +12,7 @@ namespace security_interstitials {
 
 namespace {
 constexpr char kBraveLearnMoreLink[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 }  // namespace
 
 }  // namespace security_interstitials

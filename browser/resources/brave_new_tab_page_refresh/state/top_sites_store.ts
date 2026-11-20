@@ -13,7 +13,7 @@ import {
 export { SponsoredSite, TopSite, TopSitesListKind }
 
 export const sponsoredSiteLearnMoreURL =
-  'https://www.navigoplus.com/'
+  'https://navigoplus.com/help'
 
 export interface TopSitesState {
   initialized: boolean

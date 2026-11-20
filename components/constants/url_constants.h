@@ -15,19 +15,19 @@ inline constexpr char kRewardsUpholdSupport[] =
 inline constexpr char kP3ALearnMoreURL[] = "https://brave.com/P3A";
 inline constexpr char kP3ASettingsLink[] = "chrome://settings/privacy";
 inline constexpr char kImportDataHelpURL[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 inline constexpr char kPermissionPromptLearnMoreUrl[] =
     "https://github.com/brave/brave-browser/wiki/Web-API-Permissions";
 inline constexpr char kPermissionPromptHardwareAccessPrivacyRisksURL[] =
     "https://github.com/brave/brave-browser/wiki/"
     "Privacy-risks-from-allowing-sites-to-access-hardware";
 inline constexpr char kSpeedreaderLearnMoreUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 inline constexpr char kWebDiscoveryLearnMoreUrl[] =
     "https://brave.com/privacy/browser/#web-discovery-project";
 inline constexpr char kBraveSearchHost[] = "search.brave.com";
 inline constexpr char kWidevineLearnMoreUrl[] =
-    "https://www.navigoplus.com/";
+    "https://navigoplus.com/help";
 
 inline constexpr char kDownloadBraveUrl[] = "https://www.brave.com/download";
 inline constexpr char kAIChatAboutUrl[] = "https://brave.com/leo/";

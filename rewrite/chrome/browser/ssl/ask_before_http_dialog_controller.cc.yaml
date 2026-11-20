@@ -7,6 +7,6 @@ substitutions:
   - description: 'NavigoPlus: point Learn More link to the NavigoPlus site.'
     regex:
       re_pattern: '(kLearnMoreLink[^=]*=\s*)(?:"[^"]*"\s*)+;'
-      replace: '\1"https://www.navigoplus.com/";'
+      replace: '\1"https://navigoplus.com/help";'
 
     count: 1

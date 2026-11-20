@@ -14,7 +14,7 @@ import { formatString } from '$web-common/formatString'
 import { style } from './ad_block_only_prompt.style'
 
 const learnMoreURL =
-  'https://www.navigoplus.com/'
+  'https://navigoplus.com/help'
 
 export function MaybeAdBlockOnlyPrompt() {
   const api = useShieldsApi()

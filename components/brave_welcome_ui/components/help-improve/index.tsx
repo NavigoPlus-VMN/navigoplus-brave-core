@@ -33,13 +33,13 @@ const readPrivacyPolicy = formatLocale('braveWelcomePrivacyPolicyNote', {
 })
 
 const diagnosticReportsLabel = formatLocale('braveWelcomeSendReportsLabel', {
-  $1: content => <a href='https://www.navigoplus.com/' target='_blank'>
+  $1: content => <a href='https://navigoplus.com/help' target='_blank'>
     {content}
   </a>
 })
 
 const braveProductUsageDataLabel = formatLocale('braveWelcomeSendInsightsLabel', {
-  $1: content => <a href='https://www.navigoplus.com/' target='_blank'>
+  $1: content => <a href='https://navigoplus.com/help' target='_blank'>
     {content}
   </a>
 })

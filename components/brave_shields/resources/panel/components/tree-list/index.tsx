@@ -23,7 +23,7 @@ import { ContentSettingsType } from 'gen/components/content_settings/core/common
 
 interface WebcompatSettingsMap { [index: ContentSettingsType]: boolean }
 
-const kLearnMoreLink = 'https://www.navigoplus.com/'
+const kLearnMoreLink = 'https://navigoplus.com/help'
 
 interface Props {
   blockedList: Url[]
