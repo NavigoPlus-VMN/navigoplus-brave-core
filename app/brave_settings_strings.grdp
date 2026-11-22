@@ -333,16 +333,16 @@
     Show tab search button
   </message>
   <message name="IDS_SETTINGS_SPEEDREADER_SETTING_LABEL" desc="The main label for the Speedreader settings section">
-    Speedreader
+    Reader mode
   </message>
   <message name="IDS_SETTINGS_SPEEDREADER_FEATURE_LABEL" desc="The label for the Speedreader feature toggle">
-    Speedreader
+    Reader mode
   </message>
   <message name="IDS_SETTINGS_SPEEDREADER_FEATURE_SUB_LABEL" desc="The sub-label describing the Speedreader feature">
-    Enable the Speedreader feature.
+    Enable reader mode.
   </message>
   <message name="IDS_SETTINGS_SPEEDREADER_ALLOWED_FOR_ALL_READABLE_SITES_LABEL" desc="The label for enabling Speedreader on all sites">
-    Automatically use Speedreader when possible
+    Automatically use reader mode when possible
   </message>
   <message name="IDS_SETTINGS_SPEEDREADER_ALLOWED_FOR_ALL_READABLE_SITES_SUB_LABEL" desc="The sub-label for enabling Speedreader on all sites">
     Articles automatically load in reader mode, saving you time
@@ -706,7 +706,7 @@
     Wayback Machine
   </message>
   <message name="IDS_SETTINGS_BRAVE_ORIGIN_SPEED_READER_TOGGLE_TITLE" desc="The title for toggling the 'speedreader' feature on/off for Brave Origin">
-    Speedreader
+    Reader mode
   </message>
   <message name="IDS_SETTINGS_BRAVE_ORIGIN_PLAYLIST_TOGGLE_TITLE" desc="The title for toggling the 'playlist' feature on/off for Brave Origin">
     Playlist

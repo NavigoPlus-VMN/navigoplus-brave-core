@@ -3000,4 +3000,14 @@ Connectez-vous !</translation>
 <translation id="1063227610401477317">Appliquer les modifications</translation>
 <translation id="5539769255716491933">Signaler les étapes échouées</translation>
 <translation id="7562163394445060270">Échec de l'exécution de la tâche</translation>
+<translation id="3608436266458100337">Mode Lecture</translation>
+<translation id="8490082094734500369">Désactiver le mode Lecture</translation>
+<translation id="2036503787657622020">Activer le mode Lecture</translation>
+<translation id="1231028910094616289">Toujours utiliser le mode Lecture pour ce site</translation>
+<translation id="259188553194357761">Activer/désactiver le mode Lecture pour ce site Web.</translation>
+<translation id="8813703917166351641">Passer automatiquement au mode Lecture sur tous les sites lorsque possible</translation>
+<translation id="3119677040975830782">Activer/désactiver le mode Lecture pour tous les sites Web.</translation>
+<translation id="8400797645056711179">Certains sites ne permettent pas l'utilisation du mode Lecture.</translation>
+<translation id="25899519884572181">Quitter le mode Lecture</translation>
+<translation id="4490295471665195803">Personnaliser le mode Lecture</translation>
 </translationbundle>
