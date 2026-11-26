@@ -100,13 +100,10 @@ void BravePrivateNewTabPageHandler::GetIsTorDisabled(
     GetIsTorDisabledCallback callback) {
   CHECK(profile_);
 #if BUILDFLAG(ENABLE_TOR)
-  // For private new tab page, only check if Tor is explicitly
-  // disabled by enterprise policy (managed and set to true)
-  bool is_disabled = false;
-  if (auto* prefs = g_browser_process->local_state()) {
-    auto* pref = prefs->FindPreference(tor::prefs::kTorDisabled);
-    is_disabled = pref && pref->IsManaged() && pref->GetValue()->GetBool();
-  }
+  // NavigoPlus (NP-FEAT-BRAVE-URLS, BU-5): Tor windows are always off, so the
+  // private new tab page never offers them. (Brave only hid them when an
+  // enterprise policy managed tor.tor_disabled.)
+  bool is_disabled = true;
 #else
   bool is_disabled = true;
 #endif

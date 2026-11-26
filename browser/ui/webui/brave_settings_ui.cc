@@ -63,6 +63,7 @@
 #include "components/regional_capabilities/regional_capabilities_country_id.h"
 #include "components/regional_capabilities/regional_capabilities_service.h"
 #include "components/sync/base/command_line_switches.h"
+#include "components/sync/base/pref_names.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui_data_source.h"
@@ -209,7 +210,14 @@ void BraveSettingsUI::AddResources(content::WebUIDataSource* html_source,
                                    Profile* profile) {
   html_source->AddResourcePaths(kBraveSettingsResources);
 
-  html_source->AddBoolean("isSyncDisabled", !syncer::IsSyncAllowedByFlag());
+  // NavigoPlus: also hide the Sync page when sync is turned off by policy
+  // (NavigoPlusPolicyProvider sets SyncDisabled; NP-FEAT-BRAVE-URLS), instead
+  // of showing a page that only says "disabled by your administrator".
+  html_source->AddBoolean(
+      "isSyncDisabled",
+      !syncer::IsSyncAllowedByFlag() ||
+          profile->GetPrefs()->GetBoolean(
+              syncer::prefs::internal::kSyncManaged));
   html_source->AddString(
       "braveProductVersion",
       // NavigoPlus: the real product version ("1.97.1"), the same one About

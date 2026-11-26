@@ -106,25 +106,21 @@ constexpr char16_t kTrafficControlLearnMoreURL[] =
     u"https://navigoplus.com/help";
 #endif
 constexpr char16_t kGoogleLoginLearnMoreURL[] =
-    u"https://github.com/brave/brave-browser/wiki/"
-    u"Allow-Google-login---Third-Parties-and-Extensions";
+    u"https://navigoplus.com/help";
 constexpr char16_t kUnstoppableDomainsLearnMoreURL[] =
-    u"https://github.com/brave/brave-browser/wiki/"
-    u"Resolve-Methods-for-Unstoppable-Domains";
+    u"https://navigoplus.com/help";
 constexpr char16_t kEnsOffchainLookupLearnMoreURL[] =
-    u"https://github.com/brave/brave-browser/wiki/ENS-offchain-lookup";
+    u"https://navigoplus.com/help";
 constexpr char16_t kBraveSyncGuideUrl[] =
     u"https://navigoplus.com/help";
 constexpr char16_t kDeAmpLearnMoreUrl[] =
     u"https://navigoplus.com/help";
 constexpr char16_t kDebounceLearnMoreUrl[] =
-    u"https://brave.com/privacy-updates/11-debouncing/";
+    u"https://navigoplus.com/help";
 constexpr char16_t kEnableNftDiscoveryLearnMoreUrl[] =
-    u"https://github.com/brave/brave-browser/wiki/"
-    u"NFT-Discovery";
+    u"https://navigoplus.com/help";
 constexpr char16_t kBlockAllCookiesLearnMoreUrl[] =
-    u"https://github.com/brave/brave-browser/wiki/"
-    u"Block-all-cookies-global-Shields-setting";
+    u"https://navigoplus.com/help";
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 constexpr char16_t kLeoCustomModelsLearnMoreURL[] =
@@ -150,7 +146,7 @@ constexpr char16_t kSurveyPanelistLearnMoreURL[] =
     u"https://navigoplus.com/help";
 
 constexpr char16_t kExtensionsV2LearnMoreURL[] =
-    u"https://brave.com/blog/brave-shields-manifest-v3/";
+    u"https://navigoplus.com/help";
 
 constexpr char16_t kBraveAccountLearnMoreURL[] =
     u"https://navigoplus.com/help";
@@ -1299,25 +1295,46 @@ void BraveAddResources(content::WebUIDataSource* html_source,
 
 void BraveAddAboutStrings(content::WebUIDataSource* html_source,
                           Profile* profile) {
-  // NavigoPlus: the license paragraph under the copyright line on
-  // Settings -> About ("NavigoPlus is made available to you under the Mozilla
-  // Public License 2.0 ... source code used to create this copy.") is hidden at
-  // VMN's request. An empty string removes the text and its links from the page;
-  // brave/browser/resources/settings/br/about_page.ts then hides the empty
-  // section so it leaves no gap.
-  //
-  // Licensing note: that paragraph is how this build told recipients where to
-  // get the source code, which the MPL 2.0 (section 3.2) requires when
-  // distributing it in executable form. That obligation now has to be met some
-  // other way (e.g. a page on navigoplus.com or the installer's license screen).
-  // chrome://credits, with the open-source license notices, is still reachable.
-  //
-  // To restore it: IDS_BRAVE_VERSION_UI_LICENSE is unchanged in
-  // app/brave_generated_resources.grd and takes four URLs -- the MPL text, the
-  // credits page, build instructions, and the source for this exact release.
-  // Point the last two at NavigoPlus's own source rather than Brave's, which is
-  // where they pointed before.
-  html_source->AddString("aboutProductLicense", std::u16string());
+  // NavigoPlus (open-source compliance, owner's request 2026-11-26): the
+  // license paragraph under the copyright line on Settings -> About is back,
+  // with NavigoPlus's links and never Brave's (it was blanked in Phase 3
+  // group F, commit 8562c53079a):
+  //   "NavigoPlus is made available to you under the Mozilla Public License 2.0
+  //   (MPL) and includes open source software under a variety of other
+  //   licenses. You can read instructions on how to download and build for
+  //   yourself the specific source code used to create this copy."
+  // This is the source notice the MPL 2.0 (section 3.2) requires when the
+  // browser is distributed in executable form
+  // (NAVIGOPLUS_OPEN_SOURCE_COMPLIANCE.md).
+  // Links: $1 the MPL text, $2 navigoplus://credits (every open-source licence
+  // notice), $3 NavigoPlus's build instructions. $4 ("source code used to
+  // create this copy") is plain text at the owner's choice: its link is
+  // removed here rather than by editing the string, so the translations
+  // (which grit keys by the English text) keep working.
+  constexpr char16_t kNavigoPlusLicenseUrl[] =
+      u"https://www.mozilla.org/en-US/MPL/2.0/";
+  // TODO(NavigoPlus): temporary value chosen by the owner on 2026-11-26 ("use
+  // https://github.com/ for now") until NavigoPlus's own source page exists.
+  // Replace it with the exact page of the build instructions, and change
+  // config.json about_license.build_instructions_url to match (the regression
+  // test S-SRC-ABOUT-LICENSE compares the two).
+  constexpr char16_t kNavigoPlusBuildInstructionsUrl[] =
+      u"https://github.com/";
+  constexpr char16_t kNoLinkMarker[] = u"navigoplus-no-link";
+  std::u16string license = l10n_util::GetStringFUTF16(
+      IDS_BRAVE_VERSION_UI_LICENSE, kNavigoPlusLicenseUrl,
+      chrome::kChromeUICreditsURL16, kNavigoPlusBuildInstructionsUrl,
+      kNoLinkMarker);
+  const std::u16string open_tag =
+      std::u16string(u"<a target=\"_blank\" href=\"") + kNoLinkMarker + u"\">";
+  if (size_t start = license.find(open_tag); start != std::u16string::npos) {
+    license.erase(start, open_tag.size());
+    if (size_t end = license.find(u"</a>", start);
+        end != std::u16string::npos) {
+      license.erase(end, 4);
+    }
+  }
+  html_source->AddString("aboutProductLicense", license);
 
   // NavigoPlus: the NavigoPlus version ("1.97.1") shown above the Chromium
   // version; about_page.ts renders it.

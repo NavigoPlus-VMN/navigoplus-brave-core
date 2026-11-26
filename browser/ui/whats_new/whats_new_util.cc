@@ -192,7 +192,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 }
 
 void StartBraveWhatsNew(BrowserWindowInterface* browser) {
-  constexpr char kBraveWhatsNewURL[] = "https://brave.com/whats-new/";
+  constexpr char kBraveWhatsNewURL[] = "https://www.navigoplus.com/";
   // Load whats-new url in the first foreground tab.
   chrome::AddTabAt(browser, GURL(kBraveWhatsNewURL), 0, true);
   browser->GetTabStripModel()->ActivateTabAt(

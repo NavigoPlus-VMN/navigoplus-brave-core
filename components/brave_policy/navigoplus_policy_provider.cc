@@ -126,6 +126,20 @@ policy::PolicyBundle NavigoPlusPolicyProvider::LoadPolicies() {
   SetPolicy(chrome_policies, "BraveShieldsDisabledForUrls",
             base::Value(std::move(shields_off)));
 
+  // NavigoPlus (NP-FEAT-BRAVE-URLS, owner's decisions 2026-11-26): Brave
+  // services that would send users' data to Brave's servers are switched off.
+  // - Sync stores (encrypted) bookmarks, passwords and history on
+  //   sync-v2.brave.com; off until VMN hosts its own server. Settings hides the
+  //   Sync page when this is set (brave_settings_ui.cc).
+  // - Web Discovery Project sends browsing data to Brave Search; the managed
+  //   pref also hides its toggle in Settings -> Search.
+  // Tor windows are switched off too (BU-5), but not here: TorDisabled maps to
+  // a Local State pref, which this per-profile provider can't reach. See
+  // components/tor/tor_profile_service.cc and
+  // browser/tor/tor_profile_service_factory.cc.
+  SetPolicy(chrome_policies, "SyncDisabled", base::Value(true));
+  SetPolicy(chrome_policies, "BraveWebDiscoveryEnabled", base::Value(false));
+
   // Extension-level: uBlock Origin Lite's own managed settings (keys from its
   // managed_storage.json schema).
   policy::PolicyMap& ubol_policies = bundle.Get(policy::PolicyNamespace(

@@ -12,24 +12,23 @@ inline constexpr char kMagnetScheme[] = "magnet";
 inline constexpr char kWidevineTOS[] = "https://policies.google.com/terms";
 inline constexpr char kRewardsUpholdSupport[] =
     "https://uphold.com/en/brave/support";
-inline constexpr char kP3ALearnMoreURL[] = "https://brave.com/P3A";
+inline constexpr char kP3ALearnMoreURL[] = "https://navigoplus.com/help";
 inline constexpr char kP3ASettingsLink[] = "chrome://settings/privacy";
 inline constexpr char kImportDataHelpURL[] =
     "https://navigoplus.com/help";
 inline constexpr char kPermissionPromptLearnMoreUrl[] =
-    "https://github.com/brave/brave-browser/wiki/Web-API-Permissions";
+    "https://navigoplus.com/help";
 inline constexpr char kPermissionPromptHardwareAccessPrivacyRisksURL[] =
-    "https://github.com/brave/brave-browser/wiki/"
-    "Privacy-risks-from-allowing-sites-to-access-hardware";
+    "https://navigoplus.com/help";
 inline constexpr char kSpeedreaderLearnMoreUrl[] =
     "https://navigoplus.com/help";
 inline constexpr char kWebDiscoveryLearnMoreUrl[] =
-    "https://brave.com/privacy/browser/#web-discovery-project";
+    "https://navigoplus.com/help";
 inline constexpr char kBraveSearchHost[] = "search.brave.com";
 inline constexpr char kWidevineLearnMoreUrl[] =
     "https://navigoplus.com/help";
 
-inline constexpr char kDownloadBraveUrl[] = "https://www.brave.com/download";
+inline constexpr char kDownloadBraveUrl[] = "https://www.navigoplus.com/";
 inline constexpr char kAIChatAboutUrl[] = "https://brave.com/leo/";
 
 #endif  // BRAVE_COMPONENTS_CONSTANTS_URL_CONSTANTS_H_

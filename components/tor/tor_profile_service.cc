@@ -17,7 +17,11 @@ TorProfileService::~TorProfileService() = default;
 
 // static
 void TorProfileService::RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
-  registry->RegisterBooleanPref(prefs::kTorDisabled, false);
+  // NavigoPlus (NP-FEAT-BRAVE-URLS, owner's decision BU-5, 2026-11-26): Tor
+  // windows are off. Their Tor client comes from Brave's component server,
+  // which this build doesn't use, so they can never connect. Defaulting the
+  // pref to true also stops BraveTorClientUpdater from trying to download it.
+  registry->RegisterBooleanPref(prefs::kTorDisabled, true);
   registry->RegisterDictionaryPref(prefs::kBridgesConfig);
   registry->RegisterTimePref(prefs::kBuiltinBridgesRequestTime, base::Time());
 }

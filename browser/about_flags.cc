@@ -218,7 +218,7 @@ const flags_ui::FeatureEntry::FeatureVariation kBraveFocusModeVariations[] = {
 #endif  // defined(TOOLKIT_VIEWS)
 
 namespace {
-const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
+const char* const kBraveSyncImplLink[1] = {"https://navigoplus.com/help"};
 }  // namespace
 
 #define SPEEDREADER_FEATURE_ENTRIES                                        \

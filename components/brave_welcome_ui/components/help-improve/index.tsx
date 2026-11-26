@@ -27,7 +27,7 @@ const changeSettingsNote = formatLocale('braveWelcomeChangeSettingsNote', {
 })
 
 const readPrivacyPolicy = formatLocale('braveWelcomePrivacyPolicyNote', {
-  $1: content => <a href='https://brave.com/privacy/browser' target='_blank'>
+  $1: content => <a href='https://www.navigoplus.com/' target='_blank'>
     {content}
   </a>
 })

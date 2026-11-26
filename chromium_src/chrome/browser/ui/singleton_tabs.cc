@@ -14,14 +14,14 @@
 // instead.
 void ShowSingletonTab(BrowserWindowInterface* browser, const GURL& url) {
   GURL new_url =
-      url.DomainIs("google.com") ? GURL("https://community.brave.app/") : url;
+      url.DomainIs("google.com") ? GURL("https://navigoplus.com/help") : url;
 
   ShowSingletonTab_ChromiumImpl(browser, new_url);
 }
 
 void ShowSingletonTab(Profile* profile, const GURL& url) {
   GURL new_url =
-      url.DomainIs("google.com") ? GURL("https://community.brave.app/") : url;
+      url.DomainIs("google.com") ? GURL("https://navigoplus.com/help") : url;
 
   ShowSingletonTab_ChromiumImpl(profile, new_url);
 }

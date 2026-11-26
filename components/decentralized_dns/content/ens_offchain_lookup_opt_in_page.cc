@@ -67,7 +67,7 @@ void EnsOffchainLookupOptInPage::CommandReceived(const std::string& command) {
 void EnsOffchainLookupOptInPage::PopulateInterstitialStrings(
     base::DictValue& load_time_data) {
   std::u16string learn_more_link =
-      u"https://github.com/brave/brave-browser/wiki/ENS-offchain-lookup";
+      u"https://navigoplus.com/help";
 
   load_time_data.Set("tabTitle", l10n_util::GetStringUTF16(
                                      IDS_ENS_OFFCHAIN_LOOKUP_OPT_IN_TITLE));

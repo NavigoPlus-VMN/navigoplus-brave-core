@@ -53,6 +53,13 @@ void TorProfileServiceFactory::SetTorDisabled(bool disabled) {
 
 // static
 bool TorProfileServiceFactory::IsTorManaged(content::BrowserContext* context) {
+  // NavigoPlus (BU-5): Tor is off and locked, so Settings hides the Tor
+  // section. The NavigoPlus policy provider is per profile and can't manage
+  // this Local State pref, hence the override here. Written in clang's
+  // "explicitly dead" form because of -Wunreachable-code-aggressive.
+  if (/* NavigoPlus: Tor off */ (true)) {
+    return true;
+  }
   if (tor::IsIncognitoDisabledOrForced(context)) {
     return true;
   }
@@ -66,6 +73,11 @@ bool TorProfileServiceFactory::IsTorManaged(content::BrowserContext* context) {
 
 // static
 bool TorProfileServiceFactory::IsTorDisabled(content::BrowserContext* context) {
+  // NavigoPlus (BU-5): always off, even for a profile whose Local State still
+  // holds an older user choice of tor.tor_disabled = false.
+  if (/* NavigoPlus: Tor off */ (true)) {
+    return true;
+  }
   if (Profile::FromBrowserContext(context)->IsGuestSession()) {
     return true;
   }

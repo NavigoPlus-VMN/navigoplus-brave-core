@@ -12,6 +12,6 @@
 namespace permissions {
 
 constexpr char kChooserBluetoothOverviewURL[] =
-    "https://github.com/brave/brave-browser/wiki/Web-API-Permissions";
+    "https://navigoplus.com/help";
 
 }  // namespace permissions

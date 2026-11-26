@@ -7,6 +7,6 @@ substitutions:
   - description: 'Point Learn More link to the Brave support article.'
     regex:
       re_pattern: '(kCRSLearnMoreLink[^=]*=\s*)(?:"[^"]*"\s*)+;'
-      replace: '\1"https://github.com/brave/brave-browser/wiki/TLS-Policy#root-store";'
+      replace: '\1"https://navigoplus.com/help";'
 
     count: 1

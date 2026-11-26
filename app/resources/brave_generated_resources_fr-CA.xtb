@@ -223,6 +223,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="8748778103033196270">Chercher dans les archives</translation>
 <translation id="191143826155037518">Brave est mis à votre disposition sous le nom de <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) et inclut <ph name="BEGIN_LINK_OSS"/>logiciel à source ouverte<ph name="END_LINK_OSS"/> sous plusieurs autres licences.
         Vous pouvez lire <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instructions sur la façon de télécharger et de construire pour vous-même<ph name="END_LINK_BUILD_INSTRUCTIONS"/> le code <ph name="BEGIN_LINK_SOURCE_CODE"/>source spécifique utilisé pour créer cette copie<ph name="END_LINK_SOURCE_CODE"/>.</translation>
+<translation id="1729982668800887379">NavigoPlus est mis à votre disposition sous le nom de <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) et inclut <ph name="BEGIN_LINK_OSS"/>logiciel à source ouverte<ph name="END_LINK_OSS"/> sous plusieurs autres licences.
+        Vous pouvez lire <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instructions sur la façon de télécharger et de construire pour vous-même<ph name="END_LINK_BUILD_INSTRUCTIONS"/> le code <ph name="BEGIN_LINK_SOURCE_CODE"/>source spécifique utilisé pour créer cette copie<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Ajouter tous les onglets aux favoris...</translation>
 <translation id="3987546108749866209">Utiliser des onglets verticaux</translation>
 <translation id="8784551623584887013">Mode Focus</translation>

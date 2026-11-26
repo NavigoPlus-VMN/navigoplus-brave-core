@@ -8,7 +8,7 @@ index 11981e1f690e84eb7188cad6d7e58c372f8db449..25ff09c72a3ad2a31b49ae0a3e26aea8
  const char kCRSLearnMoreLink[] =
 -    "https://chromium.googlesource.com/chromium/src/+/main/net/data/ssl/"
 -    "chrome_root_store/faq.md";
-+    "https://github.com/brave/brave-browser/wiki/TLS-Policy#root-store";
++    "https://navigoplus.com/help";
  
  void AddCertificateManagerV2Strings(content::WebUIDataSource* html_source) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {

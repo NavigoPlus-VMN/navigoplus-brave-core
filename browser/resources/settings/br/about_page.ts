@@ -11,8 +11,9 @@ import type { PropertyValues } from '//resources/lit/v3_0/lit.rollup.js'
 import { SettingsAboutPageElement } from '../about_page/about_page.js'
 
 injectStyle(SettingsAboutPageElement, css`
-  /* NavigoPlus: the license paragraph is blanked in C++ (see
-     BraveAddAboutStrings); hide its now-empty section so it leaves no gap. */
+  /* NavigoPlus: if the license paragraph is ever blanked in C++ (see
+     BraveAddAboutStrings; it is shown again since 2026-11-26, open-source
+     compliance), hide its empty section so it leaves no gap. */
   .info-section:has(> .secondary:only-child:empty) {
     display: none;
   }
@@ -84,7 +85,7 @@ const modifyAboutPage = (root: ShadowRoot) => {
 
     // <if expr="not is_win">
       updateStatusMessageLink.href =
-        'https://community.brave.app?p=update_error'
+        'https://navigoplus.com/help'
     // </if>
   }
 }
