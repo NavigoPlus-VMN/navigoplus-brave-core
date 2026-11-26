@@ -27,9 +27,35 @@ constexpr char kUBlockOriginLiteId[] = "ddkjiahejlhfcafbddmgiahcphecmpfh";
 constexpr char kWebStoreUpdateUrl[] =
     "https://clients2.google.com/service/update2/crx";
 
-// Sites on which uBlock Origin Lite does no filtering. Matches subdomains, so
-// this covers search.yahoo.com as well as news, mail, etc.
-constexpr const char* kNoFilteringDomains[] = {"yahoo.com"};
+// NavigoPlus: sites with no protection at all (VMN's list, 2026-11-25; www. and
+// bare forms of each domain both listed, VMN's decision 2026-11-25). Both
+// blockers have to be told, because each works on its own:
+// - Brave Shields: the BraveShieldsDisabledForUrls policy, with content-settings
+//   patterns ("[*.]host" = the host and every subdomain; "https://host" = that
+//   host only, https only). Set as policy, the Shields switch on these sites is
+//   locked off, so users can't turn Shields back on there.
+// - uBlock Origin Lite: its managed "noFiltering" list, with host names (uBOL
+//   also matches their subdomains).
+struct ShieldsOffSite {
+  const char* shields_pattern;
+  const char* ubol_host;
+};
+constexpr ShieldsOffSite kShieldsOffSites[] = {
+    {"[*.]yahoo.com", "yahoo.com"},
+    {"https://betatest.vmn.net", "betatest.vmn.net"},
+    {"https://gosearchresults.com", "gosearchresults.com"},
+    {"https://www.gosearchresults.com", "www.gosearchresults.com"},
+    {"https://wizefind.com", "wizefind.com"},
+    {"https://www.wizefind.com", "www.wizefind.com"},
+    {"https://aboutzenlife.com", "aboutzenlife.com"},
+    {"https://www.aboutzenlife.com", "www.aboutzenlife.com"},
+    {"https://talkaboutwellbeing.com", "talkaboutwellbeing.com"},
+    {"https://www.talkaboutwellbeing.com", "www.talkaboutwellbeing.com"},
+    {"https://lifebalancedaily.com", "lifebalancedaily.com"},
+    {"https://www.lifebalancedaily.com", "www.lifebalancedaily.com"},
+    {"https://mystart.com", "mystart.com"},
+    {"https://www.mystart.com", "www.mystart.com"},
+};
 
 void SetPolicy(policy::PolicyMap& map, const char* name, base::Value value) {
   map.Set(name, policy::POLICY_LEVEL_MANDATORY, policy::POLICY_SCOPE_USER,
@@ -92,13 +118,21 @@ policy::PolicyBundle NavigoPlusPolicyProvider::LoadPolicies() {
   SetPolicy(chrome_policies, "ExtensionInstallForcelist",
             base::Value(std::move(force_install)));
 
+  // Browser-level: Brave Shields off (and locked off) on kShieldsOffSites.
+  base::ListValue shields_off;
+  for (const auto& site : kShieldsOffSites) {
+    shields_off.Append(site.shields_pattern);
+  }
+  SetPolicy(chrome_policies, "BraveShieldsDisabledForUrls",
+            base::Value(std::move(shields_off)));
+
   // Extension-level: uBlock Origin Lite's own managed settings (keys from its
   // managed_storage.json schema).
   policy::PolicyMap& ubol_policies = bundle.Get(policy::PolicyNamespace(
       policy::POLICY_DOMAIN_EXTENSIONS, kUBlockOriginLiteId));
   base::ListValue no_filtering;
-  for (const char* domain : kNoFilteringDomains) {
-    no_filtering.Append(domain);
+  for (const auto& site : kShieldsOffSites) {
+    no_filtering.Append(site.ubol_host);
   }
   SetPolicy(ubol_policies, "noFiltering", base::Value(std::move(no_filtering)));
   SetPolicy(ubol_policies, "disableFirstRunPage", base::Value(true));
