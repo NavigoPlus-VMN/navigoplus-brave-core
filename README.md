@@ -12,6 +12,7 @@ version; the `Source-Tree` line of each commit message repeats its tree hash).
 
 | Version | Tag | Released | Brave base | Chromium |
 |---|---|---|---|---|
+| 155.1.97.11 | [v155.1.97.11](https://github.com/NavigoPlus-VMN/navigoplus-brave-core/tree/v155.1.97.11) | 2026-11-28 | v1.97.59 | 155.0.8059.85 |
 | 155.1.97.10 | [v155.1.97.10](https://github.com/NavigoPlus-VMN/navigoplus-brave-core/tree/v155.1.97.10) | 2026-11-26 | v1.97.59 | 155.0.8059.85 |
 | 155.1.97.9 | [v155.1.97.9](https://github.com/NavigoPlus-VMN/navigoplus-brave-core/tree/v155.1.97.9) | 2026-11-26 | v1.97.59 | 155.0.8059.85 |
 | 155.1.97.8 | [v155.1.97.8](https://github.com/NavigoPlus-VMN/navigoplus-brave-core/tree/v155.1.97.8) | 2026-11-22 | v1.97.59 | 155.0.8059.85 |
@@ -19,7 +20,7 @@ version; the `Source-Tree` line of each commit message repeats its tree hash).
 | 155.1.97.5 | [v155.1.97.5](https://github.com/NavigoPlus-VMN/navigoplus-brave-core/tree/v155.1.97.5) | 2026-11-19 | v1.97.59 | 155.0.8059.85 |
 
 What NavigoPlus changed, compared with Brave:
-https://github.com/NavigoPlus-VMN/navigoplus-brave-core/compare/v1.97.59...v155.1.97.10
+https://github.com/NavigoPlus-VMN/navigoplus-brave-core/compare/v1.97.59...v155.1.97.11
 
 The branches are `navigoplus-<Chromium major>` (one per Chromium version). This `main` branch only
 holds this file and the licence.
