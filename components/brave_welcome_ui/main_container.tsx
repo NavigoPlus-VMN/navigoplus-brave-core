@@ -6,7 +6,7 @@
 import * as React from 'react'
 
 import DataContext from './state/context'
-import { shouldPlayAnimations } from './state/hooks'
+import { shouldPlayAnimations, initialViewType } from './state/hooks'
 import { ViewType } from './state/component_types'
 
 import HelpImprove from './components/help-improve'
@@ -62,8 +62,19 @@ function MainContainer () {
     mainEl = <HelpWDP />
   }
 
+  // NavigoPlus: import settings first. Start on the import step when another browser's data
+  // can be imported, otherwise on the default-browser card; wait for both the background and
+  // the list of importable browsers (it arrives asynchronously).
+  const { browserProfiles } = React.useContext(DataContext)
+  const [backgroundLoaded, setBackgroundLoaded] = React.useState(false)
+  React.useEffect(() => {
+    if (!backgroundLoaded || viewType !== undefined) return
+    const first = initialViewType(browserProfiles)
+    if (first !== undefined) setViewType(first)
+  }, [backgroundLoaded, browserProfiles, viewType])
+
   const onBackgroundImgLoad = () => {
-    setViewType(ViewType.DefaultBrowser)
+    setBackgroundLoaded(true)
   }
 
   return (

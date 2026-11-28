@@ -15,6 +15,13 @@
 namespace brave_origin {
 
 bool IsBraveOriginFeatureEnabled() {
+  // NavigoPlus (owner request, 2026-11-28): Brave Origin (Brave's paid edition) is never on,
+  // even if someone enables the "brave-origin" flag: no Origin section with "Buy now" on the
+  // System settings page, no Origin settings page or sign-up screen. Everything Origin-related
+  // (IsBraveOriginPurchased, the policy providers, the settings handler) goes through here.
+  if (/* NavigoPlus: Origin off */ (true)) {
+    return false;
+  }
   return base::FeatureList::IsEnabled(features::kBraveOrigin);
 }
 

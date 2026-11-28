@@ -9,6 +9,8 @@
 
 namespace brave_origin::features {
 
-BASE_FEATURE(kBraveOrigin, base::FEATURE_ENABLED_BY_DEFAULT);
+// NavigoPlus (owner request, 2026-11-28): Brave Origin is Brave's paid edition ("Buy now",
+// "Restore purchase", Brave account purchase pages). Off; see also IsBraveOriginFeatureEnabled().
+BASE_FEATURE(kBraveOrigin, base::FEATURE_DISABLED_BY_DEFAULT);
 
 }  // namespace brave_origin::features

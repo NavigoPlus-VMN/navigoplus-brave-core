@@ -93,19 +93,27 @@ export function useViewTypeTransition(currentViewType: ViewType | undefined) : V
         ViewType.HelpImprove : ViewType.HelpWDP
     // </if>
 
+    // NavigoPlus (owner request, 2026-11-28): import settings FIRST. When another browser's
+    // data can be imported, the flow starts on ImportSelectBrowser (see initialViewType below)
+    // and every end of the import steps (done, failed, skipped) leads to the "Make NavigoPlus
+    // your default browser" card; that card then continues to the old after-import steps.
+    // With nothing to import the flow starts on the default-browser card as before, followed
+    // by the theme step.
+    const hasImportableProfiles = !!browserProfiles && browserProfiles.length > 0
+    const afterDefaultBrowser = nextAfterImport
     return {
-      [ViewType.DefaultBrowser]: {  // The initial state view
-        forward: !browserProfiles || browserProfiles.length === 0 ?
-            ViewType.ImportSelectTheme : ViewType.ImportSelectBrowser
+      [ViewType.DefaultBrowser]: {
+        forward: hasImportableProfiles ?
+            afterDefaultBrowser : ViewType.ImportSelectTheme
       },
       [ViewType.ImportSelectTheme]: {
-        forward: nextAfterImport
+        forward: afterDefaultBrowser
       },
-      [ViewType.ImportSelectBrowser]: {
+      [ViewType.ImportSelectBrowser]: {  // The initial state view (NavigoPlus)
         forward: currentSelectedBrowserProfiles &&
             currentSelectedBrowserProfiles.length > 1 ?
             ViewType.ImportSelectProfile : ViewType.ImportInProgress,
-        skip: nextAfterImport,
+        skip: ViewType.DefaultBrowser,
       },
       [ViewType.ImportSelectProfile]: {
         forward: ViewType.ImportInProgress,
@@ -116,10 +124,10 @@ export function useViewTypeTransition(currentViewType: ViewType | undefined) : V
         fail: ViewType.ImportFailed,
       },
       [ViewType.ImportSucceeded]: {
-        forward: nextAfterImport
+        forward: ViewType.DefaultBrowser  // NavigoPlus: import first
       },
       [ViewType.ImportFailed]: {
-        forward: nextAfterImport
+        forward: ViewType.DefaultBrowser  // NavigoPlus: import first
       },
       [ViewType.HelpWDP]: {
         forward: ViewType.HelpImprove
@@ -131,4 +139,13 @@ export function useViewTypeTransition(currentViewType: ViewType | undefined) : V
   }, [browserProfiles, currentSelectedBrowserProfiles])
 
   return states[currentViewType?? ViewType.DefaultBrowser]
+}
+
+// NavigoPlus: the first view of the Welcome flow (import settings first). Undefined until the
+// list of importable browsers has arrived.
+export function initialViewType(
+    browserProfiles: unknown[] | undefined): ViewType | undefined {
+  if (browserProfiles === undefined) return undefined
+  return browserProfiles.length > 0 ?
+      ViewType.ImportSelectBrowser : ViewType.DefaultBrowser
 }
