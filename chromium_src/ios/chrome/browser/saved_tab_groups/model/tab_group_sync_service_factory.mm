@@ -84,7 +84,8 @@ std::unique_ptr<KeyedService> BuildService(
       [BraveTabGroupSyncLocalModels sharedModel];
   brave::InstallTabGroupSyncBridge(tab_group_sync_service.get(), model);
   tab_group_sync_service->SetTabGroupSyncDelegate(
-      std::make_unique<brave::BraveTabGroupSyncDelegate>(model));
+      std::make_unique<brave::BraveTabGroupSyncDelegate>(
+          model, tab_group_sync_service.get(), profile.GetPrefs()));
   return tab_group_sync_service;
 }
 
