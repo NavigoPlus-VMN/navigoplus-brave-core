@@ -27,6 +27,12 @@ export interface BraveTorBrowserProxy {
   setBridgesConfig: (config: BridgesConfig) => Promise<void>
   requestBridgesCaptcha: () => Promise<BridgesCaptcha>
   resolveBridgesCaptcha: (captcha: string) => Promise<BridgesCaptchaResponse>
+  // `<IP address>:<port>` of the user's own Tor proxy, or '' for the bundled
+  // Tor.
+  getCustomProxy: () => Promise<string>
+  // Rejects, storing nothing, unless `value` is '' or an address on the local
+  // network.
+  setCustomProxy: (value: string) => Promise<void>
   setTorEnabled: (value: boolean) => void
   isTorEnabled: () => Promise<boolean>
   isTorManaged: () => Promise<boolean>
@@ -55,6 +61,14 @@ export class BraveTorBrowserProxyImpl implements BraveTorBrowserProxy {
   resolveBridgesCaptcha(captcha: string) {
     return sendWithPromise<BridgesCaptchaResponse>(
       'brave_tor.resolveBridgesCaptcha', captcha)
+  }
+
+  getCustomProxy() {
+    return sendWithPromise<string>('brave_tor.getCustomProxy')
+  }
+
+  setCustomProxy(value: string) {
+    return sendWithPromise<void>('brave_tor.setCustomProxy', value)
   }
 
   setTorEnabled(value: boolean) {

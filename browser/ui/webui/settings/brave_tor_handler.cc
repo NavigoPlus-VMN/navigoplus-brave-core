@@ -316,6 +316,14 @@ void BraveTorHandler::RegisterMessages() {
       base::BindRepeating(&BraveTorHandler::ResolveBridgesCaptcha,
                           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "brave_tor.getCustomProxy",
+      base::BindRepeating(&BraveTorHandler::GetCustomProxy,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "brave_tor.setCustomProxy",
+      base::BindRepeating(&BraveTorHandler::SetCustomProxy,
+                          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "brave_tor.setTorEnabled",
       base::BindRepeating(&BraveTorHandler::SetTorEnabled,
                           base::Unretained(this)));
@@ -408,6 +416,30 @@ void BraveTorHandler::SendResultToJavascript(bool reset_request,
   if (reset_request) {
     request_.reset();
   }
+}
+
+void BraveTorHandler::GetCustomProxy(const base::ListValue& args) {
+  CHECK_EQ(1u, args.size());
+  AllowJavascript();
+  ResolveJavascriptCallback(
+      args[0], base::Value(TorProfileServiceFactory::GetTorCustomProxy()));
+}
+
+// Called from brave://settings/privacy with `<IP address>:<port>`, or an empty
+// string to go back to the bundled Tor. Rejects, storing nothing, a value
+// tor::ParseCustomProxy() refuses.
+void BraveTorHandler::SetCustomProxy(const base::ListValue& args) {
+  CHECK_EQ(2u, args.size());
+  CHECK(args[1].is_string());
+  AllowJavascript();
+
+  const std::string& custom_proxy = args[1].GetString();
+  if (!custom_proxy.empty() && !tor::ParseCustomProxy(custom_proxy)) {
+    RejectJavascriptCallback(args[0], base::Value());
+    return;
+  }
+  TorProfileServiceFactory::SetTorCustomProxy(custom_proxy);
+  ResolveJavascriptCallback(args[0], base::Value());
 }
 
 void BraveTorHandler::SetTorEnabled(const base::ListValue& args) {
