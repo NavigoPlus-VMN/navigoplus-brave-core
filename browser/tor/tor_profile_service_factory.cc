@@ -6,9 +6,11 @@
 #include "brave/browser/tor/tor_profile_service_factory.h"
 
 #include <memory>
+#include <string>
 
 #include "base/no_destructor.h"
 #include "brave/browser/brave_browser_process.h"
+#include "brave/browser/tor/tor_profile_manager.h"
 #include "brave/browser/tor/util.h"
 #include "brave/components/tor/brave_tor_client_updater.h"
 #include "brave/components/tor/brave_tor_pluggable_transport_updater.h"
@@ -105,6 +107,25 @@ tor::BridgesConfig TorProfileServiceFactory::GetTorBridgesConfig() {
   return tor::BridgesConfig::FromDict(g_browser_process->local_state()->GetDict(
                                           tor::prefs::kBridgesConfig))
       .value_or(tor::BridgesConfig());
+}
+
+// static
+void TorProfileServiceFactory::SetTorCustomProxy(
+    const std::string& custom_proxy) {
+  if (!g_browser_process || GetTorCustomProxy() == custom_proxy) {
+    return;
+  }
+  TorProfileManager::GetInstance().CloseAllTorWindows();
+  g_browser_process->local_state()->SetString(tor::prefs::kCustomProxy,
+                                              custom_proxy);
+}
+
+// static
+std::string TorProfileServiceFactory::GetTorCustomProxy() {
+  if (!g_browser_process) {
+    return {};
+  }
+  return g_browser_process->local_state()->GetString(tor::prefs::kCustomProxy);
 }
 
 TorProfileServiceFactory::TorProfileServiceFactory()

@@ -15,6 +15,7 @@
 
 #include "base/containers/span.h"
 #include "base/values.h"
+#include "net/base/ip_endpoint.h"
 
 class PrefService;
 
@@ -79,6 +80,14 @@ struct BridgesConfig {
 };
 
 void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state);
+
+// Parses a custom Tor proxy given as `<IP address>:<port>`, e.g.
+// `192.168.1.2:9050` or `[::1]:9050`. Returns nullopt unless the address is
+// an IP literal on the loopback or local network and the port is non-zero.
+// IPv6 link-local addresses are refused, since they need a zone ID.
+// SOCKS5 is unencrypted, so a proxy outside the local network would expose
+// every Tor window request on the way to it.
+std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view value);
 
 }  // namespace tor
 

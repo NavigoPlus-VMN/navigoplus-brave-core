@@ -332,4 +332,60 @@ TEST(TorUtilsTest, AllFieldsSurviveRoundTrip) {
             reparsed->requested_bridges);
 }
 
+// -- Custom proxy ------------------------------------------------------------
+
+TEST(TorUtilsTest, CustomProxyOnLocalNetworkIsAccepted) {
+  struct {
+    const char* value;
+    const char* endpoint;
+  } constexpr kCases[] = {
+      {"127.0.0.1:9050", "127.0.0.1:9050"},
+      {"10.0.0.1:9050", "10.0.0.1:9050"},
+      {"172.16.0.1:9050", "172.16.0.1:9050"},
+      {"172.31.255.254:9050", "172.31.255.254:9050"},
+      {"192.168.1.2:9050", "192.168.1.2:9050"},
+      {"169.254.1.1:9050", "169.254.1.1:9050"},
+      {"[::1]:9050", "[::1]:9050"},
+      {"[fd00::1]:9050", "[fd00::1]:9050"},
+      {"[::ffff:192.168.1.2]:9050", "192.168.1.2:9050"},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.value);
+    const auto endpoint = ParseCustomProxy(test_case.value);
+    ASSERT_TRUE(endpoint);
+    EXPECT_EQ(test_case.endpoint, endpoint->ToString());
+  }
+}
+
+TEST(TorUtilsTest, CustomProxyOutsideLocalNetworkIsRejected) {
+  constexpr const char* kValues[] = {
+      "8.8.8.8:9050",   "172.32.0.1:9050",        "100.64.0.1:9050",
+      "192.0.2.1:9050", "[2001:4860::8888]:9050", "[::ffff:8.8.8.8]:9050",
+      "[fe80::1]:9050",
+  };
+  for (const char* value : kValues) {
+    EXPECT_FALSE(ParseCustomProxy(value)) << "wrongly accepted: " << value;
+  }
+}
+
+TEST(TorUtilsTest, MalformedCustomProxyIsRejected) {
+  constexpr const char* kValues[] = {
+      "",
+      "192.168.1.2",
+      "192.168.1.2:",
+      "192.168.1.2:0",
+      "192.168.1.2:65536",
+      "192.168.1.2:port",
+      "localhost:9050",
+      "router.local:9050",
+      "::1:9050",
+      "user:pass@192.168.1.2:9050",
+      "socks5://192.168.1.2:9050",
+      "192.168.1.2:9050/",
+  };
+  for (const char* value : kValues) {
+    EXPECT_FALSE(ParseCustomProxy(value)) << "wrongly accepted: " << value;
+  }
+}
+
 }  // namespace tor

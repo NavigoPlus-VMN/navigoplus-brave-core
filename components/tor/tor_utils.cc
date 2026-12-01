@@ -6,6 +6,7 @@
 #include "brave/components/tor/tor_utils.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -23,6 +24,7 @@
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
 #include "net/base/url_util.h"
 
 namespace {
@@ -206,6 +208,25 @@ std::vector<std::string> LoadBridgesList(const base::ListValue* v) {
   return result;
 }
 
+// Loopback, RFC 1918 private, IPv4 link-local and IPv6 unique local
+// addresses. Carrier-grade NAT (100.64.0.0/10) is left out: it belongs to the
+// ISP's network, not the user's. IPv6 link-local is left out too: it is only
+// reachable with an interface (zone) ID, which the proxy address can't carry.
+bool IsLocalNetworkAddress(const net::IPAddress& address) {
+  if (address.IsLoopback() || address.IsUniqueLocalIPv6()) {
+    return true;
+  }
+  if (!address.IsIPv4()) {
+    return false;
+  }
+  return address.IsLinkLocal() ||
+         net::IPAddressMatchesPrefix(address, net::IPAddress(10, 0, 0, 0), 8) ||
+         net::IPAddressMatchesPrefix(address, net::IPAddress(172, 16, 0, 0),
+                                     12) ||
+         net::IPAddressMatchesPrefix(address, net::IPAddress(192, 168, 0, 0),
+                                     16);
+}
+
 }  // namespace
 
 namespace tor {
@@ -371,6 +392,30 @@ void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state) {
           base::FilePath(tor::kTorProfileDir).AsUTF8Unsafe()) {
     local_state->SetString(prefs::kProfileLastUsed, chrome::kInitialProfile);
   }
+}
+
+std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view value) {
+  std::string host;
+  int port = -1;
+  if (!net::ParseHostAndPort(value, &host, &port) || port <= 0) {
+    return std::nullopt;
+  }
+  net::IPAddress address;
+  if (!address.AssignFromIPLiteral(host)) {
+    return std::nullopt;
+  }
+  // ParseHostAndPort() reads `::1:9050` as host `::1` and port 9050. Require
+  // the bracketed form so an IPv6 address can't be mistaken for a port.
+  if (address.IsIPv6() && !value.starts_with('[')) {
+    return std::nullopt;
+  }
+  if (address.IsIPv4MappedIPv6()) {
+    address = net::ConvertIPv4MappedIPv6ToIPv4(address);
+  }
+  if (!IsLocalNetworkAddress(address)) {
+    return std::nullopt;
+  }
+  return net::IPEndPoint(address, static_cast<uint16_t>(port));
 }
 
 }  // namespace tor
