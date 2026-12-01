@@ -356,6 +356,7 @@ test("brave_unit_tests") {
 
   if (enable_brave_news) {
     deps += [
+      "//brave/components/brave_news/browser/sync:unit_tests",
       "//brave/components/brave_news/browser/test:brave_news_unit_tests",
       "//brave/components/brave_news/common:unit_tests",
     ]
