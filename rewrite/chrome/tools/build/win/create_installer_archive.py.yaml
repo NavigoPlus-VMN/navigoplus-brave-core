@@ -6,14 +6,9 @@
 substitutions:
   - description: Add `--skip_signing` CLI option for Brave installer builds.
     regex:
-      pattern: |2-
-            parser.add_option(
-                '-v', '--verbose', action='store_true', dest='verbose', default=False
-            )
-      replace: |2-
-            parser.add_option(
-                '-v', '--verbose', action='store_true', dest='verbose', default=False
-            )
+      re_pattern: "(parser\\.add_option\\(\\s*'-v',\\s*'--verbose'[^)]*\\))"
+      replace: |-
+        \1
             parser.add_option('--skip_signing', action='store_true', default=False)
 
   - description: Load the Brave chromium_src override.
