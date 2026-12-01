@@ -26,3 +26,7 @@ NSString* const kMetricsReportingEnabled =
 // `HttpsOnlyModeUpgradeTabHelper`.
 NSString* const kHttpsOnlyModeEnabled =
     base::SysUTF8ToNSString(prefs::kHttpsOnlyModeEnabled);
+
+// Opens tab groups that arrive from sync. Off until the user turns it on.
+NSString* const kAutomaticallyOpenTabGroupsEnabled =
+    base::SysUTF8ToNSString(prefs::kAutomaticallyOpenTabGroupsEnabled);

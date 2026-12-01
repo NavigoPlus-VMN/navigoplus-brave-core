@@ -14,6 +14,7 @@ OBJC_EXPORT NSString* const kMediaBackgroundingEnabled;
 OBJC_EXPORT NSString* const kBlockAllCookiesEnabled;
 OBJC_EXPORT NSString* const kMetricsReportingEnabled;
 OBJC_EXPORT NSString* const kHttpsOnlyModeEnabled;
+OBJC_EXPORT NSString* const kAutomaticallyOpenTabGroupsEnabled;
 
 NS_ASSUME_NONNULL_END
 
