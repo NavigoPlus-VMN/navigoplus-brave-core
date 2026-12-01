@@ -13,6 +13,8 @@ extend-exclude = [
   "tools/crates/vendor",
   # Vendored generated code for the purposes of PRESUBMIT.py tests
   "net/cert/test_data/out/pyproto",
+  # Plaster's golden fixtures record a rewriter's exact output.
+  "tools/cr/test/plasters",
 ]
 
 [format]
