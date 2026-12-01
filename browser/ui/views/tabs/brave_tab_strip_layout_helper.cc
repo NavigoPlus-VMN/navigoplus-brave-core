@@ -135,10 +135,6 @@ void CalculateVerticalLayout(const std::vector<TabWidthConstraints>& tabs,
 }  // namespace
 
 int GetTabCornerRadius(const Tab& tab) {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return tab.data().pinned ? 8 : 4;
-  }
-
   return tabs::kTabBorderRadius;
 }
 

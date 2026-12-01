@@ -119,10 +119,6 @@ int BraveBrowserFrameViewMac::GetTopInset(bool restored) const {
     return 0;
   }
 
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return BrowserFrameViewMac::GetTopInset(restored);
-  }
-
   return 0;
 }
 

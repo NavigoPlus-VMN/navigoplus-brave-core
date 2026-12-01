@@ -355,10 +355,6 @@ std::optional<SkColor> BraveTab::GetGroupColor() const {
     return {};
   }
 
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return Tab::GetGroupColor();
-  }
-
   // Unlike upstream, tabs that are within a group are not given a border color.
   return {};
 }
