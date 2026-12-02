@@ -725,7 +725,9 @@ android_resources("java_resources") {
 }
 
 # Overrides for drawables that //chrome/browser/history:java_resources owns.
-# Overlays only override the targets they depend on.
+# An overlay wins over a plain target with no dep needed. The dep is here in
+# case upstream makes that target an overlay too: between two overlays, the one
+# that depends on the other wins.
 if (current_toolchain == default_toolchain) {
   android_resources("history_overlay_resources") {
     sources = [
