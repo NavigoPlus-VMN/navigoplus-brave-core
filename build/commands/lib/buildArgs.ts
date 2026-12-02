@@ -179,6 +179,11 @@ export function getBuildArgs(config: Config) {
     args.symbol_level = 1
   }
 
+  if (isCI && !config.isOfficialBuild()) {
+    // We don't need full symbols for CI non-official builds.
+    args.symbol_level = 1
+  }
+
   if (config.use_clang_coverage) {
     const buildDir = path.relative(config.srcDir, config.outputDir)
     args.use_clang_coverage = true
