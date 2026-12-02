@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/external_protocol/external_protocol_handler.cc b/chrome/browser/external_protocol/external_protocol_handler.cc
-index d3e6ffda6cbbb1d5d1a7babe4258485fcc06ee7c..d336545467d4f8769e3541427654125ec36ef43e 100644
+index 6fabad51d290c9942851bd81ac2b9055c77fecc1..7c560daefaed60b6c31bc0a143941b9aba9de8e8 100644
 --- a/chrome/browser/external_protocol/external_protocol_handler.cc
 +++ b/chrome/browser/external_protocol/external_protocol_handler.cc
 @@ -454,7 +454,7 @@ ExternalProtocolHandler::BlockState ExternalProtocolHandler::GetBlockState(

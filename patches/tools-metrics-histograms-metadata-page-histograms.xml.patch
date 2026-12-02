@@ -1,5 +1,5 @@
 diff --git a/tools/metrics/histograms/metadata/page/histograms.xml b/tools/metrics/histograms/metadata/page/histograms.xml
-index d2e8e8e43906afdf0fc5acd03dbf23048b532336..c6c31fc1ac11761b4f2e709d480896307810fed8 100644
+index ea30b4e7b4a5b77080ef8c0fcc96808d13fd5e88..52a60f73e2980b915dd246404a217c4ada2b22e3 100644
 --- a/tools/metrics/histograms/metadata/page/histograms.xml
 +++ b/tools/metrics/histograms/metadata/page/histograms.xml
 @@ -1121,6 +1121,19 @@ chromium-metrics-reviews@google.com.

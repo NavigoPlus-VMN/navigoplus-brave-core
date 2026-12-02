@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts b/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
-index 606087807bac500c2ab2ecebda3e7f82c99a2be2..f03736e925cdb239d9dc1b4e4a30a39c64b45b6c 100644
+index ebef46358587125e56b07c1f379860d2c77201cb..eafda3bae1f28627443ef347adeb55a7d92d6c95 100644
 --- a/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
 +++ b/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
 @@ -2,6 +2,7 @@

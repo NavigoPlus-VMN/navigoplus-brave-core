@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/settings/people_handler.cc b/chrome/browser/ui/webui/settings/people_handler.cc
-index d5dacd3333aafaef51a9443aea9632436086367b..113e4710a12711c6a87399dd80f225bc859645b0 100644
+index 28e00fb4802ed56545be610727f484f53945aab8..a46236b2b71abd076f7d2ac6b61a29fd4707f665 100644
 --- a/chrome/browser/ui/webui/settings/people_handler.cc
 +++ b/chrome/browser/ui/webui/settings/people_handler.cc
 @@ -1152,6 +1152,7 @@ void PeopleHandler::OnSyncShutdown(syncer::SyncService* sync_service) {

@@ -1,5 +1,5 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b28e2806b 100644
+index 93d61dc977104fad7ffa480e2554f30368b42202..f4544e4c2a013603d65d839c264361653e1dbf19 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
 @@ -4,6 +4,8 @@
@@ -45,7 +45,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
    deps = [
      ":cppgc_headers",
-@@ -9028,6 +9036,9 @@ if (is_component_build) {
+@@ -9031,6 +9039,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]
@@ -55,7 +55,7 @@ index 4413363a86a9149781b4478071a374b7b204abbb..c42da37f15e7aa1b588370863bb2715b
  
      configs = [ ":internal_config" ]
      v8_add_configs += [ "//build/config/compiler:thinlto_optimize_max" ]
-@@ -9109,6 +9120,9 @@ if (is_component_build) {
+@@ -9112,6 +9123,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]

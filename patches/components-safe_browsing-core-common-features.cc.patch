@@ -1,5 +1,5 @@
 diff --git a/components/safe_browsing/core/common/features.cc b/components/safe_browsing/core/common/features.cc
-index 5d39538256c00001ef1e815853d345188bd7a7c5..6f59ccadc0db7c1c1ebf5dbf19958a8d98f97914 100644
+index 4f24b28c8568cb99957f099c38c03fbf0fdce7bf..ed267fe3a061ba5c3ae24eb097fdcf4d31adf599 100644
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
 @@ -42,7 +42,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,

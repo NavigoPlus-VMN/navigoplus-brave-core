@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/lifetime/BUILD.gn b/chrome/browser/lifetime/BUILD.gn
-index 91c69700a76d297298372aa5d745f270a3e25d43..7c62d6118895dba176111b5d1e9c5c5490bc6b9d 100644
+index d9b2d4caab5b4ef6c2089bc389111e939f476a99..b7e7e3fc600e7f0796acace7588a7cae38dbcb3a 100644
 --- a/chrome/browser/lifetime/BUILD.gn
 +++ b/chrome/browser/lifetime/BUILD.gn
-@@ -154,6 +154,7 @@ source_set("impl") {
+@@ -161,6 +161,7 @@ source_set("impl") {
    }
  
    if (!is_android) {
