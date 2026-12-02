@@ -412,7 +412,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
 +++ gen/chrome/browser/resources/settings/preprocessed/appearance_page/appearance_page_index.html.ts
-@@ -3,16 +3,16 @@
+@@ -3,18 +3,19 @@
  import type {SettingsAppearancePageIndexElement} from './appearance_page_index.js';
  
  export function getHtml(this: SettingsAppearancePageIndexElement) {
@@ -425,10 +425,11 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +  <settings-appearance-page slot="view" id="parent" route-path="\${this.routes_.APPEARANCE.path}">
    </settings-appearance-page>
  
--  <settings-appearance-fonts-page slot="view" id="fonts"
--      data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
-+  <settings-appearance-fonts-page slot="view" id="fonts" data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
-   </settings-appearance-fonts-page>
+   \${!this.settingsRefresh2026Enabled_ ? html\`
+     <settings-appearance-fonts-page slot="view" id="fonts"
+         data-parent-view-id="parent" route-path="\${this.routes_.FONTS.path}">
+     </settings-appearance-fonts-page>
+   \` : ''}
 -</cr-view-manager>
 +<settings-brave-appearance-tabs id="tabs" slot="view">
 +     </settings-brave-appearance-tabs>
@@ -1781,8 +1782,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -<if expr="not is_chromeos">
 +
    \${this.shouldShowRelaunchDialog ? html\`
-     <relaunch-confirmation-dialog
-         @close="\${this.onRelaunchDialogClose}" is-version-update>
+     <relaunch-confirmation-dialog @close="\${this.onRelaunchDialogClose}"
+         is-version-update>
      </relaunch-confirmation-dialog>
    \` : ''}
 -</if>
