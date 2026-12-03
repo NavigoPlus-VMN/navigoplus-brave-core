@@ -14,8 +14,8 @@ namespace {
 // RequestSenderTest::UsesBraveCUPKey.
 // NavigoPlus: this is NavigoPlus's own CUP key (ECDSA P-256, generated
 // 2026-11-04), not Brave's. NavigoPlus's update server signs its responses
-// with the matching private key, which lives outside the source tree in
-// D:\NavigoPlus_keys\update_signing\ (this is navigoplus_cup_public.der).
+// with the matching private key, which is kept outside the source tree (this
+// is navigoplus_cup_public.der).
 // Only the NavigoPlus updater signs with it: the browser's component updater
 // has CUP off (chromium_src/components/component_updater/
 // configurator_impl.cc). The names stay kBrave* because

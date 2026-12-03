@@ -96,6 +96,31 @@ bool IsValidTag(std::string_view tag) {
   return true;
 }
 
+// navigoplus.com's search page moved from /nt/ to /search/ in 155.1.97.12, and
+// partner files written earlier still hold /nt/ URLs: rewrite the path /nt
+// (alone or followed by '/', '?' or '#') to /search/. Owner, 2026-12-02.
+std::string UpgradeLegacyPath(std::string url) {
+  const std::string lower = base::ToLowerASCII(url);
+  for (std::string_view host : {"://navigoplus.com", "://www.navigoplus.com"}) {
+    const size_t at = lower.find(host);
+    if (at == std::string::npos) {
+      continue;
+    }
+    const size_t path = at + host.size();
+    if (lower.compare(path, 3, "/nt") != 0) {
+      return url;
+    }
+    const size_t rest = path + 3;
+    if (rest == url.size() || url[rest] == '?' || url[rest] == '#') {
+      url.replace(path, 3, "/search/");
+    } else if (url[rest] == '/') {
+      url.replace(path, 4, "/search/");
+    }
+    return url;
+  }
+  return url;
+}
+
 // Replaces `url` with the file's `key` when it holds an allowed URL.
 void ReadURL(const base::DictValue& dict,
              std::string_view key,
@@ -111,7 +136,7 @@ void ReadURL(const base::DictValue& dict,
                  << (is_search ? " with {searchTerms}" : "") << ")";
     return;
   }
-  url = value->GetString();
+  url = UpgradeLegacyPath(value->GetString());  // legacy /nt/ -> /search/
 }
 
 // The file's tag for `key`, or "" when it is missing, empty or invalid.
@@ -256,7 +281,18 @@ ExternalSettings ResolveExternalSettings(
   std::string search_url = kBuiltInSearchURL;
   std::string homepage_url = kBuiltInHomepageURL;
   std::string new_tab_url = kBuiltInNewTabURL;
-  std::string search_tag, homepage_tag, new_tab_tag;
+  // NavigoPlus's own tracking tags unless the partner file gives one
+  // (155.1.97.12; before that a missing tag removed the type= parameter).
+  std::string search_tag = kDefaultSearchTag;
+  std::string homepage_tag = kDefaultHomepageTag;
+  std::string new_tab_tag = kDefaultNewTabTag;
+  // A missing, empty or invalid tag in the file keeps the default.
+  auto read_tag = [](const base::DictValue& dict, std::string_view key,
+                     std::string& tag) {
+    if (std::string t = ReadTag(dict, key); !t.empty()) {
+      tag = std::move(t);
+    }
+  };
 
   if (file_contents) {
     std::string_view json = *file_contents;
@@ -280,17 +316,21 @@ ExternalSettings ResolveExternalSettings(
           search && search->is_dict()) {
         ReadURL(search->GetDict(), "searchUrl", /*is_search=*/true,
                 search_url);
-        search_tag = ReadTag(search->GetDict(), "default_search_tag_type");
+        read_tag(search->GetDict(), "default_search_tag_type", search_tag);
       }
       if (const base::Value* traffic = FindKey(*root, "traffic");
           traffic && traffic->is_dict()) {
         const base::DictValue& dict = traffic->GetDict();
         ReadURL(dict, "homepageUrl", /*is_search=*/false, homepage_url);
-        homepage_tag = ReadTag(dict, "homepage_tag_type");
+        read_tag(dict, "homepage_tag_type", homepage_tag);
         ReadURL(dict, "newTabUrl", /*is_search=*/false, new_tab_url);
-        new_tab_tag = ReadTag(dict, "newtab_search_tag_type");
-        if (new_tab_tag.empty()) {
-          new_tab_tag = ReadTag(dict, "newtab_tag_type");
+        // "newtab_tag_type" is the older spelling; the first one wins.
+        std::string t = ReadTag(dict, "newtab_search_tag_type");
+        if (t.empty()) {
+          t = ReadTag(dict, "newtab_tag_type");
+        }
+        if (!t.empty()) {
+          new_tab_tag = std::move(t);
         }
       }
     }

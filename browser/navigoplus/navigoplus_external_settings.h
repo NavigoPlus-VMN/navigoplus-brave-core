@@ -25,15 +25,18 @@ class FilePath;
 //
 //   { "schemaVersion": 1,
 //     "partner": "",
-//     "search":  { "searchUrl": "https://navigoplus.com/search?p={searchTerms}&type=TAG",
+//     "search":  { "searchUrl": "https://navigoplus.com/search/?p={searchTerms}&type=TAG",
 //                  "default_search_tag_type": "..." },
-//     "traffic": { "homepageUrl": "https://navigoplus.com/nt/?type=TAG",
+//     "traffic": { "homepageUrl": "https://navigoplus.com/search/?type=TAG",
 //                  "homepage_tag_type": "...",
-//                  "newTabUrl": "https://navigoplus.com/nt/?type=TAG",
+//                  "newTabUrl": "https://navigoplus.com/search/?type=TAG",
 //                  "newtab_search_tag_type": "..." } }
 //
-// Each URL's "type=TAG" parameter gets that URL's tag, or is removed when the
-// tag is missing or empty. Every value is optional and checked on its own: an
+// Each URL's "type=TAG" parameter gets that URL's tag. When the tag is missing
+// or empty (or there is no file), it gets NavigoPlus's own tracking tag:
+// D000-ds (default search), D000-hp (homepage), D000-nt (new tab); owner's
+// request 2026-12-02, 155.1.97.12 (before that, the parameter was removed).
+// Every value is optional and checked on its own: an
 // invalid or missing value keeps the built-in one below. URLs must be https on
 // navigoplus.com or www.navigoplus.com, and the search URL must contain
 // {searchTerms}. Tags are 1-64 letters, digits, '.', '_' or '-'.
@@ -55,12 +58,19 @@ namespace navigoplus {
 inline constexpr char kExternalSettingsFileSwitch[] =
     "np-external-settings-file";
 
+// 155.1.97.12 (owner, 2026-12-02): /search/ replaces /nt/ for the homepage and
+// new tab; the trailing slash avoids the server's /search -> /search/ redirect.
 inline constexpr char kBuiltInSearchURL[] =
-    "https://navigoplus.com/search?p={searchTerms}&type=TAG";
+    "https://navigoplus.com/search/?p={searchTerms}&type=TAG";
 inline constexpr char kBuiltInHomepageURL[] =
-    "https://navigoplus.com/nt/?type=TAG";
+    "https://navigoplus.com/search/?type=TAG";
 inline constexpr char kBuiltInNewTabURL[] =
-    "https://navigoplus.com/nt/?type=TAG";
+    "https://navigoplus.com/search/?type=TAG";
+
+// The tags used when the partner file gives none (see above).
+inline constexpr char kDefaultSearchTag[] = "D000-ds";
+inline constexpr char kDefaultHomepageTag[] = "D000-hp";
+inline constexpr char kDefaultNewTabTag[] = "D000-nt";
 
 struct ExternalSettings {
   std::string search_url;  // TemplateURL syntax, with {searchTerms}.

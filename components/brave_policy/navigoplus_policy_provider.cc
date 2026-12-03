@@ -55,6 +55,13 @@ constexpr ShieldsOffSite kShieldsOffSites[] = {
     {"https://www.lifebalancedaily.com", "www.lifebalancedaily.com"},
     {"https://mystart.com", "mystart.com"},
     {"https://www.mystart.com", "www.mystart.com"},
+    // 155.1.97.12 (owner, 2026-12-02): VMN's statistics server (Matomo), and
+    // NavigoPlus's own site, whose pages load Matomo from it: the list works by
+    // the page in the address bar, so analytics.vmn.net alone would not let
+    // navigoplus.com's statistics through.
+    {"https://analytics.vmn.net", "analytics.vmn.net"},
+    {"https://navigoplus.com", "navigoplus.com"},
+    {"https://www.navigoplus.com", "www.navigoplus.com"},
 };
 
 void SetPolicy(policy::PolicyMap& map, const char* name, base::Value value) {

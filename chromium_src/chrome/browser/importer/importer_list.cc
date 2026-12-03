@@ -139,6 +139,17 @@ void DetectChromeProfiles(
           base::FilePath::StringType(FILE_PATH_LITERAL("Local State")))),
       GetBraveUserDataFolder(), kBraveBrowser, user_data_importer::TYPE_BRAVE);
 #endif
+
+  // NavigoPlus (owner, 2026-12-02, 155.1.97.12): never import search engines.
+  // Internet Explorer is the only source that offers them (Settings -> Import
+  // bookmarks and settings -> "Search engines"); dropping the service hides
+  // that checkbox and the import. On Windows and macOS this function runs
+  // last in DetectSourceProfilesWorker (rewrite importer_list.cc.yaml), so
+  // the IE entry is already in `profiles`.
+  for (auto& profile : *profiles) {
+    profile.services_supported &=
+        static_cast<uint16_t>(~user_data_importer::SEARCH_ENGINES);
+  }
 }
 
 }  // namespace

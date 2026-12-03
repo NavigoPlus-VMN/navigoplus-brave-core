@@ -59,8 +59,8 @@ brave_updater_branding = {
   updater_app_icon_path = "//brave/app/theme/brave/mac/app.icns"
 
   # NavigoPlus: update packages (CRX3) must be signed by NavigoPlus's own CRX
-  # key: base64 SHA-256 of D:\NavigoPlus_keys\update_signing\
-  # navigoplus_crx_public.der (CRX id nhphjhbhghnkepjjpjommfpkicecliel).
+  # key: base64 SHA-256 of navigoplus_crx_public.der, kept outside the source
+  # tree with the private key (CRX id nhphjhbhghnkepjjpjommfpkicecliel).
   # Enforced as a required key by components/update_client/unpacker.cc; the
   # matching verifier format is set in chromium_src/chrome/updater/
   # external_constants_default.cc (CRX3, not Google/Brave publisher proof).

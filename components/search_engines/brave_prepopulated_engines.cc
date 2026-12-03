@@ -323,9 +323,13 @@ const PrepopulatedEngine brave_google =
 const PrepopulatedEngine brave_yahoo = MakeBravePrepopulatedEngine(
     u"NavigoPlus",
     u":n",
-    "https://navigoplus.com/nt/favicon.png",
+    // 155.1.97.12: /search/ (was /nt/ and /search?p=). The URL users get is
+    // kBuiltInSearchURL with its tag, applied at runtime (template_url_data_util
+    // override), so the data version is not bumped; existing profiles keep the
+    // old favicon URL, which still works.
+    "https://navigoplus.com/search/favicon.png",
     nullptr,
-    "https://navigoplus.com/search?p={searchTerms}",
+    "https://navigoplus.com/search/?p={searchTerms}",
     "UTF-8",
     "https://search.yahoo.com/sugg/os?output=fxjsonp&command={searchTerms}",
     SEARCH_ENGINE_OTHER,

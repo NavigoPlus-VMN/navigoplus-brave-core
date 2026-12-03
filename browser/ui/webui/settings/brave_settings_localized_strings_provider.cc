@@ -9,6 +9,7 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/version_info/version_info.h"
 #include "brave/browser/shell_integrations/buildflags/buildflags.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/settings/brave_privacy_handler.h"
@@ -1307,33 +1308,23 @@ void BraveAddAboutStrings(content::WebUIDataSource* html_source,
   // browser is distributed in executable form
   // (NAVIGOPLUS_OPEN_SOURCE_COMPLIANCE.md).
   // Links: $1 the MPL text, $2 navigoplus://credits (every open-source licence
-  // notice), $3 NavigoPlus's build instructions. $4 ("source code used to
-  // create this copy") is plain text at the owner's choice: its link is
-  // removed here rather than by editing the string, so the translations
-  // (which grit keys by the English text) keep working.
+  // notice), $3 the source repository on GitHub (its README holds the build
+  // instructions), $4 ("source code used to create this copy") this version's
+  // tag in it. Since 155.1.97.12 (owner, 2026-12-02, after the source was
+  // published on 2026-12-02; NAVIGOPLUS_GITHUB_SOURCE_PUBLISHING.md P4): before
+  // that, $3 was https://github.com/ and $4 was plain text. Every release
+  // publishes its tag before it reaches users (release.ps1 -PublishSource).
   constexpr char16_t kNavigoPlusLicenseUrl[] =
       u"https://www.mozilla.org/en-US/MPL/2.0/";
-  // TODO(NavigoPlus): temporary value chosen by the owner on 2026-11-26 ("use
-  // https://github.com/ for now") until NavigoPlus's own source page exists.
-  // Replace it with the exact page of the build instructions, and change
-  // config.json about_license.build_instructions_url to match (the regression
-  // test S-SRC-ABOUT-LICENSE compares the two).
-  constexpr char16_t kNavigoPlusBuildInstructionsUrl[] =
-      u"https://github.com/";
-  constexpr char16_t kNoLinkMarker[] = u"navigoplus-no-link";
+  constexpr char16_t kNavigoPlusSourceRepoUrl[] =
+      u"https://github.com/NavigoPlus-VMN/navigoplus-brave-core";
+  // The tag is "v" + the full version, e.g. v155.1.97.12 (chrome/VERSION).
+  const std::u16string source_tag_url =
+      std::u16string(kNavigoPlusSourceRepoUrl) + u"/tree/v" +
+      base::UTF8ToUTF16(::version_info::GetVersionNumber());
   std::u16string license = l10n_util::GetStringFUTF16(
       IDS_BRAVE_VERSION_UI_LICENSE, kNavigoPlusLicenseUrl,
-      chrome::kChromeUICreditsURL16, kNavigoPlusBuildInstructionsUrl,
-      kNoLinkMarker);
-  const std::u16string open_tag =
-      std::u16string(u"<a target=\"_blank\" href=\"") + kNoLinkMarker + u"\">";
-  if (size_t start = license.find(open_tag); start != std::u16string::npos) {
-    license.erase(start, open_tag.size());
-    if (size_t end = license.find(u"</a>", start);
-        end != std::u16string::npos) {
-      license.erase(end, 4);
-    }
-  }
+      chrome::kChromeUICreditsURL16, kNavigoPlusSourceRepoUrl, source_tag_url);
   html_source->AddString("aboutProductLicense", license);
 
   // NavigoPlus: the NavigoPlus version ("1.97.1") shown above the Chromium
