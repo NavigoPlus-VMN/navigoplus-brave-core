@@ -8,6 +8,7 @@
 
 #include <memory>
 
+#include "base/callback_list.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_news/common/buildflags/buildflags.h"
 #include "brave/components/brave_wayback_machine/buildflags/buildflags.h"
@@ -20,11 +21,19 @@
 
 class Profile;
 
+namespace content {
+class WebContents;
+}  // namespace content
+
+namespace image_metadata_stripper {
+class FileUploadController;
+}  // namespace image_metadata_stripper
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
 namespace ai_chat {
 class TabDataWebContentsObserver;
 class WebMcpInjector;
-}
+}  // namespace ai_chat
 #endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -65,6 +74,7 @@ class PsstTabWebContentsObserver;
 
 namespace tabs {
 
+class ContentsObservingTabFeature;
 class TabInterface;
 
 class BraveTabFeatures : public TabFeatures {
@@ -127,6 +137,48 @@ class BraveTabFeatures : public TabFeatures {
 #endif
 
  private:
+  void OnWillDiscardContents(TabInterface* tab,
+                             content::WebContents* old_contents,
+                             content::WebContents* new_contents);
+
+  base::CallbackListSubscription will_discard_contents_subscription_;
+
+  // The main controller which takes care of stripping metadata from images
+  // for the upload flow.
+  std::unique_ptr<image_metadata_stripper::FileUploadController>
+      stripper_upload_controller_;
+
+  // Records Cloudflare javascript-detection script loads.
+  std::unique_ptr<ContentsObservingTabFeature>
+      cloudflare_js_detection_tab_helper_;
+
+  // Avoids a white flash on new tabs. Windows only, null elsewhere.
+  std::unique_ptr<ContentsObservingTabFeature> background_color_tab_helper_;
+
+  // Records page and media session metrics.
+  std::unique_ptr<ContentsObservingTabFeature> page_metrics_tab_helper_;
+
+  // Shows an infobar while browsing a site off the record at its request.
+  std::unique_ptr<ContentsObservingTabFeature> request_otr_tab_helper_;
+
+  // Opens the Leo panel once for users in the sidebar test.
+  std::unique_ptr<ContentsObservingTabFeature> sidebar_tab_helper_;
+  // Highlights the Brave Shields icon once for new users.
+  std::unique_ptr<ContentsObservingTabFeature> onboarding_tab_helper_;
+
+  // Records searches. Null when SERP metrics are disabled or off the record.
+  std::unique_ptr<ContentsObservingTabFeature> serp_metrics_tab_helper_;
+  // Notifies the ads service of tab events. Null without Brave Ads.
+  std::unique_ptr<ContentsObservingTabFeature> ads_tab_helper_;
+  // Handles search result ads. Null without Brave Ads or off the record.
+  std::unique_ptr<ContentsObservingTabFeature>
+      creative_search_result_ad_tab_helper_;
+  // Offers and runs Web Discovery. Null without it or outside regular profiles.
+  std::unique_ptr<ContentsObservingTabFeature> web_discovery_tab_helper_;
+  // Records whether the page asked for high accuracy geolocation.
+  std::unique_ptr<ContentsObservingTabFeature>
+      geolocation_permission_tab_helper_;
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
   std::unique_ptr<ai_chat::TabDataWebContentsObserver> tab_data_observer_;
   std::unique_ptr<ai_chat::WebMcpInjector> web_mcp_injector_;

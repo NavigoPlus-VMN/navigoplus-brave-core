@@ -6,13 +6,25 @@
 #include "brave/browser/ui/tabs/public/brave_tab_features.h"
 
 #include <memory>
-#include <utility>
 
 #include "base/check.h"
-#include "base/memory/ptr_util.h"
-#include "base/no_destructor.h"
+#include "base/feature_list.h"
+#include "base/functional/bind.h"
+#include "brave/browser/brave_tab_helpers.h"
+#include "brave/browser/image_metadata_stripper/file_upload_controller.h"
+#include "brave/browser/misc_metrics/captcha_metrics.h"
+#include "brave/browser/misc_metrics/page_metrics_tab_helper.h"
+#include "brave/browser/onboarding/onboarding_tab_helper.h"
+#include "brave/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/browser/ui/side_panel/brave_side_panel_utils.h"
+#include "brave/browser/ui/sidebar/sidebar_tab_helper.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
+#include "brave/components/brave_ads/buildflags/buildflags.h"
+#include "brave/components/image_metadata_stripper/common/features.h"
+#include "brave/components/misc_metrics/features.h"
+#include "brave/components/request_otr/common/buildflags/buildflags.h"
+#include "brave/components/web_discovery/buildflags/buildflags.h"
+#include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/page_action/action_ids.h"
 #include "chrome/browser/ui/page_action/page_action_controller.h"
@@ -21,6 +33,29 @@
 #include "chrome/browser/ui/thumbnails/thumbnail_tab_helper.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "components/tabs/public/tab_interface.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+#include "brave/browser/brave_ads/creatives/search_result_ad/creative_search_result_ad_tab_helper.h"
+#include "brave/browser/brave_ads/tabs/ads_tab_helper.h"
+#endif
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+#include "brave/browser/ui/geolocation/brave_geolocation_permission_tab_helper.h"
+#endif
+
+#if BUILDFLAG(ENABLE_WEB_DISCOVERY)
+#include "brave/browser/web_discovery/web_discovery_tab_helper.h"
+#endif
+
+#if BUILDFLAG(ENABLE_REQUEST_OTR)
+#include "brave/browser/request_otr/request_otr_tab_helper.h"
+#include "brave/components/request_otr/common/features.h"
+#endif
+
+#if BUILDFLAG(IS_WIN)
+#include "brave/browser/new_tab/background_color_tab_helper.h"
+#include "brave/browser/ui/brave_ui_features.h"
+#endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/container_tab_tracker.h"
@@ -67,8 +102,22 @@ BraveTabFeatures* BraveTabFeatures::FromTabFeatures(TabFeatures* tab_features) {
 BraveTabFeatures::BraveTabFeatures() = default;
 BraveTabFeatures::~BraveTabFeatures() = default;
 
+void BraveTabFeatures::OnWillDiscardContents(
+    TabInterface* tab,
+    content::WebContents* old_contents,
+    content::WebContents* new_contents) {
+  brave::AttachTabHelpers(new_contents);
+}
+
 void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
   TabFeatures::Init(tab, profile);
+
+  brave::AttachTabHelpers(tab.GetContents());
+  // Upstream's discard path does not run `AttachTabHelpers` on the replacement
+  // contents, so Brave's helpers are re-attached to it on discard.
+  will_discard_contents_subscription_ =
+      tab.RegisterWillDiscardContents(base::BindRepeating(
+          &BraveTabFeatures::OnWillDiscardContents, base::Unretained(this)));
 
   // Expect upstream's Init to create the registry.
   auto* side_panel_registry = SidePanelRegistry::From(&tab);
@@ -87,10 +136,10 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (ai_chat::IsAllowedForContext(profile)) {
     tab_data_observer_ = std::make_unique<ai_chat::TabDataWebContentsObserver>(
-        tab.GetHandle().raw_value(), tab.GetContents());
+        tab.GetHandle().raw_value(), tab);
     // Injects Brave-provided WebMCP tools into matching pages; see
     // WebMcpInjector. Null when WebMCP is disabled or has no rules.
-    web_mcp_injector_ = ai_chat::WebMcpInjector::MaybeCreate(tab.GetContents());
+    web_mcp_injector_ = ai_chat::WebMcpInjector::MaybeCreate(tab);
   }
 #endif
 
@@ -107,18 +156,16 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
     auto* psst_settings_service =
         PsstSettingsServiceFactory::GetForProfile(profile);
     auto* variations_service = g_browser_process->variations_service();
-    psst_web_contents_observer_ =
-        psst::PsstTabWebContentsObserver::MaybeCreateForWebContents(
-            tab, profile,
-            std::make_unique<psst::PsstUiDelegateImpl>(
-                psst_settings_service,
-                PsstReporterServiceFactory::GetForProfile(profile),
-                profile->GetPrefs(),
-                std::make_unique<psst::PsstUiDesktopPresenter>(
-                    tab.GetContents()->GetWeakPtr(),
-                    psst_action_controller_->AsWeakPtr())),
-            psst_settings_service, variations_service,
-            ISOLATED_WORLD_ID_BRAVE_INTERNAL);
+    psst_web_contents_observer_ = psst::PsstTabWebContentsObserver::MaybeCreate(
+        tab, profile,
+        std::make_unique<psst::PsstUiDelegateImpl>(
+            psst_settings_service,
+            PsstReporterServiceFactory::GetForProfile(profile),
+            profile->GetPrefs(),
+            std::make_unique<psst::PsstUiDesktopPresenter>(
+                tab, psst_action_controller_->AsWeakPtr())),
+        psst_settings_service, variations_service,
+        ISOLATED_WORLD_ID_BRAVE_INTERNAL);
   }
 #endif
 
@@ -183,6 +230,57 @@ void BraveTabFeatures::Init(TabInterface& tab, Profile* profile) {
         std::make_unique<page_actions::BraveNewsPageActionController>(
             tab, *page_action_controller());
     brave_news_page_action_controller_->Init();
+  }
+#endif
+
+  if (base::FeatureList::IsEnabled(
+          image_metadata_stripper::features::kStripImageMetadataV1)) {
+    stripper_upload_controller_ =
+        image_metadata_stripper::FileUploadController::MaybeCreate(tab);
+  }
+
+  if (base::FeatureList::IsEnabled(
+          misc_metrics::features::kCaptchaMetricsCollection)) {
+    cloudflare_js_detection_tab_helper_ = misc_metrics::CaptchaMetrics::
+        CloudflareJsDetectionTabHelper::MaybeCreate(tab);
+  }
+
+  page_metrics_tab_helper_ =
+      std::make_unique<misc_metrics::PageMetricsTabHelper>(tab);
+
+  sidebar_tab_helper_ = sidebar::SidebarTabHelper::MaybeCreate(tab);
+  onboarding_tab_helper_ = OnboardingTabHelper::MaybeCreate(tab);
+  serp_metrics_tab_helper_ =
+      serp_metrics::SerpMetricsTabHelper::MaybeCreate(tab);
+
+#if BUILDFLAG(ENABLE_BRAVE_ADS)
+  ads_tab_helper_ = std::make_unique<brave_ads::AdsTabHelper>(tab);
+  creative_search_result_ad_tab_helper_ =
+      brave_ads::CreativeSearchResultAdTabHelper::MaybeCreate(tab);
+#endif
+
+#if BUILDFLAG(ENABLE_WEB_DISCOVERY)
+  web_discovery_tab_helper_ =
+      web_discovery::WebDiscoveryTabHelper::MaybeCreate(tab, *profile);
+#endif
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+  geolocation_permission_tab_helper_ =
+      std::make_unique<BraveGeolocationPermissionTabHelper>(tab);
+#endif
+
+#if BUILDFLAG(ENABLE_REQUEST_OTR)
+  if (!profile->IsOffTheRecord() &&
+      base::FeatureList::IsEnabled(
+          request_otr::features::kBraveRequestOTRTab)) {
+    request_otr_tab_helper_ = std::make_unique<RequestOTRTabHelper>(tab);
+  }
+#endif
+
+#if BUILDFLAG(IS_WIN)
+  if (base::FeatureList::IsEnabled(features::kBraveWorkaroundNewWindowFlash)) {
+    background_color_tab_helper_ =
+        std::make_unique<BackgroundColorTabHelper>(tab);
   }
 #endif
 }

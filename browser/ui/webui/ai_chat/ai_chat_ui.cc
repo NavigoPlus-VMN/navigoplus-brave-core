@@ -116,6 +116,10 @@ AIChatUI::AIChatUI(content::WebUI* web_ui)
   source->AddBoolean(
       "isWorkspaceToolsEnabled",
       base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools));
+  source->AddBoolean(
+      "isWorkspaceNativeDirectoriesEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatWorkspaceTools) &&
+          ai_chat::features::kWorkspaceNativeDirectories.Get());
 
   web_ui->AddRequestableScheme(content::kChromeUIUntrustedScheme);
   source->OverrideContentSecurityPolicy(
@@ -133,6 +137,13 @@ AIChatUI::AIChatUI(content::WebUI* web_ui)
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ChildSrc,
       absl::StrFormat("child-src %s;", kAIChatUntrustedConversationUIURL));
+  // Allow framing workspace pages in the lightbox for viewing workspace files.
+  // Workspaces live at chrome-untrusted://<uuid>.leo-workspace origins.
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::FrameSrc,
+      absl::StrFormat("frame-src %s chrome-untrusted://*.%s;",
+                      kAIChatUntrustedConversationUIURL,
+                      ai_chat::kAIChatLeoWorkspaceUIHost));
 
   content::URLDataSource::Add(
       profile_, std::make_unique<FaviconSource>(

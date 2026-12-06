@@ -24,7 +24,6 @@ extension WalletStore {
       ipfsApi: TestIpfsAPI(),
       bitcoinWalletService: BraveWallet.TestBitcoinWalletService(),
       zcashWalletService: BraveWallet.TestZCashWalletService(),
-      meldIntegrationService: BraveWallet.TestMeldIntegrationService(),
       cardanoWalletService: BraveWallet.TestCardanoWalletService()
     )
   }
@@ -44,7 +43,6 @@ extension CryptoStore {
       ipfsApi: TestIpfsAPI(),
       bitcoinWalletService: BraveWallet.TestBitcoinWalletService.previewBitcoinWalletService,
       zcashWalletService: BraveWallet.TestZCashWalletService.previewZCashWalletService,
-      meldIntegrationService: BraveWallet.TestMeldIntegrationService.previewMeldIntegrationService,
       cardanoWalletService: BraveWallet.TestCardanoWalletService.previewCardanoWalletService
     )
   }
@@ -250,12 +248,7 @@ extension BraveWallet.TestBraveWalletService {
 
 extension BraveWallet.TestAssetRatioService {
   static var previewAssetRatioService: BraveWallet.TestAssetRatioService {
-    let assetRatioService = BraveWallet.TestAssetRatioService()
-    assetRatioService._buyUrlV1 = { _, _, _, _, _, _, completion in
-      completion("", nil)
-    }
-
-    return assetRatioService
+    return BraveWallet.TestAssetRatioService()
   }
 }
 
@@ -274,12 +267,6 @@ extension BraveWallet.TestBitcoinWalletService {
 extension BraveWallet.TestZCashWalletService {
   static var previewZCashWalletService: BraveWallet.TestZCashWalletService {
     return BraveWallet.TestZCashWalletService()
-  }
-}
-
-extension BraveWallet.TestMeldIntegrationService {
-  static var previewMeldIntegrationService: BraveWallet.TestMeldIntegrationService {
-    return BraveWallet.TestMeldIntegrationService()
   }
 }
 

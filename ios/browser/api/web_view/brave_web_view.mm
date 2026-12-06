@@ -25,6 +25,9 @@
 #include "brave/ios/browser/api/web_view/autofill/brave_web_view_autofill_client.h"
 #include "brave/ios/browser/api/web_view/brave_web_frame_internal.h"
 #include "brave/ios/browser/api/web_view/passwords/brave_web_view_password_manager_client.h"
+#include "brave/ios/browser/brave_account/brave_account_dialog_mode_holder.h"
+#include "brave/ios/browser/brave_account/brave_account_dialog_opener_bridge.h"
+#include "brave/ios/browser/brave_account/brave_account_dialog_opener_bridge_holder.h"
 #include "brave/ios/browser/brave_ads/ads_tab_helper.h"
 #include "brave/ios/browser/brave_search/brave_search_ad_results_javascript_feature.h"
 #include "brave/ios/browser/brave_search/brave_search_make_default_tab_helper.h"
@@ -40,7 +43,6 @@
 #include "brave/ios/browser/favicon/brave_ios_web_favicon_driver.h"
 #include "brave/ios/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/ios/browser/ui/web_view/features.h"
-#include "brave/ios/browser/ui/webui/brave_account/dialog_mode_holder.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
 #include "brave/ios/browser/web/document_fetch/document_fetch_javascript_feature.h"
 #include "brave/ios/browser/web/force_paste/force_paste_javascript_feature.h"
@@ -80,9 +82,12 @@
 #include "ios/chrome/browser/sync/model/sync_service_factory.h"
 #include "ios/chrome/browser/tabs/model/tab_helper_util.h"
 #include "ios/chrome/browser/translate/model/translate_ranker_factory.h"
+#include "ios/chrome/browser/web/model/error_page_util.h"
 #include "ios/chrome/browser/web/model/print/print_handler.h"
 #include "ios/chrome/browser/web/model/print/print_tab_helper.h"
+#include "ios/net/protocol_handler_util.h"
 #include "ios/web/common/crw_input_view_provider.h"
+#include "ios/web/public/browser_state.h"
 #include "ios/web/public/js_messaging/content_world.h"
 #include "ios/web/public/js_messaging/web_frames_manager_observer_bridge.h"
 #include "ios/web/public/navigation/navigation_context.h"
@@ -98,6 +103,7 @@
 #include "ios/web_view/internal/translate/web_view_translate_client.h"
 #include "ios/web_view/public/cwv_autofill_controller.h"
 #include "net/base/apple/url_conversions.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_status_code.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -276,6 +282,8 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
     id<AIChatUIHandlerBridge, AIChatAssociatedContentPageFetcher>
         aiChatUIHandler;
 @property(nonatomic) BraveAccountDialogMode braveAccountDialogMode;
+@property(nonatomic, weak) id<BraveAccountDialogOpenerBridge>
+    braveAccountDialogOpener;
 @property(nonatomic, weak) id<WalletPageHandlerBridge> walletPageHandler;
 @property(nonatomic, weak) id<LoginsTabHelperBridge> loginsHelper;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
@@ -400,10 +408,16 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   ai_chat::AIChatTabHelper::FromWebState(self.webState)
       ->SetPageFetcher(self.aiChatUIHandler);
 
-  brave_account::DialogModeHolder::CreateForWebState(self.webState);
-  brave_account::DialogModeHolder::FromWebState(self.webState)
+  brave_account::BraveAccountDialogModeHolder::CreateForWebState(self.webState);
+  brave_account::BraveAccountDialogModeHolder::FromWebState(self.webState)
       ->SetDialogMode(static_cast<brave_account::mojom::DialogMode>(
           self.braveAccountDialogMode));
+
+  brave_account::BraveAccountDialogOpenerBridgeHolder::CreateForWebState(
+      self.webState);
+  brave_account::BraveAccountDialogOpenerBridgeHolder::FromWebState(
+      self.webState)
+      ->SetBridge(self.braveAccountDialogOpener);
 
   brave_wallet::PageHandlerBridgeHolder::CreateForWebState(self.webState);
   brave_wallet::PageHandlerBridgeHolder::FromWebState(self.webState)
@@ -614,8 +628,8 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
   // requested disposition, so handle the new tab dispositions here to match
   // Chrome.
   const bool inBackground =
-      params.disposition == WindowOpenDisposition::NEW_BACKGROUND_TAB;
-  if ((params.disposition == WindowOpenDisposition::NEW_FOREGROUND_TAB ||
+      params.disposition == WindowOpenDisposition::kNewBackgroundTab;
+  if ((params.disposition == WindowOpenDisposition::kNewForegroundTab ||
        inBackground) &&
       [self.UIDelegate
           respondsToSelector:
@@ -736,10 +750,20 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
 
 - (void)setBraveAccountDialogMode:(BraveAccountDialogMode)dialogMode {
   _braveAccountDialogMode = dialogMode;
-  brave_account::DialogModeHolder::CreateForWebState(self.webState);
-  brave_account::DialogModeHolder::FromWebState(self.webState)
+  brave_account::BraveAccountDialogModeHolder::CreateForWebState(self.webState);
+  brave_account::BraveAccountDialogModeHolder::FromWebState(self.webState)
       ->SetDialogMode(
           static_cast<brave_account::mojom::DialogMode>(dialogMode));
+}
+
+- (void)setBraveAccountDialogOpener:
+    (id<BraveAccountDialogOpenerBridge>)braveAccountDialogOpener {
+  _braveAccountDialogOpener = braveAccountDialogOpener;
+  brave_account::BraveAccountDialogOpenerBridgeHolder::CreateForWebState(
+      self.webState);
+  brave_account::BraveAccountDialogOpenerBridgeHolder::FromWebState(
+      self.webState)
+      ->SetBridge(braveAccountDialogOpener);
 }
 
 @end
@@ -773,6 +797,27 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
 - (void)forcePasteContents:(NSString*)contents {
   ForcePasteJavaScriptFeature::GetInstance()->ForcePaste(
       self.webState, base::SysNSStringToUTF8(contents));
+}
+
+@end
+
+@implementation BraveWebView (ErrorPage)
+
+- (void)loadGenericErrorPageForURL:(NSURL*)URL {
+  web::WebState* webState = self.webState;
+  if (!webState) {
+    return;
+  }
+  // `GetErrorPage` requires an error in the net error domain that carries the
+  // failing URL.
+  NSError* error =
+      [NSError errorWithDomain:net::kNSErrorDomain
+                          code:net::ERR_FAILED
+                      userInfo:@{NSURLErrorFailingURLErrorKey : URL}];
+  GURL url = net::GURLWithNSURL(URL);
+  NSString* html = GetErrorPage(url, error, /*is_post=*/false,
+                                webState->GetBrowserState()->IsOffTheRecord());
+  webState->LoadSimulatedRequest(url, html);
 }
 
 @end

@@ -33,11 +33,14 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
+#include "brave/browser/ui/views/brave_layout_provider.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/brave_contents_view_util.h"
 #include "brave/browser/ui/views/frame/split_view/brave_contents_container_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view_mini_toolbar.h"
+#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
+#include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_header.h"
 #include "brave/browser/ui/views/side_panel/brave_side_panel_resize_area.h"
 #include "brave/browser/ui/views/side_panel/side_panel_utils.h"
@@ -68,7 +71,6 @@
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry.h"
@@ -170,8 +172,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, BasicTest) {
   const auto& first_panel_item =
       controller()->model()->GetAllSidebarItems()[first_panel_item_index];
 
-  controller()->ActivateItemAt(
-      model()->GetIndexOf(first_panel_item.built_in_item_type));
+  controller()->OnItemPressed(first_panel_item_index);
   WaitUntil(
       base::BindLambdaForTesting([&]() { return !!model()->active_index(); }));
   EXPECT_THAT(model()->active_index(), Optional(first_panel_item_index));
@@ -184,17 +185,18 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, BasicTest) {
   int active_item_index = first_panel_item_index;
   if (first_web_item_index < model()->GetAllSidebarItems().size()) {
     const auto item = model()->GetAllSidebarItems()[first_web_item_index];
-    EXPECT_FALSE(item.open_in_panel);
-    controller()->ActivateItemAt(first_web_item_index);
+    EXPECT_FALSE(item.opens_in_panel());
+    controller()->OnItemPressed(first_web_item_index);
   }
   EXPECT_THAT(model()->active_index(), Optional(active_item_index));
 
-  controller()->DeactivateCurrentPanel();
+  SidePanelUI::From(browser())->Close();
   WaitUntil(
       base::BindLambdaForTesting([&]() { return !model()->active_index(); }));
   EXPECT_THAT(model()->active_index(), Eq(std::nullopt));
 
-  controller()->ActivatePanelItem(first_panel_item.built_in_item_type);
+  SidePanelUI::From(browser())->Show(sidebar::SidePanelIdFromSideBarItemType(
+      first_panel_item.built_in_item_type));
   WaitUntil(
       base::BindLambdaForTesting([&]() { return !!model()->active_index(); }));
   EXPECT_THAT(model()->active_index(), Optional(active_item_index));
@@ -221,13 +223,13 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, BasicTest) {
 
   // Navigate to a non-NTP page first to ensure we can add it to sidebar
   ASSERT_TRUE(
-      ui_test_utils::NavigateToURL(browser(), GURL("navigoplus://settings/")));
+      ui_test_utils::NavigateToURL(browser(), GURL("brave://settings/")));
 
   // If current active tab is not NTP, we can add current url to sidebar.
   EXPECT_TRUE(CanAddCurrentActiveTabToSidebar(browser()));
 
   // If current active tab is NTP, we can't add current url to sidebar.
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("navigoplus://newtab/")));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("brave://newtab/")));
   EXPECT_FALSE(CanAddCurrentActiveTabToSidebar(browser()));
 
   // Check |BrowserView::find_bar_host_view_| is the last child view.
@@ -245,7 +247,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
 
   // Add an item
   ASSERT_TRUE(
-      ui_test_utils::NavigateToURL(browser(), GURL("navigoplus://settings/")));
+      ui_test_utils::NavigateToURL(browser(), GURL("brave://settings/")));
   int current_tab_index = tab_model()->active_index();
   EXPECT_EQ(0, current_tab_index);
   EXPECT_TRUE(CanAddCurrentActiveTabToSidebar(browser()));
@@ -255,19 +257,19 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
 
   // Load NTP in a new tab and activate it. (tab index 1)
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   current_tab_index = tab_model()->active_index();
   EXPECT_EQ(1, current_tab_index);
 
-  // Activate sidebar item(navigoplus://settings) and check existing first tab is
+  // Activate sidebar item(brave://settings) and check existing first tab is
   // activated.
   auto items = model()->GetAllSidebarItems();
   auto iter =
       std::ranges::find(items, GURL("chrome://settings/"), &SidebarItem::url);
   EXPECT_NE(items.end(), iter);
-  controller()->ActivateItemAt(std::distance(items.begin(), iter));
+  controller()->OnItemPressed(std::distance(items.begin(), iter));
   EXPECT_EQ(0, tab_model()->active_index());
   EXPECT_EQ(tab_model()->GetWebContentsAt(0)->GetVisibleURL(), iter->url);
 
@@ -276,7 +278,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, WebTypePanelTest) {
   iter = std::ranges::find(items, SidebarItem::BuiltInItemType::kWallet,
                            &SidebarItem::built_in_item_type);
   EXPECT_NE(items.end(), iter);
-  controller()->ActivateItemAt(std::distance(items.begin(), iter));
+  controller()->OnItemPressed(std::distance(items.begin(), iter));
   EXPECT_EQ(0, tab_model()->active_index());
   EXPECT_EQ(tab_model()->GetWebContentsAt(0)->GetVisibleURL(), iter->url);
 #endif
@@ -296,16 +298,16 @@ class SidebarBrowserTestWalletSidePanel : public SidebarBrowserTest {
   }
 
  protected:
-  // Activates the wallet side panel via SidePanelUI (not ActivateItemAt, which
-  // only updates the sidebar model). Returns the item index.
+  // Activates the wallet side panel via SidePanelUI (not OnItemPressed, which
+  // also toggles the panel). Returns the item index.
   std::optional<size_t> ActivateWalletPanel() {
     auto index = model()->GetIndexOf(SidebarItem::BuiltInItemType::kWallet);
     EXPECT_TRUE(index.has_value());
 
-    controller()->ActivatePanelItem(SidebarItem::BuiltInItemType::kWallet);
-
     auto* panel_ui = SidePanelUI::From(browser());
     EXPECT_TRUE(panel_ui);
+    panel_ui->Show(SidePanelEntryId::kWallet);
+
     EXPECT_TRUE(base::test::RunUntil([&]() {
       return panel_ui &&
              panel_ui->GetCurrentEntryId() == SidePanelEntryId::kWallet;
@@ -323,7 +325,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel, WalletSidePanel) {
       std::ranges::find(items, SidebarItem::BuiltInItemType::kWallet,
                         &SidebarItem::built_in_item_type);
   ASSERT_NE(wallet_item_iter, items.cend());
-  EXPECT_TRUE(wallet_item_iter->open_in_panel);
+  EXPECT_TRUE(wallet_item_iter->is_side_panel_type());
 
   const int initial_tab_count = tab_model()->count();
 
@@ -347,8 +349,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel,
   ASSERT_TRUE(wallet_item_index.has_value());
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(2, tab_model()->count());
 
@@ -363,7 +365,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel,
   EXPECT_EQ(SidePanelEntryId::kWallet, panel_ui->GetCurrentEntryId());
 }
 
-// Built-in Wallet keeps its page URL even when open_in_panel is true, so the
+// Built-in Wallet keeps its page URL even when it opens a side panel, so the
 // + bubble does not offer the current brave://wallet tab as a web shortcut.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel,
                        CannotAddWalletPageWhenBuiltInItemExists) {
@@ -373,7 +375,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWalletSidePanel,
                         &SidebarItem::built_in_item_type);
   ASSERT_NE(wallet_item_iter, items.cend());
   EXPECT_EQ(GURL(kBraveUIWalletPageURL), wallet_item_iter->url);
-  EXPECT_TRUE(wallet_item_iter->open_in_panel);
+  EXPECT_TRUE(wallet_item_iter->is_side_panel_type());
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL("brave://wallet/")));
   EXPECT_FALSE(CanAddCurrentActiveTabToSidebar(browser()));
@@ -605,6 +607,183 @@ INSTANTIATE_TEST_SUITE_P(
     SidebarBrowserWithSplitViewTest,
     ::testing::Bool());
 
+// The vertical tab strip is laid out outside the sidebar, so when both are on
+// the same side the sidebar's hot corner has to start where the strip ends.
+class SidebarBrowserTestWithVerticalTabs : public SidebarBrowserTest {
+ public:
+  SidebarBrowserTestWithVerticalTabs() {
+    // The "hide completely when collapsed" pref is only registered behind this
+    // flag.
+    feature_list_.InitAndEnableFeature(tabs::kBraveVerticalTabHideCompletely);
+  }
+  ~SidebarBrowserTestWithVerticalTabs() override = default;
+
+  void SetUpOnMainThread() override {
+    SidebarBrowserTest::SetUpOnMainThread();
+
+    SidebarServiceFactory::GetForProfile(browser()->GetProfile())
+        ->SetSidebarShowOption(
+            SidebarService::ShowSidebarOption::kShowOnMouseOver);
+    brave::ToggleVerticalTabStrip(browser());
+    ASSERT_TRUE(
+        VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
+    RunScheduledLayouts();
+  }
+
+  PrefService* GetPrefs() { return browser()->GetProfile()->GetPrefs(); }
+
+  void SetSidebarOnRight(bool on_right) {
+    GetPrefs()->SetBoolean(prefs::kSidePanelHorizontalAlignment, on_right);
+    RunScheduledLayouts();
+    ASSERT_EQ(on_right, !IsSidebarUIOnLeft());
+  }
+
+  void SetVerticalTabOnRight(bool on_right) {
+    GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsOnRight, on_right);
+    RunScheduledLayouts();
+  }
+
+  // Width the vertical tab strip renders at the window edge. With rounded
+  // contents this is wider than the width the layout insets the contents by.
+  int GetVerticalTabStripWidth() {
+    return browser_view()->vertical_tab_strip_container_view()->width();
+  }
+
+  BraveVerticalTabStripRegionView* GetVerticalTabStripRegionView() {
+    return browser_view()
+        ->vertical_tab_strip_container_view()
+        ->vertical_tab_strip_region_view();
+  }
+
+  // Point |offset_from_edge| inward from the sidebar's window edge.
+  gfx::Point PointAtOffsetFromEdge(int offset_from_edge) {
+    const bool on_left = IsSidebarUIOnLeft();
+    const auto detect_bounds =
+        browser_view()->GetBoundingBoxInScreenForMouseOverHandling();
+    gfx::Point position =
+        on_left ? detect_bounds.origin() : detect_bounds.top_right();
+    position.Offset(on_left ? offset_from_edge : -offset_from_edge, 2);
+    return position;
+  }
+
+  // Hides the sidebar, then moves the cursor |offset_from_edge| inward from the
+  // sidebar's window edge and dispatches a mouse move.
+  bool RevealsSidebarAtOffsetFromEdge(int offset_from_edge) {
+    HideSidebar();
+    EXPECT_FALSE(GetSidebarContainerView()->IsSidebarVisible());
+
+    display::Screen::Get()->SetCursorScreenPointForTesting(
+        PointAtOffsetFromEdge(offset_from_edge));
+    HandleBrowserWindowMouseEvent();
+    return GetSidebarContainerView()->IsSidebarVisible();
+  }
+
+  // Moves the cursor to the middle of the window and dispatches a mouse move,
+  // which collapses the strip if it was floating.
+  void CollapseVerticalTabStrip() {
+    display::Screen::Get()->SetCursorScreenPointForTesting(
+        browser_view()->GetBoundsInScreen().CenterPoint());
+    HandleBrowserWindowMouseEvent();
+    RunScheduledLayouts();
+    ASSERT_EQ(BraveVerticalTabStripRegionView::State::kCollapsed,
+              GetVerticalTabStripRegionView()->state());
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+
+  // The hot corner is checked against Screen::GetCursorScreenPoint() rather
+  // than the event location, and only TestScreen implements
+  // SetCursorScreenPointForTesting().
+  display::test::TestScreen screen_{/*create_display=*/true,
+                                    /*register_screen=*/true};
+};
+
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
+                       HotCornerExcludesVerticalTabStripOnSameSideTest) {
+  // Rounded contents move the strip's inner edge past the width the layout
+  // insets the contents by, so the hot corner has to follow the rendered edge.
+  for (const bool rounded_corners : {false, true}) {
+    SCOPED_TRACE(rounded_corners ? "rounded corners" : "square corners");
+    GetPrefs()->SetBoolean(kWebViewRoundedCorners, rounded_corners);
+    RunScheduledLayouts();
+
+    for (const bool on_right : {false, true}) {
+      SCOPED_TRACE(on_right ? "both on right" : "both on left");
+      SetVerticalTabOnRight(on_right);
+      SetSidebarOnRight(on_right);
+
+      const int vertical_tab_width = GetVerticalTabStripWidth();
+      ASSERT_GT(vertical_tab_width, 0);
+
+      // The window edge belongs to the vertical tab strip.
+      EXPECT_FALSE(RevealsSidebarAtOffsetFromEdge(2));
+
+      // Just inside the strip's inner edge is the sidebar's hot corner.
+      EXPECT_TRUE(RevealsSidebarAtOffsetFromEdge(vertical_tab_width + 2));
+    }
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
+                       HotCornerKeepsWindowEdgeOnOppositeSideTest) {
+  SetVerticalTabOnRight(false);
+  SetSidebarOnRight(true);
+
+  ASSERT_GT(GetVerticalTabStripWidth(), 0);
+
+  // Nothing sits outside the sidebar, so the window edge still reveals it.
+  EXPECT_TRUE(RevealsSidebarAtOffsetFromEdge(2));
+}
+
+// When the strip is collapsed to zero width it floats over the contents and
+// keeps the window edge for its own hover handling.
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
+                       HotCornerYieldsToFloatingVerticalTabStripTest) {
+  SetVerticalTabOnRight(false);
+  SetSidebarOnRight(false);
+
+  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+                         true);
+  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  RunScheduledLayouts();
+  ASSERT_EQ(0, GetVerticalTabStripWidth());
+
+  EXPECT_FALSE(RevealsSidebarAtOffsetFromEdge(2));
+}
+
+// While floating, the strip draws over the contents without taking any extra
+// width from them, so it covers where the sidebar's hot corner sits at rest.
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
+                       HotCornerYieldsToFloatedOpenVerticalTabStripTest) {
+  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, true);
+  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+                         false);
+  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+
+  for (const bool on_right : {false, true}) {
+    SCOPED_TRACE(on_right ? "both on right" : "both on left");
+    SetVerticalTabOnRight(on_right);
+    SetSidebarOnRight(on_right);
+    CollapseVerticalTabStrip();
+
+    const int collapsed_width = GetVerticalTabStripWidth();
+    ASSERT_GT(collapsed_width, 0);
+
+    // The window edge belongs to the collapsed strip, and hovering it floats
+    // the strip open over the contents.
+    EXPECT_FALSE(RevealsSidebarAtOffsetFromEdge(2));
+    RunScheduledLayouts();
+    ASSERT_EQ(BraveVerticalTabStripRegionView::State::kFloating,
+              GetVerticalTabStripRegionView()->state());
+    ASSERT_GT(GetVerticalTabStripWidth(), collapsed_width);
+
+    // The hot corner the collapsed strip left behind is now under the floated
+    // open strip.
+    EXPECT_FALSE(RevealsSidebarAtOffsetFromEdge(collapsed_width + 2));
+  }
+}
+
 class SidebarBrowserWithWebPanelTest
     : public SidebarBrowserTest,
       public testing::WithParamInterface<bool> {
@@ -634,11 +813,12 @@ class SidebarBrowserWithWebPanelTest
 };
 
 IN_PROC_BROWSER_TEST_P(SidebarBrowserWithWebPanelTest, WebPanelTest) {
-  auto contents_container_view_for_web_panel =
-      GetBraveMultiContentsView()->contents_container_view_for_web_panel_;
-  if (!IsWebPanelEnabled()) {
-    EXPECT_FALSE(contents_container_view_for_web_panel);
+  // The container is created on first use, so it doesn't exist yet regardless
+  // of the feature state.
+  EXPECT_FALSE(
+      GetBraveMultiContentsView()->contents_container_view_for_web_panel_);
 
+  if (!IsWebPanelEnabled()) {
     // Even web panel feature is disabled, sidebar could have web panel
     // type because it could be added when that feature enabled.
     // In this sitaution, web panel type should work like web type that
@@ -647,12 +827,11 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserWithWebPanelTest, WebPanelTest) {
     auto* sidebar_service =
         SidebarServiceFactory::GetForProfile(browser()->GetProfile());
     GURL item_url("http://foo.bar/");
-    sidebar_service->AddItem(sidebar::SidebarItem::Create(
-        item_url, u"title", SidebarItem::Type::kTypeWeb,
-        SidebarItem::BuiltInItemType::kNone, /*open_in_panel*/ true));
+    sidebar_service->AddItem(
+        sidebar::SidebarItem::CreateWebPanelItem(item_url, u"title"));
     EXPECT_NE(tab_model()->GetActiveWebContents()->GetVisibleURL(), item_url);
     // Above item is added at last.
-    controller()->ActivateItemAt(sidebar_service->items().size() - 1);
+    controller()->OnItemPressed(sidebar_service->items().size() - 1);
     EXPECT_EQ(tab_model()->GetActiveWebContents()->GetVisibleURL(), item_url);
 
     // Test toggle existing panel doesn't have any issue even web panel type
@@ -667,7 +846,10 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserWithWebPanelTest, WebPanelTest) {
     return;
   }
 
-  EXPECT_TRUE(contents_container_view_for_web_panel);
+  GetBraveMultiContentsView()->UseContentsContainerViewForWebPanel();
+  auto contents_container_view_for_web_panel =
+      GetBraveMultiContentsView()->contents_container_view_for_web_panel_;
+  ASSERT_TRUE(contents_container_view_for_web_panel);
   EXPECT_FALSE(contents_container_view_for_web_panel->GetVisible());
   EXPECT_GT(GetBraveMultiContentsView()->web_panel_width_, 0);
   EXPECT_EQ(GetBraveMultiContentsView()->GetWebPanelWidth(), 0);
@@ -728,13 +910,13 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserWithWebPanelTest, WebPanelTest) {
   EXPECT_TRUE(model()
                   ->GetAllSidebarItems()[web_panel_item_index - 1]
                   .is_web_panel_type());
-  controller()->ActivateItemAt(web_panel_item_index - 1);
+  controller()->OnItemPressed(web_panel_item_index - 1);
   EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
   EXPECT_TRUE(
       contents_container_view_for_web_panel->mini_toolbar()->GetVisible());
 
   // Activate another web panel and check panel is still visible.
-  controller()->ActivateItemAt(web_panel_item_index);
+  controller()->OnItemPressed(web_panel_item_index);
   EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
   EXPECT_TRUE(
       contents_container_view_for_web_panel->mini_toolbar()->GetVisible());
@@ -748,13 +930,13 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserWithWebPanelTest, WebPanelTest) {
             web_panel_controller()->panel_contents());
 
   // Toggle web panel item and check panel gets hidden.
-  controller()->ActivateItemAt(web_panel_item_index);
+  controller()->OnItemPressed(web_panel_item_index);
   EXPECT_FALSE(web_panel_controller()->panel_contents());
   EXPECT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
   EXPECT_EQ(1, tab_strip_model->count());
 
   // Open web panel.
-  controller()->ActivateItemAt(web_panel_item_index);
+  controller()->OnItemPressed(web_panel_item_index);
   EXPECT_TRUE(GetBraveMultiContentsView()->IsWebPanelVisible());
   EXPECT_EQ(2, tab_strip_model->count());
   tab_for_web_panel = tab_strip_model->GetTabAtIndex(0);
@@ -839,9 +1021,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, ItemAddedBubbleAnchorViewTest) {
 
   // Add item at last.
   item_added_bubble_anchor_ = nullptr;
-  sidebar_service->AddItem(sidebar::SidebarItem::Create(
-      GURL("http://foo.bar/"), u"title", SidebarItem::Type::kTypeWeb,
-      SidebarItem::BuiltInItemType::kNone, false));
+  sidebar_service->AddItem(sidebar::SidebarItem::CreateWebTabItem(
+      GURL("http://foo.bar/"), u"title"));
 
   // Check item is added at last and check that bubble is anchored to
   // it properly.
@@ -854,9 +1035,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, ItemAddedBubbleAnchorViewTest) {
   // Add item at index 0.
   item_added_bubble_anchor_ = nullptr;
   sidebar_service->AddItemAtForTesting(
-      sidebar::SidebarItem::Create(GURL("http://foo.bar/"), u"title",
-                                   SidebarItem::Type::kTypeWeb,
-                                   SidebarItem::BuiltInItemType::kNone, false),
+      sidebar::SidebarItem::CreateWebTabItem(GURL("http://foo.bar/"), u"title"),
       0);
 
   // Check item is added at first and check that bubble is anchored to
@@ -917,9 +1096,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, ItemAddedScrollTest) {
   // After inserting item at index 0, it should be visible as sidebar
   // scrolls to make that new item visible. So last item becomes invisible.
   sidebar_service->AddItemAtForTesting(
-      sidebar::SidebarItem::Create(GURL("https://abcd"), u"title",
-                                   SidebarItem::Type::kTypeWeb,
-                                   SidebarItem::BuiltInItemType::kNone, false),
+      sidebar::SidebarItem::CreateWebTabItem(GURL("https://abcd"), u"title"),
       0);
   WaitUntil(base::BindLambdaForTesting(
       [&]() { return !NeedScrollForItemAt(0, scroll_view); }));
@@ -930,9 +1107,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, ItemAddedScrollTest) {
   // After inserting item at last, it should be visible as sidebar
   // scrolls to make that new item visible. So fisrt item becomes invisible.
   last_item_index++;
-  sidebar_service->AddItem(sidebar::SidebarItem::Create(
-      GURL("https://abcdefg"), u"title", SidebarItem::Type::kTypeWeb,
-      SidebarItem::BuiltInItemType::kNone, false));
+  sidebar_service->AddItem(sidebar::SidebarItem::CreateWebTabItem(
+      GURL("https://abcdefg"), u"title"));
   WaitUntil(base::BindLambdaForTesting(
       [&]() { return !NeedScrollForItemAt(last_item_index, scroll_view); }));
   EXPECT_TRUE(NeedScrollForItemAt(0, scroll_view));
@@ -956,7 +1132,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PrefsMigrationTest) {
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, DisabledItemsTest) {
   auto* guest_browser = CreateGuestBrowser();
-  auto* controller = guest_browser->GetFeatures().sidebar_controller();
+  auto* controller = sidebar::SidebarController::From(guest_browser);
   auto* model = controller->model();
   for (const auto& item : model->GetAllSidebarItems()) {
     // Check disabled builtin items are not included in guest browser's items
@@ -967,7 +1143,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, DisabledItemsTest) {
   }
 
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
-  controller = private_browser->GetFeatures().sidebar_controller();
+  controller = sidebar::SidebarController::From(private_browser);
   model = controller->model();
   for (const auto& item : model->GetAllSidebarItems()) {
     // Check disabled builtin items are not included in private browser's items
@@ -1028,11 +1204,9 @@ class SidebarBrowserTestWithkSidebarShowAlwaysOnStable
 
   void TearDown() override { SidebarBrowserTest::TearDown(); }
 
-  // For skipping SidebarBrowserTest's PreRunTestOnMainThread
-  // as show option is set explicitely there.
-  void PreRunTestOnMainThread() override {
-    InProcessBrowserTest::PreRunTestOnMainThread();
-  }
+  // This test verifies the default show option, so the shared setup must not
+  // write one.
+  bool ShouldForceShowAlwaysOption() const override { return false; }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
     SidebarBrowserTest::SetUpCommandLine(command_line);
@@ -1077,7 +1251,7 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserTestWithkSidebarShowAlwaysOnStable,
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("https://www.brave.com/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
   auto* panel_ui = SidePanelUI::From(browser());
@@ -1098,7 +1272,7 @@ IN_PROC_BROWSER_TEST_P(SidebarBrowserTestWithkSidebarShowAlwaysOnStable,
   EXPECT_CALL(observer_, OnActiveIndexChanged(testing::_, testing::_)).Times(0);
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("https://www.brave.com/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   EXPECT_FALSE(panel_ui->IsSidePanelShowing());
   testing::Mock::VerifyAndClearExpectations(&observer_);
@@ -1140,9 +1314,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithPlaylist, Incognito) {
   EXPECT_EQ(iter, items.end());
 
   // Try Adding an item
-  sidebar_service->AddItem(sidebar::SidebarItem::Create(
-      GURL("http://foo.bar/"), u"title", SidebarItem::Type::kTypeWeb,
-      SidebarItem::BuiltInItemType::kNone, false));
+  sidebar_service->AddItem(sidebar::SidebarItem::CreateWebTabItem(
+      GURL("http://foo.bar/"), u"title"));
 
   // Try moving an item
   sidebar_service->MoveItem(sidebar_service->items().size() - 1, 0);
@@ -1183,8 +1356,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   ASSERT_TRUE(tab_specific_item_index.has_value());
 
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 2);
 
@@ -1200,12 +1373,12 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
 
   // Create two more tab for test below.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
 
@@ -1240,12 +1413,12 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   ASSERT_TRUE(tab_specific_item_index.has_value());
   // Open 2 more tabs
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
 
@@ -1292,7 +1465,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   EXPECT_EQ(model()->active_index(), tab_specific_item_index);
 
   auto* browser2 = CreateBrowser(browser()->GetProfile());
-  auto* browser2_model = browser2->GetFeatures().sidebar_controller()->model();
+  auto* browser2_model = sidebar::SidebarController::From(browser2)->model();
   auto* browser2_tab_model = browser2->tab_strip_model();
 
   auto detached_tab = tab_model()->DetachTabAtForInsertion(1);
@@ -1312,12 +1485,12 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithTabSpecificAIChat,
   ASSERT_TRUE(tab_specific_item_index.has_value());
   // Open 2 more tabs
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL("navigoplus://newtab/"),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      browser(), GURL("brave://newtab/"),
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   ASSERT_EQ(tab_model()->count(), 3);
   // Open a "global" panel from Tab 0
@@ -1348,8 +1521,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, SidebarRightSideTest) {
   EXPECT_FALSE(IsSidebarUIOnLeft());
 
   brave::ToggleVerticalTabStrip(browser());
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
   auto* vertical_tabs_container = GetVerticalTabsContainer();
@@ -1441,9 +1614,6 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, SidebarLayoutInRTLTest) {
             contents_view->GetMirroredBounds().x());
 }
 
-using views::ShapeContextTokensOverride::kRoundedCornersBorderRadius;
-using views::ShapeContextTokensOverride::
-    kRoundedCornersBorderRadiusAtWindowCorner;
 
 // The upstream side panel is a direct child of browser_view, positioned
 // by CalculateSideBarLayout.  Verify that when the panel is open it sits
@@ -1503,11 +1673,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelPositionTest) {
   // between the panel and the contents container.
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, false);
   brave::ToggleVerticalTabStrip(browser());
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   // VT defaults to left (kVerticalTabsOnRight = false).
-  ASSERT_FALSE(
-      VerticalTabController::FromBrowser(browser())->IsVerticalTabOnRight());
+  ASSERT_FALSE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
   RunScheduledLayouts();
 
   ASSERT_TRUE(sidebar->sidebar_on_left());
@@ -1524,8 +1693,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelPositionTest) {
   // --- VT and sidebar on the same right side (VT right, sidebar right).
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, true);
   prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
-  ASSERT_TRUE(
-      VerticalTabController::FromBrowser(browser())->IsVerticalTabOnRight());
+  ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
   RunScheduledLayouts();
 
   ASSERT_FALSE(sidebar->sidebar_on_left());
@@ -2061,29 +2229,31 @@ class MockSidePanelUI : public SidePanelUI {
   MOCK_METHOD(void, SetNoDelaysForTesting, (bool), (override));
 };
 
-// Verify suppress_animations is false when opening from a closed state and
-// true when switching panels while one is already active.
-IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, ActivatePanelItemSuppressAnimation) {
+// Pressing a built-in panel item delegates to SidePanelUI::Toggle() with that
+// item's entry key, so that opening, switching and closing are all decided by
+// the side panel rather than mirrored sidebar state.
+IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelItemTogglesSidePanel) {
   MockSidePanelUI mock_ui;
   ScopedSidePanelUIForTesting scoped_ui(controller(), &mock_ui);
 
-  // No active panel: opening should animate (suppress_animations=false).
-  ASSERT_FALSE(model()->active_index().has_value())
-      << "Expected no active panel before first ActivatePanelItem call";
-  EXPECT_CALL(mock_ui,
-              Show(testing::An<SidePanelEntryId>(), testing::Eq(std::nullopt),
-                   /*suppress_animations=*/false));
-  controller()->ActivatePanelItem(SidebarItem::BuiltInItemType::kBookmarks);
-  testing::Mock::VerifyAndClearExpectations(&mock_ui);
-  controller()->UpdateActiveItemState(SidebarItem::BuiltInItemType::kBookmarks);
+  const auto bookmarks_index =
+      model()->GetIndexOf(SidebarItem::BuiltInItemType::kBookmarks);
+  const auto reading_list_index =
+      model()->GetIndexOf(SidebarItem::BuiltInItemType::kReadingList);
+  ASSERT_TRUE(bookmarks_index.has_value());
+  ASSERT_TRUE(reading_list_index.has_value());
 
-  // Active panel present: switching panels should suppress animations.
-  ASSERT_TRUE(model()->active_index().has_value())
-      << "Expected active panel after UpdateActiveItemState";
+  EXPECT_CALL(mock_ui, Toggle(SidePanelEntry::Key(SidePanelEntryId::kBookmarks),
+                              SidePanelOpenTrigger::kToolbarButton));
+  controller()->OnItemPressed(*bookmarks_index);
+  testing::Mock::VerifyAndClearExpectations(&mock_ui);
+
+  // Switching panels goes through Toggle() too; the side panel itself decides
+  // whether that opens the new entry or closes the showing one.
   EXPECT_CALL(mock_ui,
-              Show(testing::An<SidePanelEntryId>(), testing::Eq(std::nullopt),
-                   /*suppress_animations=*/true));
-  controller()->ActivatePanelItem(SidebarItem::BuiltInItemType::kReadingList);
+              Toggle(SidePanelEntry::Key(SidePanelEntryId::kReadingList),
+                     SidePanelOpenTrigger::kToolbarButton));
+  controller()->OnItemPressed(*reading_list_index);
 }
 
 // The toolbar SidePanelButton acts as a "temporal pin" for the sidebar
@@ -2411,7 +2581,7 @@ class SidebarBrowserTestWithFocusMode : public SidebarBrowserTest {
   ~SidebarBrowserTestWithFocusMode() override = default;
 
   FocusModeController* focus_mode_controller() {
-    return browser()->GetFeatures().focus_mode_controller();
+    return FocusModeController::From(browser());
   }
 
   void SetSidebarShowOption(SidebarService::ShowSidebarOption option) {
@@ -2524,16 +2694,14 @@ IN_PROC_BROWSER_TEST_F(SidebarTorBrowserTest,
   ASSERT_TRUE(tor_browser);
   Profile* tor_profile = tor_browser->GetProfile();
   ASSERT_TRUE(tor_profile->IsTor());
-  ASSERT_TRUE(tor_browser->GetFeatures().sidebar_controller());
+  ASSERT_TRUE(sidebar::SidebarController::From(tor_browser));
 
   // Add a web item in the Tor window. Its favicon is not in the regular
   // profile's favicon database, which is the normal case for a page that was
   // only visited over Tor.
   SidebarServiceFactory::GetForProfile(tor_profile)
-      ->AddItem(SidebarItem::Create(
-          embedded_test_server()->GetURL("tor-only.test", "/"), u"tor-only",
-          SidebarItem::Type::kTypeWeb, SidebarItem::BuiltInItemType::kNone,
-          false));
+      ->AddItem(SidebarItem::CreateWebTabItem(
+          embedded_test_server()->GetURL("tor-only.test", "/"), u"tor-only"));
 
   // Opening another Tor window builds a new SidebarModel, which fetches the
   // favicon of every stored item again.
@@ -2543,10 +2711,9 @@ IN_PROC_BROWSER_TEST_F(SidebarTorBrowserTest,
   // from the network. Waiting for it makes sure the favicon lookups had time
   // to run.
   SidebarServiceFactory::GetForProfile(browser()->GetProfile())
-      ->AddItem(SidebarItem::Create(
+      ->AddItem(SidebarItem::CreateWebTabItem(
           embedded_test_server()->GetURL("regular-only.test", "/"),
-          u"regular-only", SidebarItem::Type::kTypeWeb,
-          SidebarItem::BuiltInItemType::kNone, false));
+          u"regular-only"));
   WaitUntil(base::BindLambdaForTesting(
       [&]() { return regular_item_favicon_requests_ > 0; }));
 

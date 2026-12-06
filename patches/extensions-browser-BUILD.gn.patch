@@ -1,0 +1,22 @@
+diff --git a/extensions/browser/BUILD.gn b/extensions/browser/BUILD.gn
+index efcf11ac428707ea63e43b597b3f15ef127e910f..e15ea90d4bc81212e96fcdd4e0eff4b3b87f92aa 100644
+--- a/extensions/browser/BUILD.gn
++++ b/extensions/browser/BUILD.gn
+@@ -10,7 +10,7 @@ import("//rlz/buildflags/buildflags.gni")
+ import("//testing/libfuzzer/fuzzer_test.gni")
+ import("//third_party/protobuf/proto_library.gni")
+ 
+-if (enable_desktop_android_extensions) {
++if (is_android && enable_extensions_core) {
+   import("//build/config/android/rules.gni")
+ }
+ 
+@@ -1319,7 +1319,7 @@ source_set("unit_tests") {
+   ]
+ }
+ 
+-if (enable_desktop_android_extensions) {
++if (is_android && enable_extensions_core) {
+   java_cpp_enum("extension_action_enums") {
+     sources = [ "extension_action.h" ]
+   }

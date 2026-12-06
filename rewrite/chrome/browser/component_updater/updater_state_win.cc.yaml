@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# NavigoPlus (158 upgrade, 2026-12-03): Chromium 158 made these constants constexpr, so redefining them
+# in chromium_src before the include no longer compiles and Brave 1.100 dropped its override (it reads
+# Google's keys). NavigoPlus has its own updater, so the component updater's updater state must come
+# from Software\NavigoPlus\Update, as in 155 (values: chromium_src/chrome/updater/branding.gni and
+# chromium_install_modes.h).
+substitutions:
+  - description: NavigoPlus - update group policy key.
+    regex:
+      re_pattern: (kGoogleUpdatePoliciesKey\[\] =\s*L)"SOFTWARE\\\\Policies\\\\Google\\\\Update"
+      replace: \1"SOFTWARE\\\\Policies\\\\NavigoPlus\\\\Update"
+  - description: NavigoPlus - per-app update policy for the NavigoPlus browser app id.
+    regex:
+      re_pattern: (kChromeUpdatePolicyOverride\[\] =\s*L)"Update\{8A69D345-D564-463C-AFF1-A69D9E530F96\}"
+      replace: \1"Update{FFFEF072-CFF0-440D-9135-F807A0630E69}"
+  - description: NavigoPlus - update registry root.
+    regex:
+      re_pattern: (kRegPathGoogleUpdate\[\] = L)"Software\\\\Google\\\\Update"
+      replace: \1"Software\\\\NavigoPlus\\\\Update"
+  - description: NavigoPlus - the updater's own client key (legacy_google_update_appid in branding.gni).
+    regex:
+      re_pattern: (kRegPathClientsGoogleUpdate\[\] =\s*L"Software\\\\)Google(\\\\Update\\\\Clients\\\\"\s*L)"\{430FD4D0-B729-4F61-AA34-91526481799D\}"
+      replace: \1NavigoPlus\2"{292A9D91-FF65-4A4D-8E4E-C7FF9EFB063E}"

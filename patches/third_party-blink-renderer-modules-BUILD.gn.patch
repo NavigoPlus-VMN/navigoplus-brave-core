@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/BUILD.gn b/third_party/blink/renderer/modules/BUILD.gn
-index 7eb1aa00fe2bb6cc442175690d754e5788ab76fe..8cd1ea85e711e72dfe23d852184cab09e67fb8f5 100644
+index 0e96dad4970b116cf5185477a9092b69c2657160..a9ee22ddaf252de9dff24f6b8dfc3245cddc7db0 100644
 --- a/third_party/blink/renderer/modules/BUILD.gn
 +++ b/third_party/blink/renderer/modules/BUILD.gn
 @@ -21,6 +21,7 @@ if (is_ios) {
@@ -10,7 +10,7 @@ index 7eb1aa00fe2bb6cc442175690d754e5788ab76fe..8cd1ea85e711e72dfe23d852184cab09
  
  config("modules_implementation") {
    defines = [ "BLINK_MODULES_IMPLEMENTATION=1" ]
-@@ -169,6 +170,7 @@ component("modules") {
+@@ -170,6 +171,7 @@ component("modules") {
      "//third_party/blink/renderer/modules/worklet",
      "//third_party/blink/renderer/modules/xr",
    ]

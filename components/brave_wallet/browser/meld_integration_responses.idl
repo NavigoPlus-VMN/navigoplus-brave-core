@@ -12,26 +12,18 @@ namespace meld_integration_responses {
         DOMString? lightShort;
     };
 
-    dictionary Region {
-        DOMString? regionCode;
-        DOMString? name;
-    };
-
     dictionary Country {
         DOMString countryCode;
         DOMString? name;
-        DOMString? flagImageUrl;
-        Region[]? regions;
     };
 
     dictionary CryptoCurrency {
         DOMString currencyCode;
-        DOMString? name;
-        DOMString? chainCode;
-        DOMString? chainName;
+        DOMString name;
+        DOMString chainCode;
         DOMString? chainId;
         DOMString? contractAddress;
-        DOMString? symbolImageUrl;
+        DOMString symbolImageUrl;
     };
 
     dictionary FiatCurrency {

@@ -35,9 +35,7 @@
 #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_browsertest_util.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/views/bubble/webui_bubble_manager.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
@@ -202,8 +200,7 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
         base::expected<brave_account::mojom::LoginStep1ResultPtr,
                        brave_account::mojom::LoginErrorPtr>>
         login_step1_future;
-    authentication_->LoginStep1(brave_account::mojom::Service::kEmailAliases,
-                                kSuccessEmail, "serialized_ke1",
+    authentication_->LoginStep1(kSuccessEmail, "serialized_ke1",
                                 login_step1_future.GetCallback());
     const auto login_step1_result = login_step1_future.Take();
     ASSERT_TRUE(login_step1_result.has_value());
@@ -256,7 +253,7 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
 
   content::WebContents* Navigate(const GURL& url) {
     ui_test_utils::NavigateToURLWithDisposition(
-        browser(), url, WindowOpenDisposition::CURRENT_TAB,
+        browser(), url, WindowOpenDisposition::kCurrentTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
     return ActiveWebContents();
   }
@@ -481,8 +478,7 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorized) {
   InjectHelpers(ActiveWebContents());
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   EXPECT_EQ("", GetText("#type-email"));
 
@@ -516,8 +512,7 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedManage) {
   waiter.StartWatchingNewWebContents();
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   ContextMenuWaiter menu_waiter(IDC_NEW_EMAIL_ALIAS);
   RunContextMenuOn("type-email");
@@ -543,8 +538,7 @@ IN_PROC_BROWSER_TEST_F(EmailAliasesBrowserTest, ContextMenuAuthorizedCancel) {
   InjectHelpers(ActiveWebContents());
 
   EmailAliasesController::DisableAutoCloseBubbleForTesting(true);
-  auto* email_aliases_controller =
-      browser()->GetFeatures().email_aliases_controller();
+  auto* email_aliases_controller = EmailAliasesController::From(browser());
 
   ContextMenuWaiter menu_waiter(IDC_NEW_EMAIL_ALIAS);
   RunContextMenuOn("type-email");

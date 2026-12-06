@@ -3,21 +3,26 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <atomic>
+
 #include "base/base64.h"
+#include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "brave/browser/tor/tor_profile_manager.h"
 #include "brave/components/tor/pref_names.h"
 #include "brave/components/tor/tor_navigation_throttle.h"
 #include "brave/net/proxy_resolution/proxy_config_service_tor.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/network_session_configurator/common/network_switches.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/web_transport_simple_test_server.h"
 #include "net/base/url_util.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -31,6 +36,11 @@ namespace {
 
 constexpr char kRedirectOnionPath[] = "/redirect-onion";
 constexpr char kSimplePagePath[] = "/simple.html";
+constexpr char kFetchLaterOnionPath[] = "/fetch-later-onion";
+constexpr char kFetchLaterRedirectOnionPath[] = "/fetch-later-redirect-onion";
+constexpr char kFetchLaterSentinelPath[] = "/fetch-later-sentinel";
+constexpr char kFetchLaterRedirectSentinelPath[] =
+    "/fetch-later-redirect-sentinel";
 
 struct OnionAccessScenario {
   bool tor_window = false;
@@ -70,7 +80,10 @@ class OnionDomainThrottleBrowserTest
   }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
+    command_line->AppendSwitch(switches::kWebTransportDeveloperMode);
     InProcessBrowserTest::SetUpCommandLine(command_line);
+    webtransport_server_.SetUpCommandLine(command_line);
+    webtransport_server_.Start();
     mock_cert_verifier_.SetUpCommandLine(command_line);
   }
 
@@ -120,6 +133,36 @@ class OnionDomainThrottleBrowserTest
     return https_server_->GetURL("example.com", kRedirectOnionPath);
   }
 
+  // Queues a fetchLater() request to `url`, followed by one to `sentinel_url`,
+  // which ends up on a regular host. Both are sent right away, in that order.
+  void FetchLaterWithSentinel(
+      content::WebContents* web_contents,
+      const GURL& url,
+      const GURL& sentinel_url,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    ASSERT_TRUE(content::ExecJs(
+        web_contents, content::JsReplace(R"(fetchLater($1, {activateAfter: 0});
+                              fetchLater($2, {activateAfter: 0});)",
+                                         url, sentinel_url)));
+  }
+
+  // Waits until the onion request is seen when it is allowed, or until the
+  // sentinel request is seen when it is blocked, then checks the onion
+  // request count.
+  void ExpectFetchLaterOnionRequest(
+      bool expect_blocked,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    if (expect_blocked) {
+      ASSERT_TRUE(
+          base::test::RunUntil([&]() { return sentinel_requests_ > 0; }));
+      EXPECT_EQ(0, onion_requests_);
+    } else {
+      ASSERT_TRUE(base::test::RunUntil([&]() { return onion_requests_ > 0; }));
+    }
+  }
+
   std::string ImageLoadScript(const std::string& src) {
     return absl::StrFormat(R"(
         new Promise(resolve => {
@@ -154,6 +197,27 @@ class OnionDomainThrottleBrowserTest
         ws_url);
   }
 
+  std::string WebTransportOpenScript(int wt_port) {
+    return content::JsReplace(
+        R"(new Promise(resolve => {
+          if (!window.WebTransport) {
+            resolve('unsupported');
+            return;
+          }
+          let transport;
+          try {
+            transport = new WebTransport('https://test.onion:$1/echo_test');
+          } catch (e) {
+            resolve('error');
+            return;
+          }
+          transport.ready.then(
+            () => { transport.close(); resolve('open'); },
+            () => resolve('error'));
+        });)",
+        wt_port);
+  }
+
   std::unique_ptr<net::test_server::HttpResponse> HandleRequest(
       const net::test_server::HttpRequest& request) {
     if (request.relative_url == kRedirectOnionPath) {
@@ -162,6 +226,26 @@ class OnionDomainThrottleBrowserTest
       http_response->set_code(net::HTTP_FOUND);
       http_response->AddCustomHeader("Location", OnionResourceUrl().spec());
       return http_response;
+    }
+
+    if (request.relative_url == kFetchLaterRedirectOnionPath ||
+        request.relative_url == kFetchLaterRedirectSentinelPath) {
+      const GURL location =
+          request.relative_url == kFetchLaterRedirectOnionPath
+              ? https_server_->GetURL("example.onion", kFetchLaterOnionPath)
+              : https_server_->GetURL("brave.com", kFetchLaterSentinelPath);
+      auto http_response =
+          std::make_unique<net::test_server::BasicHttpResponse>();
+      http_response->set_code(net::HTTP_FOUND);
+      http_response->AddCustomHeader("Access-Control-Allow-Origin", "*");
+      http_response->AddCustomHeader("Location", location.spec());
+      return http_response;
+    }
+
+    if (request.relative_url == kFetchLaterOnionPath) {
+      ++onion_requests_;
+    } else if (request.relative_url == kFetchLaterSentinelPath) {
+      ++sentinel_requests_;
     }
 
     auto http_response =
@@ -179,6 +263,10 @@ class OnionDomainThrottleBrowserTest
 
  protected:
   std::unique_ptr<net::EmbeddedTestServer> https_server_;
+  content::WebTransportSimpleTestServer webtransport_server_;
+  // Updated on the test server thread.
+  std::atomic<int> onion_requests_ = 0;
+  std::atomic<int> sentinel_requests_ = 0;
 
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
@@ -266,4 +354,41 @@ IN_PROC_BROWSER_TEST_P(OnionDomainThrottleBrowserTest, WebSocketToOnion) {
   auto result = EvalJs(web_contents, WebSocketOpenScript(ws_url));
   ASSERT_TRUE(result.is_ok());
   EXPECT_EQ(scenario.expect_blocked ? "error" : "open", result);
+}
+
+IN_PROC_BROWSER_TEST_P(OnionDomainThrottleBrowserTest, WebTransportToOnion) {
+  const OnionAccessScenario scenario = GetParam();
+  BrowserWindowInterface* browser = SetUpScenario(scenario);
+  content::WebContents* web_contents = GetActiveWebContents(browser);
+
+  auto result = EvalJs(
+      web_contents,
+      WebTransportOpenScript(webtransport_server_.server_address().port()));
+  ASSERT_TRUE(result.is_ok());
+  EXPECT_EQ(scenario.expect_blocked ? "error" : "open", result);
+}
+
+IN_PROC_BROWSER_TEST_P(OnionDomainThrottleBrowserTest, FetchLaterToOnion) {
+  const OnionAccessScenario scenario = GetParam();
+  BrowserWindowInterface* browser = SetUpScenario(scenario);
+  content::WebContents* web_contents = GetActiveWebContents(browser);
+
+  FetchLaterWithSentinel(
+      web_contents,
+      https_server_->GetURL("example.onion", kFetchLaterOnionPath),
+      https_server_->GetURL("brave.com", kFetchLaterSentinelPath));
+  ExpectFetchLaterOnionRequest(scenario.expect_blocked);
+}
+
+IN_PROC_BROWSER_TEST_P(OnionDomainThrottleBrowserTest,
+                       FetchLaterRedirectToOnion) {
+  const OnionAccessScenario scenario = GetParam();
+  BrowserWindowInterface* browser = SetUpScenario(scenario);
+  content::WebContents* web_contents = GetActiveWebContents(browser);
+
+  FetchLaterWithSentinel(
+      web_contents,
+      https_server_->GetURL("example.com", kFetchLaterRedirectOnionPath),
+      https_server_->GetURL("example.com", kFetchLaterRedirectSentinelPath));
+  ExpectFetchLaterOnionRequest(scenario.expect_blocked);
 }

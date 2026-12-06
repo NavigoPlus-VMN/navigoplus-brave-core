@@ -22,7 +22,6 @@
 #include "chrome/browser/extensions/component_loader.h"
 #include "chrome/browser/extensions/extension_service.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/common/buildflags.h"
@@ -91,7 +90,7 @@ class BraveContentBrowserClientTest : public InProcessBrowserTest {
     ui_test_utils::UrlLoadObserver load_complete(final_url);
     browser()->OpenURL(
         content::OpenURLParams(original_url, content::Referrer(),
-                               WindowOpenDisposition::CURRENT_TAB,
+                               WindowOpenDisposition::kCurrentTab,
                                ui::PAGE_TRANSITION_TYPED, false),
         /*navigation_handle_callback=*/{});
     load_complete.Wait();
@@ -112,7 +111,7 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadChromeURL) {
   };
 
   std::vector<std::string> schemes{
-      "navigoplus://",
+      "brave://",
       "chrome://",
   };
 
@@ -124,11 +123,9 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadChromeURL) {
           ui_test_utils::NavigateToURL(browser(), GURL(scheme + page + "/")));
       ASSERT_TRUE(WaitForLoadStop(contents));
 
-      EXPECT_EQ(base::UTF16ToUTF8(browser()
-                                      ->GetFeatures()
-                                      .location_bar_model()
-                                      ->GetFormattedFullURL()),
-                ("navigoplus://" + page));
+      EXPECT_EQ(base::UTF16ToUTF8(
+                    LocationBarModel::From(browser())->GetFormattedFullURL()),
+                ("brave://" + page));
       EXPECT_EQ(contents->GetController()
                     .GetLastCommittedEntry()
                     ->GetVirtualURL()
@@ -147,7 +144,7 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadCustomBravePages) {
   };
 
   std::vector<std::string> schemes{
-      "navigoplus://",
+      "brave://",
       "chrome://",
   };
 
@@ -159,11 +156,9 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadCustomBravePages) {
           ui_test_utils::NavigateToURL(browser(), GURL(scheme + page + "/")));
       ASSERT_TRUE(WaitForLoadStop(contents));
 
-      EXPECT_EQ(base::UTF16ToUTF8(browser()
-                                      ->GetFeatures()
-                                      .location_bar_model()
-                                      ->GetFormattedFullURL()),
-                ("navigoplus://" + page));
+      EXPECT_EQ(base::UTF16ToUTF8(
+                    LocationBarModel::From(browser())->GetFormattedFullURL()),
+                ("brave://" + page));
       EXPECT_EQ(contents->GetController()
                     .GetLastCommittedEntry()
                     ->GetVirtualURL()
@@ -179,7 +174,7 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadCustomBravePages) {
 IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadAboutHost) {
   std::vector<std::string> schemes{
       "chrome://",
-      "navigoplus://",
+      "brave://",
   };
 
   for (const std::string& scheme : schemes) {
@@ -189,11 +184,9 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadAboutHost) {
         ui_test_utils::NavigateToURL(browser(), GURL(scheme + "about/")));
     ASSERT_TRUE(WaitForLoadStop(contents));
 
-    EXPECT_EQ(base::UTF16ToUTF8(browser()
-                                    ->GetFeatures()
-                                    .location_bar_model()
-                                    ->GetFormattedFullURL()),
-              "navigoplus://about");
+    EXPECT_EQ(base::UTF16ToUTF8(
+                  LocationBarModel::From(browser())->GetFormattedFullURL()),
+              "brave://about");
     EXPECT_EQ(contents->GetController()
                   .GetLastCommittedEntry()
                   ->GetVirtualURL()
@@ -206,7 +199,7 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CanLoadAboutHost) {
 }
 IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, RewriteChromeSync) {
   std::vector<std::string> schemes{
-      "navigoplus://",
+      "brave://",
       "chrome://",
   };
 
@@ -217,11 +210,9 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, RewriteChromeSync) {
                                     GURL(scheme + chrome::kBraveUISyncHost),
                                     GURL("chrome://sync"));
 
-    EXPECT_EQ(base::UTF16ToUTF8(browser()
-                                    ->GetFeatures()
-                                    .location_bar_model()
-                                    ->GetFormattedFullURL()),
-              "navigoplus://sync");
+    EXPECT_EQ(base::UTF16ToUTF8(
+                  LocationBarModel::From(browser())->GetFormattedFullURL()),
+              "brave://sync");
     EXPECT_EQ(
         contents->GetController().GetLastCommittedEntry()->GetVirtualURL(),
         GURL("chrome://sync"));
@@ -232,7 +223,7 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, RewriteChromeSync) {
 
 IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, RewriteAdblock) {
   std::vector<std::string> schemes{
-      "navigoplus://",
+      "brave://",
       "chrome://",
   };
 
@@ -241,12 +232,10 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, RewriteAdblock) {
         browser()->tab_strip_model()->GetActiveWebContents();
     NavigateToURLAndWaitForRewrites(contents, GURL(scheme + "adblock"),
                                     GURL("chrome://settings/shields/filters"));
-    EXPECT_EQ(base::UTF16ToUTF8(browser()
-                                    ->GetFeatures()
-                                    .location_bar_model()
-                                    ->GetFormattedFullURL()),
-              "navigoplus://settings/shields/filters");
-    EXPECT_EQ(browser()->GetFeatures().location_bar_model()->GetURL(),
+    EXPECT_EQ(base::UTF16ToUTF8(
+                  LocationBarModel::From(browser())->GetFormattedFullURL()),
+              "brave://settings/shields/filters");
+    EXPECT_EQ(LocationBarModel::From(browser())->GetURL(),
               GURL("chrome://settings/shields/filters"));
     EXPECT_EQ(
         contents->GetController().GetLastCommittedEntry()->GetVirtualURL(),

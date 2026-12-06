@@ -10,10 +10,8 @@
 #include "brave/net/proxy_resolution/proxy_config_service_tor.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
-#include "chrome/browser/ui/browser.h"
-#include "chrome/browser/ui/views/frame/browser_view.h"
-#include "chrome/browser/ui/views/frame/toolbar_button_provider.h"
-#include "chrome/browser/ui/views/page_action/test_support/page_action_test_support.h"
+#include "chrome/browser/ui/views/page_action/page_action_view.h"
+#include "chrome/browser/ui/views/page_action/test_support/page_action_test_accessor.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/test/browser_test.h"
@@ -25,8 +23,6 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
-#include "ui/events/base_event_utils.h"
-#include "ui/views/test/button_test_api.h"
 #include "url/gurl.h"
 
 namespace {
@@ -67,28 +63,9 @@ std::unique_ptr<net::test_server::HttpResponse> HandleSetStrictCookie(
   return response;
 }
 
-IconLabelBubbleView* GetOnionLocationView(BrowserWindowInterface* browser) {
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-  if (!browser_view) {
-    return nullptr;
-  }
-  auto* provider = browser_view->toolbar_button_provider();
-  return page_actions::GetIconLabelBubbleViewForTesting(
-      provider->GetPageActionViewInterface(kActionShowOnionLocation),
-      kActionShowOnionLocation);
-}
-
 void ClickOnionLocationIcon(BrowserWindowInterface* browser) {
-  auto* onion_location_view = GetOnionLocationView(browser);
-  ASSERT_TRUE(onion_location_view);
-  ui::MouseEvent pressed(ui::EventType::kMousePressed, gfx::Point(),
-                         gfx::Point(), ui::EventTimeForNow(),
-                         ui::EF_LEFT_MOUSE_BUTTON, ui::EF_LEFT_MOUSE_BUTTON);
-  ui::MouseEvent released(ui::EventType::kMouseReleased, gfx::Point(),
-                          gfx::Point(), ui::EventTimeForNow(),
-                          ui::EF_LEFT_MOUSE_BUTTON, ui::EF_LEFT_MOUSE_BUTTON);
-  views::test::ButtonTestApi(onion_location_view).NotifyClick(pressed);
-  views::test::ButtonTestApi(onion_location_view).NotifyClick(released);
+  page_actions::PageActionTestAccessor(browser, kActionShowOnionLocation)
+      .Click();
 }
 
 std::vector<std::string> GetEchoedHeaders(content::WebContents* web_contents) {

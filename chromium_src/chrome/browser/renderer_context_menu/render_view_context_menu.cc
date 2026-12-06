@@ -17,7 +17,6 @@
 #include "base/strings/strcat.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/autocomplete/brave_autocomplete_scheme_classifier.h"
-#include "brave/browser/brave_browser_process.h"
 #include "brave/browser/brave_shields/brave_shields_tab_helper.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
@@ -34,7 +33,6 @@
 #include "brave/grit/brave_theme_resources.h"
 #include "chrome/browser/autocomplete/chrome_autocomplete_provider_client.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/common/channel_info.h"
 #include "components/grit/brave_components_strings.h"
@@ -98,19 +96,28 @@ AutocompleteMatch GetAutocompleteMatchForText(Profile* profile,
                   AutocompleteClassifier::DefaultOmniboxProviders()}),
       std::make_unique<BraveAutocompleteSchemeClassifier>(profile));
   classifier.Classify(text, false, false,
-                      metrics::OmniboxEventProto::INVALID_SPEC, &match, NULL);
+                      metrics::OmniboxEventProto::INVALID_SPEC, &match,
+                      nullptr);
   classifier.Shutdown();
   return match;
 }
 
-GURL GetSelectionNavigationURL(Profile* profile, const std::u16string& text) {
+// Upstream classifies the selection with AutocompleteClassifierFactory, which
+// has no service for off-the-record profiles, so classify with a temporary
+// classifier for those.
+GURL BraveResolveSelectionNavigationURL(Profile* profile,
+                                        const std::u16string& text,
+                                        const GURL& upstream_url) {
+  if (!profile->IsOffTheRecord()) {
+    return upstream_url;
+  }
   return GetAutocompleteMatchForText(profile, text).destination_url;
 }
 
 std::optional<GURL> GetSelectedURL(Profile* profile,
                                    const std::u16string& text) {
   auto match = GetAutocompleteMatchForText(profile, text);
-  if (match.type != AutocompleteMatchType::URL_WHAT_YOU_TYPED) {
+  if (match.type != omnibox::AutocompleteMatchType::kUrlWhatYouTyped) {
     return std::nullopt;
   }
   return match.destination_url;
@@ -124,33 +131,7 @@ base::OnceCallback<void(RenderViewContextMenu*)>* BraveGetMenuShownCallback() {
 
 }  // namespace
 
-void RenderViewContextMenu_Chromium::RegisterMenuShownCallbackForTesting(
-    base::OnceCallback<void(RenderViewContextMenu*)> cb) {
-  *BraveGetMenuShownCallback() = std::move(cb);
-}
-
-#define BRAVE_APPEND_SEARCH_PROVIDER                                     \
-  if (GetProfile()->IsOffTheRecord()) {                                  \
-    selection_navigation_url_ =                                          \
-        GetSelectionNavigationURL(GetProfile(), params_.selection_text); \
-    if (!selection_navigation_url_.is_valid())                           \
-      return;                                                            \
-  }
-
-// Use our subclass to initialize SpellingOptionsSubMenuObserver.
-#define SpellingOptionsSubMenuObserver BraveSpellingOptionsSubMenuObserver
-#define RegisterMenuShownCallbackForTesting \
-  RegisterMenuShownCallbackForTesting_unused
-#define RenderViewContextMenu RenderViewContextMenu_Chromium
-
 #include <chrome/browser/renderer_context_menu/render_view_context_menu.cc>
-
-#undef SpellingOptionsSubMenuObserver
-#undef RegisterMenuShownCallbackForTesting
-
-// Make it clear which class we mean here.
-#undef RenderViewContextMenu
-#undef BRAVE_APPEND_SEARCH_PROVIDER
 
 namespace {
 
@@ -333,7 +314,7 @@ email_aliases::EmailAliasesController* GetEmailAliasesController(
   if (!browser) {
     return nullptr;
   }
-  return browser->GetFeatures().email_aliases_controller();
+  return email_aliases::EmailAliasesController::From(browser);
 }
 #endif  // BUILDFLAG(ENABLE_EMAIL_ALIASES)
 
@@ -898,7 +879,10 @@ void RenderViewContextMenu::InitMenu() {
                : IDS_CONTENT_CONTEXT_OPENLINKTOR);
   }
 #endif
-  if (!params_.link_url.is_empty() && params_.link_url.SchemeIsHTTPOrHTTPS()) {
+  // Only offer "Copy clean link" when cleaning would actually change the link.
+  if (!params_.link_url.is_empty() && params_.link_url.SchemeIsHTTPOrHTTPS() &&
+      brave::GetLinkWithStrictCleaning(GetProfile(), params_.link_url) !=
+          params_.link_url) {
     std::optional<size_t> link_index =
         menu_model_.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_COPYLINKLOCATION);
     if (link_index.has_value()) {
@@ -927,6 +911,12 @@ void RenderViewContextMenu::InitMenu() {
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
   BuildEmailAliasesMenu();
 #endif
+}
+
+// static
+void RenderViewContextMenu::RegisterMenuShownCallbackForTesting(
+    base::OnceCallback<void(RenderViewContextMenu*)> cb) {
+  *BraveGetMenuShownCallback() = std::move(cb);
 }
 
 void RenderViewContextMenu::NotifyMenuShown() {

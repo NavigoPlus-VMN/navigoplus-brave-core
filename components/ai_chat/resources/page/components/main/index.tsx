@@ -20,12 +20,14 @@ import DeleteConversationModal from '../delete_conversation_modal'
 import { ConversationHeader } from '../header'
 import InputBox, { type InputBoxHandle } from '../input_box'
 import ImageLightbox from '../image_lightbox'
+import WorkspaceFileLightbox from '../workspace_file_lightbox'
 import RateMessagePrivacyModal from '../rate_message_privacy_modal'
 import SkillModal from '../skill_modal/skill_modal'
 import PrivacyMessage from '../privacy_message'
 import FeedbackForm from '../feedback_form'
 import ShareConversationModal from '../share_conversation_modal'
 import SharedConversationsModal from '../shared_conversations_modal'
+import VisionModelSwitchModal from '../vision_model_switch_modal'
 import ToolsMenu, {
   ExtendedActionEntry,
   getIsSkill,
@@ -265,9 +267,21 @@ function Main() {
         />
       </div>
       <DeleteConversationModal />
+      <VisionModelSwitchModal />
       <ImageLightbox
         file={conversationContext.previewUploadedFile}
         onClose={() => conversationContext.setPreviewUploadedFile(null)}
+      />
+      <WorkspaceFileLightbox
+        file={conversationContext.previewWorkspaceFile}
+        onClose={() => conversationContext.setPreviewWorkspaceFile(null)}
+        onOpen={(file) => {
+          aiChatContext.api.uiHandler.openWorkspaceFile(
+            { url: file.workspaceUrl },
+            file.filePath,
+          )
+          conversationContext.setPreviewWorkspaceFile(null)
+        }}
       />
       <RateMessagePrivacyModal />
       <FeedbackForm />

@@ -5,8 +5,6 @@
 
 #include "brave/components/brave_origin/features.h"
 
-#include "base/feature_list.h"
-
 namespace brave_origin::features {
 
 // NavigoPlus (owner request, 2026-11-28): Brave Origin is Brave's paid edition ("Buy now",

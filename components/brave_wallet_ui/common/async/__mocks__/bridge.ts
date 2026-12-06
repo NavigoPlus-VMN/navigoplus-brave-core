@@ -9,12 +9,7 @@ import { assert } from 'chrome://resources/js/assert.js'
 import type { AnyAction } from 'redux'
 
 // types
-import {
-  BraveWallet,
-  MeldCryptoCurrency,
-  MeldFiatCurrency,
-  MeldFilter,
-} from '../../../constants/types'
+import { BraveWallet } from '../../../constants/types'
 import { WalletActions } from '../../actions'
 import type WalletApiProxy from '../../wallet_api_proxy'
 
@@ -33,7 +28,6 @@ import {
   mockEthAccount,
   mockFilecoinAccount,
   mockFilecoinMainnetNetwork,
-  mockOnRampCurrencies,
   mockSolanaAccount,
   mockSolanaMainnetNetwork,
 } from '../../constants/mocks'
@@ -126,6 +120,7 @@ export class MockedWalletApiProxy {
   ]
 
   userAssets: BraveWallet.BlockchainToken[] = mockAccountAssetOptions
+  isWalletCreated: boolean = true
 
   /**
    * balance = [accountAddress][chainId]
@@ -248,6 +243,7 @@ export class MockedWalletApiProxy {
     this.signCardanoTransactionRequests =
       overrides.signCardanoTransactionRequests
       ?? this.signCardanoTransactionRequests
+    this.isWalletCreated = overrides.isWalletCreated ?? this.isWalletCreated
   }
 
   blockchainRegistry: Partial<
@@ -258,18 +254,6 @@ export class MockedWalletApiProxy {
         tokens: this.blockchainTokens.filter(
           (t) => t.chainId === chainId && t.coin === coin,
         ),
-      }
-    },
-
-    getBuyTokens: async (provider, chainId) => {
-      return {
-        tokens: this.blockchainTokens.filter((t) => t.chainId === chainId),
-      }
-    },
-
-    getOnRampCurrencies: async () => {
-      return {
-        currencies: mockOnRampCurrencies,
       }
     },
 
@@ -516,12 +500,7 @@ export class MockedWalletApiProxy {
   meldIntegrationService: Partial<
     InstanceType<typeof BraveWallet.MeldIntegrationServiceInterface>
   > = {
-    getFiatCurrencies: async (
-      filter: MeldFilter,
-    ): Promise<{
-      fiatCurrencies: MeldFiatCurrency[] | null
-      error: string[] | null
-    }> => ({
+    getFiatCurrencies: async () => ({
       fiatCurrencies: [
         {
           currencyCode: 'usd',
@@ -531,13 +510,8 @@ export class MockedWalletApiProxy {
       ],
       error: null,
     }),
-    getCryptoCurrencies: async (
-      filter: MeldFilter,
-    ): Promise<{
-      fiatCurrencies: MeldCryptoCurrency[] | null
-      error: string[] | null
-    }> => ({
-      fiatCurrencies: [],
+    getCryptoCurrencies: async () => ({
+      cryptoCurrencies: [],
       error: null,
     }),
   }
@@ -559,6 +533,7 @@ export class MockedWalletApiProxy {
         ethDappSelectedAccount: selectedAccount,
         solDappSelectedAccount: mockSolanaAccount,
         adaDappSelectedAccount: mockCardanoAccount,
+        dotDappSelectedAccount: undefined,
       }
       return { allAccounts }
     },
@@ -569,6 +544,9 @@ export class MockedWalletApiProxy {
     },
     validatePassword: async (password: string) => ({
       result: password === 'password',
+    }),
+    recoverWallet: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
     }),
     lock: () => {
       this.store?.dispatch(WalletActions.locked())
@@ -721,16 +699,39 @@ export class MockedWalletApiProxy {
     getPrice: async (requests, vsCurrency) => {
       return {
         success: true,
-        values: requests.map((request) => ({
-          percentageChange24h: '1',
-          coin: request.coin,
-          chainId: request.chainId,
-          address: request.address || '',
-          vsCurrency: vsCurrency,
-          cacheStatus: BraveWallet.Gate3CacheStatus.kHit,
-          source: BraveWallet.AssetPriceSource.kCoingecko,
-          price: '3873.78',
-        })),
+        values: requests.map((request) => {
+          const isBat =
+            (request.address || '').toLowerCase()
+            === mockBasicAttentionToken.contractAddress.toLowerCase()
+          return {
+            percentageChange24h: '1',
+            coin: request.coin,
+            chainId: request.chainId,
+            address: request.address || '',
+            vsCurrency,
+            cacheStatus: BraveWallet.Gate3CacheStatus.kHit,
+            source: BraveWallet.AssetPriceSource.kCoingecko,
+            price: isBat ? '0.10' : '3873.78',
+          }
+        }),
+      }
+    },
+    getPriceHistory: async (_asset, _vsAsset, _timeframe) => {
+      const isBat =
+        (_asset || '').toLowerCase()
+        === mockBasicAttentionToken.contractAddress.toLowerCase()
+      return {
+        success: true,
+        values: [
+          {
+            date: { msec: 0 },
+            price: isBat ? '0.09' : '3500',
+          },
+          {
+            date: { msec: 1 },
+            price: isBat ? '0.10' : '3873.78',
+          },
+        ],
       }
     },
     getCoinMarkets: async (vsAsset: string, limit: number) => {
@@ -758,7 +759,6 @@ export class MockedWalletApiProxy {
           hiddenChainIds: [],
           ankrChainIds: [],
           swapChainIds: [],
-          offRampChainIds: [],
         },
       }
     },
@@ -1319,7 +1319,7 @@ export class MockedWalletApiProxy {
           isCardanoEnabled: true,
           isPolkadotEnabled: true,
           isWalletBackedUp: true,
-          isWalletCreated: true,
+          isWalletCreated: this.isWalletCreated,
           isWalletLocked: false,
           isAnkrBalancesFeatureEnabled: false,
           isTransactionSimulationsFeatureEnabled: true,
@@ -1335,6 +1335,8 @@ export class MockedWalletApiProxy {
             BraveWallet.CoinType.DOT,
           ],
           isCardanoDappSupportEnabled: false,
+          isPolkadotDappSupportEnabled: false,
+          isCardStackUiEnabled: false,
         },
       }
     },

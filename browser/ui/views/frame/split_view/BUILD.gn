@@ -20,6 +20,7 @@ source_set("split_view") {
   deps = [
     "//brave/browser/ui/sidebar",
     "//brave/browser/ui/tabs:tab_model",
+    "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/frame",
     "//brave/components/vector_icons",
     "//chrome/browser/devtools",
@@ -28,12 +29,15 @@ source_set("split_view") {
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/color:mixers",
     "//chrome/browser/ui/exclusive_access",
+    "//chrome/browser/ui/side_panel:side_panel_views_dependent",
     "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:contents_capture_border_view",
     "//chrome/browser/ui/views/frame:contents_container_outline",
     "//chrome/browser/ui/views/frame:contents_web_view",
     "//chrome/browser/ui/views/frame:multi_contents_background_view",
     "//chrome/browser/ui/views/frame:multi_contents_resize_area",
+    "//chrome/browser/ui/views/frame:multi_contents_view",
     "//chrome/browser/ui/views/frame:multi_contents_view_delegate",
     "//chrome/browser/ui/views/frame:multi_contents_view_mini_toolbar",
     "//chrome/browser/ui/views/frame:scrim_view",
@@ -42,6 +46,8 @@ source_set("split_view") {
     "//ui/compositor",
     "//ui/views",
   ]
+
+  public_deps = [ "//brave/components/speedreader/common/buildflags" ]
 
   if (enable_speedreader) {
     deps += [ "//brave/browser/ui/views/speedreader" ]

@@ -184,19 +184,8 @@ public class BraveSettingsSearchTest {
         clearAndTypeIntoSearch("Brave Password Manager");
         assertSearchResult("Brave Password Manager");
 
-        // Disabled — see https://github.com/brave/brave-browser/issues/57195
-        // clearAndTypeIntoSearch("Autofill services");
-        // assertSearchResult("Autofill services");
-
-        clearAndTypeIntoSearch("Payment methods");
-        assertSearchResult("Payment methods");
-
-        clearAndTypeIntoSearch("Addresses and more");
-        assertSearchResult("Addresses and more");
-
-        // Disabled — see https://github.com/brave/brave-browser/issues/57195
-        // clearAndTypeIntoSearch("Autofill in private tabs");
-        // assertSearchResult("Autofill in private tabs");
+        clearAndTypeIntoSearch("Autofill and passwords");
+        assertSearchResult("Autofill and passwords");
 
         // Support section
 
@@ -793,20 +782,11 @@ public class BraveSettingsSearchTest {
         clearAndTypeIntoSearch("Brave Rewards icon");
         assertSearchResult("Brave Rewards icon");
 
-        clearAndTypeIntoSearch("Brave Ads");
-        assertSearchResult("Brave Ads");
-
         clearAndTypeIntoSearch("Night");
         assertSearchResult("Night Mode");
 
-        clearAndTypeIntoSearch("Only open links in current tab group");
-        assertSearchResult("Only open links in current tab group");
-
         clearAndTypeIntoSearch("Multiple windows");
         assertSearchResult("Multiple windows");
-
-        clearAndTypeIntoSearch("Show undo button when tabs are closed");
-        assertSearchResult("Show undo button when tabs are closed");
     }
 
     /**
@@ -844,7 +824,7 @@ public class BraveSettingsSearchTest {
     @Test
     @SmallTest
     @Feature({"Preferences"})
-    public void testNewTabPageSponsoredImagesNotSearchable_RewardsDisabledByPolicy() {
+    public void testNewTabPageSponsoredContentNotSearchable_RewardsDisabledByPolicy() {
         BraveRewardsPolicy.setDisabledByPolicyForTesting(true);
         mSettingsActivityTestRule.startSettingsActivity();
 

@@ -8,7 +8,7 @@ import path from 'node:path'
 import config from './config.ts'
 import l10nUtil from './l10nUtil.js'
 import * as Log from './log.ts'
-import util from './util.js'
+import util from './util.ts'
 
 const update = () => {
   Log.progressStart('update branding')
@@ -412,7 +412,7 @@ const update = () => {
           !== util.calculateFileChecksum(destinationFile)
       ) {
         fs.copySync(sourceFile, destinationFile)
-        console.log(sourceFile + ' copied to ' + destinationFile)
+        Log.detail(sourceFile + ' copied to ' + destinationFile)
       }
     }
   }
@@ -460,7 +460,7 @@ const update = () => {
           && !braveOverwrittenFiles.has(untrackedChromiumPath)
         ) {
           fs.removeSync(untrackedChromiumPath)
-          console.log(`Deleted not listed file: ${untrackedChromiumPath}`)
+          Log.detail(`Deleted not listed file: ${untrackedChromiumPath}`)
         }
       }
     }

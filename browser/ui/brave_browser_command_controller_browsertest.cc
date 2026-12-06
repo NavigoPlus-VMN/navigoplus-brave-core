@@ -20,6 +20,7 @@
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/brave_account/features.h"
+#include "brave/components/brave_rewards/core/buildflags/buildflags.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -35,7 +36,6 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -621,6 +621,19 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerElementPickerDisabledTest,
 }
 #endif  // !BUILDFLAG(IS_ANDROID)
 
+IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
+                       QuickCommandsDisabledForPopupWindow) {
+  auto* popup = CreateBrowserWindow(BrowserWindowCreateParams(
+      BrowserWindowInterface::TYPE_POPUP, browser()->GetProfile(), true));
+  chrome::AddTabAt(popup, GURL("about:blank"), -1, true);
+  BrowserWindow::FromBrowser(popup)->Show();
+
+  // IDC_COMMANDER (Quick commands) should be disabled in popup windows
+  // because the omnibox is read-only.
+  EXPECT_FALSE(chrome::BrowserCommandController::From(popup)->IsCommandEnabled(
+      IDC_COMMANDER));
+}
+
 // Closes every duplicate across the whole tab strip, keeping the first
 // occurrence of each URL.
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
@@ -802,7 +815,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
                        BraveCommandsToggleVerticalTabs) {
   auto* command_controller = chrome::BrowserCommandController::From(browser());
   EXPECT_TRUE(command_controller->IsCommandEnabled(IDC_TOGGLE_VERTICAL_TABS));
-  auto* vtc = VerticalTabController::FromBrowser(browser());
+  auto* vtc = VerticalTabController::From(browser());
   ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
   // Enable Vertical tabs
@@ -932,7 +945,7 @@ class BraveBrowserCommandControllerFocusModeTest
 
 IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerFocusModeTest,
                        FocusModeToggle) {
-  auto* controller = browser()->GetFeatures().focus_mode_controller();
+  auto* controller = FocusModeController::From(browser());
   ASSERT_TRUE(controller);
 
   EXPECT_FALSE(controller->IsEnabled());
@@ -1008,7 +1021,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerWithEmailAliasesTest,
   ASSERT_TRUE(command_controller->IsCommandEnabled(IDC_SHOW_EMAIL_ALIASES));
   command_controller->ExecuteCommand(IDC_SHOW_EMAIL_ALIASES);
 
-  auto* controller = browser()->GetFeatures().email_aliases_controller();
+  auto* controller = email_aliases::EmailAliasesController::From(browser());
   ASSERT_NE(nullptr, controller->GetBubbleForTesting());
 
   // Closing navigates to settings.

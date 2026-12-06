@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/external_registry_loader_win.cc b/chrome/browser/extensions/external_registry_loader_win.cc
-index 134e3e86d03fc164796ffe26dd56e31a6fcdc835..d3988661f024d2a33fe16a75da45bcdd856f299c 100644
+index 7ea42cc7c8da0a3a91c0ed93e8e5c6189812a16d..2de77991378a9271b235f218627be65345f1bc7c 100644
 --- a/chrome/browser/extensions/external_registry_loader_win.cc
 +++ b/chrome/browser/extensions/external_registry_loader_win.cc
 @@ -35,7 +35,7 @@ using content::BrowserThread;

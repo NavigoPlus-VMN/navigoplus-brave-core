@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/certificate_manager/certificate_manager_ui.cc b/chrome/browser/ui/webui/certificate_manager/certificate_manager_ui.cc
-index 11981e1f690e84eb7188cad6d7e58c372f8db449..25ff09c72a3ad2a31b49ae0a3e26aea87b387640 100644
+index 11981e1f690e84eb7188cad6d7e58c372f8db449..484383f1253577092b11cd3c0daa0c2ebfe66d8e 100644
 --- a/chrome/browser/ui/webui/certificate_manager/certificate_manager_ui.cc
 +++ b/chrome/browser/ui/webui/certificate_manager/certificate_manager_ui.cc
 @@ -32,8 +32,7 @@

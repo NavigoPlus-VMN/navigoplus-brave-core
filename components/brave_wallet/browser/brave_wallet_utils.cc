@@ -26,7 +26,6 @@
 #include "brave/components/brave_wallet/common/brave_wallet_types.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/cardano_address.h"
-#include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/eth_address.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/brave_wallet/common/solana_address.h"
@@ -1125,7 +1124,8 @@ std::string SPLTokenProgramToProgramID(mojom::SPLTokenProgram program) {
 std::string GetAccountPermissionIdentifier(
     const mojom::AccountIdPtr& account_id) {
   CHECK(account_id);
-  if (account_id->coin == mojom::CoinType::ADA) {
+  if (account_id->coin == mojom::CoinType::ADA ||
+      account_id->coin == mojom::CoinType::DOT) {
     return account_id->unique_key;
   } else {
     return account_id->address;

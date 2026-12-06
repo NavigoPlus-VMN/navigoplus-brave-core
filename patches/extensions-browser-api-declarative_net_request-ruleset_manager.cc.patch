@@ -1,8 +1,8 @@
 diff --git a/extensions/browser/api/declarative_net_request/ruleset_manager.cc b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
-index c8ecdcbe30c9faefbeadcea6d78ce3c95507a978..8d54d28bcf8394b24513926674b5ed2fa8336ac7 100644
+index e4f72b2740e0b0f2c7b93dbc367da35eed0d2cb0..750ad8aa3fe81c7c5ec447a60fac3c774e0b3939 100644
 --- a/extensions/browser/api/declarative_net_request/ruleset_manager.cc
 +++ b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
-@@ -50,6 +50,35 @@ using PageAccess = PermissionsData::PageAccess;
+@@ -53,6 +53,35 @@ using PageAccess = PermissionsData::PageAccess;
  constexpr char kAllowWebViewDeclarativeNetRequest[] =
      "allow-webview-declarative-net-request";
  
@@ -38,7 +38,7 @@ index c8ecdcbe30c9faefbeadcea6d78ce3c95507a978..8d54d28bcf8394b24513926674b5ed2f
  bool IsRedirectToFileUrl(const std::optional<RequestAction>& action) {
    return action && action->IsRedirectOrUpgrade() && action->redirect_url &&
           action->redirect_url->SchemeIsFile();
-@@ -620,6 +649,11 @@ bool RulesetManager::ShouldEvaluateRulesetForRequest(
+@@ -646,6 +675,11 @@ bool RulesetManager::ShouldEvaluateRulesetForRequest(
      const WebRequestInfo& request,
      bool is_incognito_context,
      PageAccess& host_permission_access) const {

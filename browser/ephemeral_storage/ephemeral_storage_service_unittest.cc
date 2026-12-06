@@ -16,6 +16,7 @@
 #include "brave/browser/brave_shields/brave_shields_settings_service_factory.h"
 #include "brave/browser/ephemeral_storage/brave_ephemeral_storage_service_delegate.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
+#include "brave/browser/ephemeral_storage/tld_ephemeral_lifetime.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
@@ -250,6 +251,60 @@ TEST_F(EphemeralStorageServiceTest, EphemeralCleanup) {
     EXPECT_CALL(*mock_delegate_, CleanupTLDEphemeralArea(key));
     task_environment_.FastForwardBy(base::Seconds(10));
   }
+}
+
+TEST_F(EphemeralStorageServiceTest,
+       TLDEphemeralLifetimeGetOrCreateWithNullServiceReturnsNull) {
+  const content::StoragePartitionConfig storage_partition_config =
+      content::StoragePartitionConfig::CreateDefault(profile_.get());
+  const TLDEphemeralLifetimeKey key{profile_.get(), "a.com",
+                                    storage_partition_config};
+
+  EXPECT_FALSE(TLDEphemeralLifetime::GetOrCreate(key, nullptr));
+  EXPECT_FALSE(TLDEphemeralLifetime::Get(key));
+}
+
+#if BUILDFLAG(IS_ANDROID)
+// Regression test: TriggerCurrentAppStateNotification() can be invoked (e.g.
+// a JNI call from Activity lifecycle code racing with profile teardown)
+// after Shutdown() has already reset delegate_ to null, while the
+// KeyedService object itself is still alive. It must no-op instead of
+// dereferencing the null delegate_.
+TEST_F(EphemeralStorageServiceTest,
+       TriggerCurrentAppStateNotificationAfterShutdownDoesNotCrash) {
+  mock_delegate_ = nullptr;
+  service_->Shutdown();
+
+  // delegate_ is null at this point but service_ is still alive (it isn't
+  // reset/destroyed like ShutdownEphemeralStorageService() would do).
+  service_->TriggerCurrentAppStateNotification();
+}
+#endif  // BUILDFLAG(IS_ANDROID)
+
+// Regression test: CleanupTLDFirstPartyStorage() can be invoked from a
+// tab-bound caller (BraveShieldsTabHelper) racing with profile teardown,
+// after Shutdown() has already reset delegate_ to null, while the
+// KeyedService object itself is still alive. It must no-op instead of
+// dereferencing the null delegate_.
+TEST_F(EphemeralStorageServiceTest,
+       CleanupTLDFirstPartyStorageAfterShutdownDoesNotCrash) {
+  // kBraveShredFeature is disabled by default outside Android/iOS; enable it
+  // so this call reaches the delegate_ use instead of returning early at the
+  // feature check.
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndEnableFeature(
+      brave_shields::features::kBraveShredFeature);
+
+  mock_delegate_ = nullptr;
+  service_->Shutdown();
+
+  const GURL url("https://a.com");
+  const auto storage_partition_config =
+      content::StoragePartitionConfig::CreateDefault(profile_.get());
+  // delegate_ is null at this point but service_ is still alive (it isn't
+  // reset/destroyed like ShutdownEphemeralStorageService() would do).
+  service_->CleanupTLDFirstPartyStorage(url, storage_partition_config,
+                                        /*enforced_by_user=*/true);
 }
 
 TEST_F(EphemeralStorageServiceTest,

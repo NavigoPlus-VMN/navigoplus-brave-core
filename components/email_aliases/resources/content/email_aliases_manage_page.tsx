@@ -29,9 +29,7 @@ const PageCol = styled(Col)`
 `
 
 const BraveAccountSignIn = () => {
-  return React.createElement('settings-brave-account-row', {
-    'initiating-service-name': 'email-aliases',
-  })
+  return React.createElement('brave-account-compact-row')
 }
 
 export const SignInPage = ({
@@ -56,11 +54,13 @@ export const SignInPage = ({
 
 export const ManagePage = ({
   aliasesUpdate,
+  aliasLimit,
   authEmail,
   emailAliasesService,
   metrics,
 }: {
   aliasesUpdate: AliasesUpdate
+  aliasLimit: number
   authEmail: string
   emailAliasesService: EmailAliasesServiceInterface
   metrics?: EmailAliasesMetricsRemote
@@ -72,6 +72,7 @@ export const ManagePage = ({
       <AliasList
         aliases={aliasesUpdate.aliases!}
         authEmail={authEmail}
+        aliasLimit={aliasLimit}
         emailAliasesService={emailAliasesService}
         metrics={metrics}
       />

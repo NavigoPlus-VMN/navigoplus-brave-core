@@ -767,7 +767,7 @@ extension BraveWallet.ZCashAddressError {
       return Strings.Wallet.sendErrorZecAddressOrchardPartMissing
     case .invalidAddressNetworkMismatch:
       return Strings.Wallet.sendErrorZecAddressNetworkMissmatch
-    case .notZCashAccount, .invalidSenderType:
+    case .notZCashAccount, .invalidSenderType, .invalidRecipientType:
       fallthrough
     @unknown default:
       return Strings.Wallet.unknownError
@@ -826,29 +826,6 @@ extension String {
       return AssetImageName.neon.rawValue
     } else {
       return nil
-    }
-  }
-}
-
-extension BraveWallet.MeldCryptoCurrency {
-  var displaySymbol: String {
-    currencyCode.separatedBy("_").first ?? currencyCode
-  }
-}
-
-extension BraveWallet.MeldCryptoCurrency {
-  var coin: BraveWallet.CoinType {
-    switch chainCode {
-    case "BTC":
-      return .btc
-    case "FIL":
-      return .fil
-    case "ZEC":
-      return .zec
-    case "SOLANA":
-      return .sol
-    default:
-      return .eth
     }
   }
 }

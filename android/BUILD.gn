@@ -80,6 +80,13 @@ android_library("qrreader_java") {
   ]
 }
 
+android_library("settings_insets_java") {
+  sources = [
+    "java/org/chromium/chrome/browser/settings/BottomInsetViewProvider.java",
+  ]
+  deps = [ "//build/android:build_java" ]
+}
+
 # Brave-specific resources.
 android_resources("java_resources") {
   sources = [
@@ -308,7 +315,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable/ic_coinbase.xml",
     "java/brave-res/drawable/ic_disabled.xml",
     "java/brave-res/drawable/ic_discount.xml",
-    "java/brave-res/drawable/ic_drag.xml",
     "java/brave-res/drawable/ic_eth.xml",
     "java/brave-res/drawable/ic_eth_24.xml",
     "java/brave-res/drawable/ic_eth_color.xml",
@@ -322,7 +328,6 @@ android_resources("java_resources") {
     "java/brave-res/drawable/ic_guardian.xml",
     "java/brave-res/drawable/ic_help_filled.xml",
     "java/brave-res/drawable/ic_key.xml",
-    "java/brave-res/drawable/ic_laptop.xml",
     "java/brave-res/drawable/ic_mask.xml",
     "java/brave-res/drawable/ic_matic_color.xml",
     "java/brave-res/drawable/ic_menu.xml",
@@ -339,15 +344,12 @@ android_resources("java_resources") {
     "java/brave-res/drawable/ic_popular_sources.xml",
     "java/brave-res/drawable/ic_rocket.xml",
     "java/brave-res/drawable/ic_search_21dp.xml",
-    "java/brave-res/drawable/ic_settings.xml",
     "java/brave-res/drawable/ic_settings_dapps.xml",
     "java/brave-res/drawable/ic_shield_done_filled.xml",
-    "java/brave-res/drawable/ic_smartphone.xml",
     "java/brave-res/drawable/ic_sol_asset_icon.xml",
     "java/brave-res/drawable/ic_sol_color.xml",
     "java/brave-res/drawable/ic_stats_notification_background.xml",
     "java/brave-res/drawable/ic_suggestions.xml",
-    "java/brave-res/drawable/ic_tablet.xml",
     "java/brave-res/drawable/ic_theme_system.xml",
     "java/brave-res/drawable/ic_tipping_error.xml",
     "java/brave-res/drawable/ic_toggle_down.xml",
@@ -489,7 +491,6 @@ android_resources("java_resources") {
     "java/brave-res/layout/bottom_toolbar_browsing.xml",
     "java/brave-res/layout/bottom_toolbar_menu_button.xml",
     "java/brave-res/layout/bottom_toolbar_tab_switcher.xml",
-    "java/brave-res/layout/brave_account_alert_dialog.xml",
     "java/brave-res/layout/brave_ads_existing_user_dialog_layout.xml",
     "java/brave-res/layout/brave_ads_new_user_dialog_layout.xml",
     "java/brave-res/layout/brave_ask_play_store_rating_dialog.xml",

@@ -4,9 +4,12 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <algorithm>
+#include <vector>
 
+#include "base/command_line.h"
 #include "base/i18n/rtl.h"
 #include "base/i18n/test/scoped_rtl_for_testing.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -25,40 +28,49 @@
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/browser/ui/views/tabs/brave_new_tab_button.h"
+#include "brave/browser/ui/views/tabs/brave_tab_container.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip.h"
 #include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/common/pref_names.h"
 #include "brave/components/constants/pref_names.h"
 #include "build/build_config.h"
+#include "cc/paint/display_item_list.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
+#include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
+#include "chrome/browser/ui/views/animations/tab_strip_animations.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.h"
+#include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "chrome/browser/ui/views/tabs/new_tab_button.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_context_menu_controller.h"
+#include "chrome/browser/ui/views/tabs/tab_group_header.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/interactive_test_utils.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/saved_tab_groups/public/tab_group_sync_service.h"
+#include "components/tab_groups/tab_group_id.h"
 #include "content/public/test/browser_test.h"
+#include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "ui/base/test/ui_controls.h"
+#include "ui/compositor/layer.h"
+#include "ui/compositor/paint_context.h"
 #include "ui/display/screen.h"
 #include "ui/display/test/test_screen.h"
 #include "ui/events/event.h"
@@ -66,6 +78,7 @@
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/views/layout/flex_layout.h"
 #include "ui/views/layout/layout_manager.h"
+#include "ui/views/paint_info.h"
 #include "ui/views/test/views_test_utils.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -79,6 +92,7 @@
 
 #if defined(USE_AURA)
 #include "chrome/browser/ui/views/frame/opaque_browser_frame_view.h"
+#include "ui/aura/client/cursor_client.h"
 #include "ui/aura/test/ui_controls_aurawin.h"
 #include "ui/aura/window.h"
 #endif
@@ -111,6 +125,16 @@ class VerticalTabStripBrowserTest : public InProcessBrowserTest {
   void ToggleVerticalTabStrip() {
     brave::ToggleVerticalTabStrip(browser());
     browser_non_client_frame_view()->DeprecatedLayoutImmediately();
+  }
+
+  // Makes View::IsMouseHovered() return false regardless of where the real
+  // cursor is, so hover-dependent state changes are deterministic.
+  void DisableRealMouseHover() {
+#if defined(USE_AURA)
+    aura::client::GetCursorClient(
+        browser_view()->GetWidget()->GetNativeWindow()->GetRootWindow())
+        ->DisableMouseEvents();
+#endif
   }
 
   void AppendTab(BrowserWindowInterface* browser) {
@@ -219,22 +243,22 @@ class VerticalTabStripBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ToggleVerticalTabStrip) {
   // Pre-conditions
   // The default orientation is horizontal.
-  ASSERT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  ASSERT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   ASSERT_EQ(browser_view()->GetWidget(),
             browser_view()->horizontal_tab_strip_for_testing()->GetWidget());
 
   // Show vertical tab strip. This will move tabstrip to its own widget.
   ToggleVerticalTabStrip();
-  EXPECT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  EXPECT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   EXPECT_EQ(browser_view()->GetWidget(),
             browser_view()->horizontal_tab_strip_for_testing()->GetWidget());
 
   // Hide vertical tab strip and restore to the horizontal tabstrip.
   ToggleVerticalTabStrip();
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   EXPECT_EQ(browser_view()->GetWidget(),
             browser_view()->horizontal_tab_strip_for_testing()->GetWidget());
 }
@@ -257,16 +281,16 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   };
 
   // Horizontal mode (vertical tab off).
-  ASSERT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  ASSERT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   browser_view()->horizontal_tab_strip_for_testing()->StopAnimating();
   InvalidateAndRunLayoutForVerticalTabStrip();
   assert_tab_insets();
 
   // Vertical mode (vertical tab on).
   ToggleVerticalTabStrip();
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   browser_view()->horizontal_tab_strip_for_testing()->StopAnimating();
   InvalidateAndRunLayoutForVerticalTabStrip();
   assert_tab_insets();
@@ -298,10 +322,10 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
   constexpr bool kWindowTitleVisibleByDefault = false;
 #endif
 
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   ASSERT_EQ(kWindowTitleVisibleByDefault,
-            VerticalTabController::FromBrowser(browser())
+            VerticalTabController::From(browser())
                 ->ShouldShowWindowTitleForVerticalTabs());
   ASSERT_EQ(kWindowTitleVisibleByDefault,
             browser_view()->ShouldShowWindowTitle());
@@ -311,7 +335,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
     // Show window title bar
     brave::ToggleWindowTitleVisibilityForVerticalTabs(browser());
     browser_non_client_frame_view()->DeprecatedLayoutImmediately();
-    EXPECT_TRUE(VerticalTabController::FromBrowser(browser())
+    EXPECT_TRUE(VerticalTabController::From(browser())
                     ->ShouldShowWindowTitleForVerticalTabs());
     EXPECT_TRUE(browser_view()->ShouldShowWindowTitle());
     EXPECT_GE(browser_non_client_frame_view()->GetTopInset(/*restored=*/false),
@@ -326,7 +350,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
   // Hide window title bar
   brave::ToggleWindowTitleVisibilityForVerticalTabs(browser());
   browser_non_client_frame_view()->DeprecatedLayoutImmediately();
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
+  EXPECT_FALSE(VerticalTabController::From(browser())
                    ->ShouldShowWindowTitleForVerticalTabs());
   EXPECT_FALSE(browser_view()->ShouldShowWindowTitle());
 #if !BUILDFLAG(IS_LINUX)
@@ -387,8 +411,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VisualState) {
 
   // Pre-condition: Floating mode is enabled by default.
   using State = BraveVerticalTabStripRegionView::State;
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->IsFloatingVerticalTabsEnabled());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->IsFloatingVerticalTabsEnabled());
   auto* container_view =
       browser_view()->vertical_tab_strip_container_view_.get();
   ASSERT_TRUE(container_view);
@@ -412,6 +436,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VisualState) {
   prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);
   EXPECT_EQ(State::kExpanded, region_view->state());
   prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+
+  DisableRealMouseHover();
 
   // Check if mouse hover triggers floating mode.
   {
@@ -650,8 +676,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ScrollBarMode) {
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
                        ScrollBarDisabledWhenHorizontal) {
   // Pre-condition: horizontal tab strip
-  ASSERT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  ASSERT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
 
   auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
       views::AsViewClass<BraveTabStrip>(
@@ -1072,7 +1098,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
   // Check expanded state is toggled via command.
   auto* command_controller = chrome::BrowserCommandController::From(browser());
   command_controller->ExecuteCommandWithDisposition(
-      IDC_TOGGLE_VERTICAL_TABS_EXPANDED, WindowOpenDisposition::CURRENT_TAB);
+      IDC_TOGGLE_VERTICAL_TABS_EXPANDED, WindowOpenDisposition::kCurrentTab);
   EXPECT_EQ(State::kCollapsed, region_view_1->state());
 
   // And new browser should follow the preference.
@@ -1532,6 +1558,142 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   EXPECT_TRUE(GetTabAt(browser(), model->count() - 1)->GetVisible());
 }
 
+// BraveTabContainer::PaintChildren() paints slot views from the z-order cache
+// owned by TabContainer. The cache must be refreshed by the paint when it
+// is dirty, so an activation change has to be reflected in the paint order of
+// the very next paint: the active tab is painted last, on top of the others.
+IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
+                       PaintOrderFollowsActiveTab) {
+  ToggleVerticalTabStrip();
+
+  auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
+      views::AsViewClass<BraveTabStrip>(
+          browser_view()->horizontal_tab_strip_for_testing())
+          ->GetTabContainerForTesting());
+  ASSERT_TRUE(brave_tab_container);
+
+  auto* tab_strip = browser_view()->horizontal_tab_strip_for_testing();
+  auto* model = browser()->tab_strip_model();
+  AppendTab(browser());
+  AppendTab(browser());
+  tab_strip->StopAnimating();
+  InvalidateAndRunLayoutForVerticalTabStrip();
+  ASSERT_EQ(3, model->count());
+
+  // Paints the container into a throwaway display list. This goes through
+  // BraveTabContainer::PaintChildren() without waiting for a compositor frame.
+  // The empty invalidation rect makes View::Paint() paint every view
+  // unconditionally and skips its paint-root consistency DCHECKs, which would
+  // fire because the container is not the root of this paint walk.
+  auto paint = [&]() {
+    auto list = base::MakeRefCounted<cc::DisplayItemList>();
+    brave_tab_container->Paint(views::PaintInfo::CreateRootPaintInfo(
+        ui::PaintContext(list.get(), 1.f, gfx::Rect(), false),
+        brave_tab_container->size()));
+  };
+  auto topmost = [&]() -> views::View* {
+    const auto& cache = brave_tab_container->GetZOrderCacheForTesting();
+    return cache.empty() ? nullptr : cache.back().view();
+  };
+
+  model->ActivateTabAt(0);
+  tab_strip->StopAnimating();
+  paint();
+  EXPECT_EQ(3u, brave_tab_container->GetZOrderCacheForTesting().size());
+  EXPECT_EQ(static_cast<views::View*>(GetTabAt(browser(), 0)), topmost());
+
+  // Activating another tab marks the cache dirty. The next paint must rebuild
+  // it so the new active tab is painted on top.
+  model->ActivateTabAt(2);
+  tab_strip->StopAnimating();
+  paint();
+  EXPECT_EQ(static_cast<views::View*>(GetTabAt(browser(), 2)), topmost());
+}
+
+// A scroll of a settled strip takes a fast path (BraveTabContainer::
+// ScrollByDelta) that shifts the existing ideal bounds instead of running the
+// full layout. Its result must be indistinguishable from a full layout at the
+// same offset: bounds, visibility and clip paths of every slot view.
+IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
+                       ScrollFastPathMatchesFullLayout) {
+  ToggleVerticalTabStrip();
+
+  auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
+      views::AsViewClass<BraveTabStrip>(
+          browser_view()->horizontal_tab_strip_for_testing())
+          ->GetTabContainerForTesting());
+  ASSERT_TRUE(brave_tab_container);
+
+  auto* tab_strip = browser_view()->horizontal_tab_strip_for_testing();
+  auto* model = browser()->tab_strip_model();
+
+  // A pinned tab gives the unpinned tabs a clip path that depends on their
+  // position, and a group adds header views that scroll along with the tabs.
+  model->SetTabPinned(0, true);
+  tab_strip->StopAnimating();
+  while (brave_tab_container->GetMaxScrollOffsetForTesting() <
+         4 * tabs::kVerticalTabHeight) {
+    AppendTab(browser());
+    tab_strip->StopAnimating();
+    InvalidateAndRunLayoutForVerticalTabStrip();
+  }
+  const tab_groups::TabGroupId group = AddTabToNewGroup(browser(), 2);
+  AddTabToExistingGroup(browser(), 3, group);
+  tab_strip->StopAnimating();
+  InvalidateAndRunLayoutForVerticalTabStrip();
+  TabGroupHeader* header = tab_strip->group_header(group);
+  ASSERT_TRUE(header);
+
+  struct SlotState {
+    gfx::Rect bounds;
+    bool visible = false;
+    SkPath clip_path;
+  };
+  auto capture = [&]() {
+    std::vector<SlotState> states;
+    for (int i = 0; i < model->count(); ++i) {
+      Tab* tab = GetTabAt(browser(), i);
+      states.push_back({tab->bounds(), tab->GetVisible(), tab->clip_path()});
+    }
+    states.push_back(
+        {header->bounds(), header->GetVisible(), header->clip_path()});
+    return states;
+  };
+
+  // Settle the strip so that the first scroll below takes the fast path.
+  brave_tab_container->CompleteAnimationAndLayout();
+
+  const int max_offset = brave_tab_container->GetMaxScrollOffsetForTesting();
+  ASSERT_GT(max_offset, 0);
+  for (int offset : {max_offset / 2, max_offset, 0}) {
+    SCOPED_TRACE(testing::Message() << "offset " << offset);
+
+    // Preconditions of ScrollByDelta(): without them the scroll would fall
+    // back to the full layout and this test would compare it with itself.
+    ASSERT_TRUE(brave_tab_container->last_layout_size_ ==
+                brave_tab_container->size());
+    ASSERT_FALSE(brave_tab_container->IsAnimating());
+
+    brave_tab_container->SetScrollOffsetForTesting(offset);
+    const std::vector<SlotState> fast = capture();
+
+    // Run the full layout at the same offset, which is exactly what
+    // SetScrollOffset() did before the fast path existed, and compare.
+    brave_tab_container->InvalidateIdealBounds();
+    brave_tab_container->CompleteAnimationAndLayout();
+    ASSERT_EQ(offset, brave_tab_container->GetScrollOffsetForTesting());
+    const std::vector<SlotState> full = capture();
+
+    ASSERT_EQ(fast.size(), full.size());
+    for (size_t i = 0; i < fast.size(); ++i) {
+      SCOPED_TRACE(testing::Message() << "slot " << i);
+      EXPECT_EQ(fast[i].bounds, full[i].bounds);
+      EXPECT_EQ(fast[i].visible, full[i].visible);
+      EXPECT_TRUE(fast[i].clip_path == full[i].clip_path);
+    }
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ScrollOffset) {
   ToggleVerticalTabStrip();
 
@@ -1927,15 +2089,43 @@ class VerticalTabStripSwitchTest : public VerticalTabStripBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(VerticalTabStripSwitchTest, DisableSwitch) {
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->SupportsBraveVerticalTabs());
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->SupportsBraveVerticalTabs());
 
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
   // Even when we toggle on the tab strip, this state should persist.
   ToggleVerticalTabStrip();
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->ShouldShowBraveVerticalTabs());
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
+}
+
+class VerticalTabStripMigrationSwitchTest : public VerticalTabStripBrowserTest {
+ public:
+  using VerticalTabStripBrowserTest::VerticalTabStripBrowserTest;
+  ~VerticalTabStripMigrationSwitchTest() override = default;
+
+  // VerticalTabStripBrowserTest:
+  void SetUp() override {
+    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(
+        tabs::switches::kVerticalTabMigrationSwitch,
+        tabs::switches::kVerticalTabMigrationForceUpstreamValue);
+    VerticalTabStripBrowserTest::SetUp();
+  }
+};
+
+// Regression/smoke test for the `--vertical-tab-migration=force-upstream`
+// dev/QA switch (see docs/chrome/browser/ui/tabs/vertical_tab_migration.md
+// §8): verifies startup doesn't crash when the switch forces
+// prefs::kVerticalTabsEnabled on before the browser window is created, and
+// that Brave's vertical tabs correctly yield to upstream as a result.
+IN_PROC_BROWSER_TEST_F(VerticalTabStripMigrationSwitchTest,
+                       ForceUpstreamNoCrashOnStartup) {
+  ASSERT_TRUE(browser());
+  EXPECT_TRUE(browser()->GetProfile()->GetPrefs()->GetBoolean(
+      prefs::kVerticalTabsEnabled));
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->SupportsBraveVerticalTabs());
 }
 
 class VerticalTabStripScrollBarFlagTest : public VerticalTabStripBrowserTest {
@@ -2151,6 +2341,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   ASSERT_EQ(BraveVerticalTabStripRegionView::State::kExpanded,
             region_view->state());
 
+  DisableRealMouseHover();
+
   // Hiding the toggle button should force the tab strip to collapse, since
   // there is no other way to expand/collapse it, and should force floating
   // mode on regardless of kVerticalTabsFloatingEnabled.
@@ -2158,13 +2350,13 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   EXPECT_EQ(BraveVerticalTabStripRegionView::State::kCollapsed,
             region_view->state());
   EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
-  EXPECT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->IsFloatingVerticalTabsEnabled());
+  EXPECT_TRUE(
+      VerticalTabController::From(browser())->IsFloatingVerticalTabsEnabled());
 
   // Re-showing the toggle button should restore normal floating behavior.
   prefs->SetBoolean(brave_tabs::kVerticalTabsShowToggleButton, true);
-  EXPECT_FALSE(VerticalTabController::FromBrowser(browser())
-                   ->IsFloatingVerticalTabsEnabled());
+  EXPECT_FALSE(
+      VerticalTabController::From(browser())->IsFloatingVerticalTabsEnabled());
 }
 
 // Verifies that the vertical tab strip host view and the web contents are
@@ -2174,8 +2366,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
 // is preserved regardless of locale directionality.
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VerticalTabLayoutInRTL) {
   ToggleVerticalTabStrip();
-  ASSERT_TRUE(VerticalTabController::FromBrowser(browser())
-                  ->ShouldShowBraveVerticalTabs());
+  ASSERT_TRUE(
+      VerticalTabController::From(browser())->ShouldShowBraveVerticalTabs());
 
   // Disable rounded corners as vertical tab is 1px-off when it's on right-side.
   // This could make this test flaky.
@@ -2202,8 +2394,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VerticalTabLayoutInRTL) {
   RunScheduledLayouts();
 
   // --- Tab strip on left (default, kVerticalTabsOnRight = false) ---
-  ASSERT_FALSE(
-      VerticalTabController::FromBrowser(browser())->IsVerticalTabOnRight());
+  ASSERT_FALSE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
 
   // GetMirroredBounds() returns the visually-rendered position within the
   // browser view. With the RTL layout fix, tab strip should still appear on
@@ -2219,8 +2410,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VerticalTabLayoutInRTL) {
 
   // --- Tab strip on right (kVerticalTabsOnRight = true) ---
   prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
-  ASSERT_TRUE(
-      VerticalTabController::FromBrowser(browser())->IsVerticalTabOnRight());
+  ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
 
   // Put sidebar on left to make vertical alone on right-side.
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, false);
@@ -2238,13 +2428,51 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VerticalTabLayoutInRTL) {
   EXPECT_LE(contents_bounds_right.right(), vertical_tab_bounds_right.x());
 }
 
+// Tests for Chromium's upstream vertical tabs, which are forced via the
+// migration switch.
+class UpstreamVerticalTabsTest : public InProcessBrowserTest {
+ public:
+  // InProcessBrowserTest:
+  void SetUpOnMainThread() override {
+    InProcessBrowserTest::SetUpOnMainThread();
+
+    base::CommandLine::ForCurrentProcess()->AppendSwitchASCII(
+        tabs::switches::kVerticalTabMigrationSwitch,
+        tabs::switches::kVerticalTabMigrationForceUpstreamValue);
+
+    scoped_animation_ = gfx::AnimationTestApi::SetRichAnimationRenderMode(
+        gfx::Animation::RichAnimationRenderMode::FORCE_DISABLED);
+  }
+
+  VerticalTabStripRegionView* region_view() {
+    return BrowserView::GetBrowserViewForBrowser(browser())
+        ->vertical_tab_strip_region_view_for_testing();
+  }
+
+  tabs::VerticalTabStripStateController* state_controller() {
+    return tabs::VerticalTabStripStateController::From(browser());
+  }
+
+  void SetHideCompletelyWhenCollapsed(bool hide) {
+    browser()->GetProfile()->GetPrefs()->SetBoolean(
+        brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
+  }
+
+  void RequestCollapseAndLayout(bool collapse) {
+    state_controller()->RequestCollapse(collapse);
+    views::test::RunScheduledLayout(
+        BrowserView::GetBrowserViewForBrowser(browser()));
+  }
+
+  std::unique_ptr<base::AutoReset<gfx::Animation::RichAnimationRenderMode>>
+      scoped_animation_;
+};
+
 // Regression test: When Chromium's upstream vertical tabs are active,
 // TabStrip::Initialize() is never called so tab_container_ remains null.
 // BraveTabStrip::UpdateOrientation() was crashing by accessing the null
 // tab_container_ via SetAvailableWidthCallback() during startup.
-using UpstreamVerticalTabsCrashTest = InProcessBrowserTest;
-
-IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsCrashTest, NoCrashOnStartup) {
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, NoCrashOnStartup) {
   // Simulate the user choosing "Side" in Tab strip position settings,
   // then opening a new window. Verifies no crash when kVerticalTabsEnabled is
   // set, since tab_container_ may be null in that configuration.
@@ -2255,13 +2483,57 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsCrashTest, NoCrashOnStartup) {
   EXPECT_EQ(1, new_browser->tab_strip_model()->count());
 }
 
+// When "hide completely when collapsed" is on, the collapsed region view must
+// be hidden (otherwise its overflowing descendants, e.g. favicons, would paint
+// over the web contents) and must clip its descendants to its bounds so they
+// don't show outside of the shrinking region.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, HideCompletelyWhenCollapsed) {
+  state_controller()->SetVerticalTabsEnabled(true);
+  ASSERT_TRUE(state_controller()->ShouldDisplayVerticalTabs());
+  auto* region = region_view();
+  ASSERT_TRUE(region);
+  ASSERT_TRUE(region->layer());
+
+  // Without the setting, the collapsed strip is a visible, unclipped rail.
+  SetHideCompletelyWhenCollapsed(false);
+  RequestCollapseAndLayout(true);
+  EXPECT_TRUE(region->GetVisible());
+  EXPECT_GT(region->width(), 0);
+  EXPECT_FALSE(region->layer()->GetMasksToBounds());
+
+  // Turning the setting on while collapsed hides the region and clips children.
+  SetHideCompletelyWhenCollapsed(true);
+  views::test::RunScheduledLayout(
+      BrowserView::GetBrowserViewForBrowser(browser()));
+  EXPECT_FALSE(region->GetVisible());
+  EXPECT_TRUE(region->layer()->GetMasksToBounds());
+
+  // Expanding shows the region again; clipping stays on while the setting is
+  // on.
+  RequestCollapseAndLayout(false);
+  EXPECT_TRUE(region->GetVisible());
+  EXPECT_GT(region->width(), 0);
+  EXPECT_TRUE(region->layer()->GetMasksToBounds());
+
+  // Collapsing again hides the region.
+  RequestCollapseAndLayout(true);
+  EXPECT_FALSE(region->GetVisible());
+
+  // Turning the setting off restores the visible, unclipped collapsed rail.
+  SetHideCompletelyWhenCollapsed(false);
+  views::test::RunScheduledLayout(
+      BrowserView::GetBrowserViewForBrowser(browser()));
+  EXPECT_TRUE(region->GetVisible());
+  EXPECT_FALSE(region->layer()->GetMasksToBounds());
+}
+
 class VerticalTabStripFocusModeTest : public VerticalTabStripBrowserTest {
  public:
   VerticalTabStripFocusModeTest() : feature_list_(features::kBraveFocusMode) {}
   ~VerticalTabStripFocusModeTest() override = default;
 
   FocusModeController* focus_mode_controller() {
-    return browser()->GetFeatures().focus_mode_controller();
+    return FocusModeController::From(browser());
   }
 
   BraveVerticalTabStripRegionView* GetRegionView() {

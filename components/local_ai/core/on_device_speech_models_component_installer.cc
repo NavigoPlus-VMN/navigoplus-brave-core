@@ -12,7 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include "base/feature_list.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
@@ -26,9 +25,9 @@
 #include "base/values.h"
 #include "base/version.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
-#include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/pref_names.h"
+#include "brave/components/local_ai/core/utils.h"
 #include "components/component_updater/component_installer.h"
 #include "components/component_updater/component_updater_service.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -36,7 +35,7 @@
 #include "components/update_client/crx_update_item.h"
 #include "components/update_client/update_client.h"
 #include "components/update_client/update_client_errors.h"
-#include "crypto/sha2.h"
+#include "crypto/hash.h"
 
 namespace local_ai {
 
@@ -51,21 +50,13 @@ constexpr uint8_t kPublicKeySHA256[32] = {
     0xd7, 0xa4, 0xa2, 0x24, 0x53, 0xff, 0xef, 0x1b, 0x3e, 0xa8, 0x1a,
     0xe4, 0x6f, 0xf0, 0xd1, 0x10, 0xac, 0xaa, 0x39, 0x3b, 0x03, 0xcd,
     0xf1, 0x10, 0x04, 0x5e, 0xf9, 0x33, 0xf5, 0xe9, 0x6c, 0x4d};
-static_assert(std::size(kPublicKeySHA256) == crypto::kSHA256Length,
+static_assert(std::size(kPublicKeySHA256) == crypto::hash::kSha256Size,
               "Wrong hash length");
 
-// Whether the component may be installed. The feature is fixed for the session
-// but `kBraveLocalAIEnabled` is managed by Brave Origin and can flip at any
-// time.
-bool IsComponentAllowed(const PrefService* local_state) {
-  return base::FeatureList::IsEnabled(kBraveOnDeviceSpeechRecognition) &&
-         (!local_state || local_state->GetBoolean(prefs::kBraveLocalAIEnabled));
-}
-
 // Owns the component registration for the whole session and follows the master
-// switch so it stays in sync with it. It is also the one place that decides
-// when an install request is over, and answers it with whether a model is
-// installed.
+// switch and `kOnDeviceSpeechModelEnabled`, so the model is on disk only
+// while both allow it. It is also the one place that decides when an install
+// request is over, and answers it with whether a model is installed.
 //
 // Registering and removing the model both go through the one
 // `ComponentInstaller` this holds, which is what orders a removal against an
@@ -94,6 +85,10 @@ class OnDeviceSpeechModelsComponentRegistrar
         prefs::kBraveLocalAIEnabled,
         base::BindRepeating(&OnDeviceSpeechModelsComponentRegistrar::Sync,
                             base::Unretained(this)));
+    pref_change_registrar_.Add(
+        prefs::kOnDeviceSpeechModelEnabled,
+        base::BindRepeating(&OnDeviceSpeechModelsComponentRegistrar::Sync,
+                            base::Unretained(this)));
     Sync();
   }
 
@@ -114,7 +109,8 @@ class OnDeviceSpeechModelsComponentRegistrar
     // caller's own call.
     callback = base::BindPostTaskToCurrentDefault(std::move(callback));
 
-    if (!cus_ || !IsComponentAllowed(pref_change_registrar_.prefs())) {
+    if (!cus_ ||
+        !ShouldInstallOnDeviceSpeechModel(pref_change_registrar_.prefs())) {
       std::move(callback).Run(false);
       return;
     }
@@ -138,7 +134,16 @@ class OnDeviceSpeechModelsComponentRegistrar
   ~OnDeviceSpeechModelsComponentRegistrar() override = default;
 
   void Sync() {
-    if (!IsComponentAllowed(pref_change_registrar_.prefs())) {
+    PrefService* local_state = pref_change_registrar_.prefs();
+    // Enabling the model does not outlive the switch, so turning it back on
+    // asks again rather than downloading. Clearing it runs `Sync` again, and
+    // that run removes the model.
+    if (!CanOfferOnDeviceSpeech(local_state) &&
+        local_state->GetBoolean(prefs::kOnDeviceSpeechModelEnabled)) {
+      local_state->ClearPref(prefs::kOnDeviceSpeechModelEnabled);
+      return;
+    }
+    if (!ShouldInstallOnDeviceSpeechModel(local_state)) {
       Unregister();
       return;
     }
@@ -153,10 +158,10 @@ class OnDeviceSpeechModelsComponentRegistrar
       SettlePendingRequests();
       return;
     }
-    // The switch turned off while this was in flight, so the unregister it ran
-    // found nothing to remove. Nothing else will try again, so finish the
-    // removal here.
-    if (!IsComponentAllowed(pref_change_registrar_.prefs())) {
+    // The switch turned off, or the model was disabled, while this was in
+    // flight, so the unregister it ran found nothing to remove. Nothing else
+    // will try again, so finish the removal here.
+    if (!ShouldInstallOnDeviceSpeechModel(pref_change_registrar_.prefs())) {
       Unregister();
       return;
     }
@@ -223,9 +228,10 @@ class OnDeviceSpeechModelsComponentRegistrar
       EnsureInstaller();
       installer_->Uninstall();
     }
-    // A registration still in flight reads the switch again when it lands,
-    // which is what lets a switch turned off and back on finish the install it
-    // started. With none in flight, nothing else will answer what is waiting.
+    // A registration still in flight reads the prefs again when it lands,
+    // which is what lets a request made again before then finish the install
+    // it started. With none in flight, nothing else will answer what is
+    // waiting.
     if (!registration_pending_) {
       SettlePendingRequests();
     }
@@ -316,8 +322,9 @@ void OnDeviceSpeechModelsComponentInstallerPolicy::ComponentReady(
     return;
   }
   // Unregistration is deferred behind an in-flight update, so this still fires
-  // for a download that started before the switch turned off.
-  if (!IsComponentAllowed(local_state_)) {
+  // for a download that started before the switch turned off or the model was
+  // disabled.
+  if (!ShouldInstallOnDeviceSpeechModel(local_state_)) {
     return;
   }
   OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(install_dir);

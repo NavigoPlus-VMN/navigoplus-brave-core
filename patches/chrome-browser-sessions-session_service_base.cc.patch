@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sessions/session_service_base.cc b/chrome/browser/sessions/session_service_base.cc
-index 0fdde07d4d0715fc9ca92b16386f34c336f095e2..743939062639cd9814ea4add9318ebd5482d7eb3 100644
+index ee887add6afbd32bbb227cb26b586afa9a7eb3f2..7563023cc03d90bc9fc36b21796b1721b3adc890 100644
 --- a/chrome/browser/sessions/session_service_base.cc
 +++ b/chrome/browser/sessions/session_service_base.cc
-@@ -683,6 +683,7 @@ void SessionServiceBase::BuildCommandsForBrowser(
+@@ -686,6 +686,7 @@ void SessionServiceBase::BuildCommandsForBrowser(
      BrowserWindowInterface* browser,
      IdToRange* tab_to_available_range,
      std::set<SessionID>* windows_to_track) {

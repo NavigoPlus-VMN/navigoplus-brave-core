@@ -183,7 +183,7 @@ void BraveBrowserTabStripController::ExecuteContextMenuCommand(
 bool BraveBrowserTabStripController::IsContextMenuCommandChecked(
     TabStripModel::ContextMenuCommand command_id) {
   if (command_id == TabStripModel::CommandShowVerticalTabs) {
-    return VerticalTabController::FromBrowser(GetBrowserWindowInterface())
+    return VerticalTabController::From(GetBrowserWindowInterface())
         ->ShouldShowBraveVerticalTabs();
   }
 
@@ -330,6 +330,23 @@ void BraveBrowserTabStripController::OnTreeTabChanged(
     }
     case TreeTabChange::Type::kNodeReparented:
       break;
+    case TreeTabChange::Type::kNodeChildrenChanged: {
+      const tabs::TreeTabNode* node = GetTreeTabNode(change.id);
+      if (!node) {
+        break;
+      }
+      for (const tabs::TabInterface* tab : node->GetTabs()) {
+        const int index = model_->GetIndexOfTab(tab);
+        if (index != TabStripModel::kNoTab &&
+            index < tabstrip_->GetTabCount()) {
+          auto* tab_view = tabstrip_->tab_at(index);
+          tab_view->InvalidateLayout();
+        }
+      }
+      views::AsViewClass<BraveTabStrip>(tabstrip_.get())
+          ->InvalidateTabContainerLayout();
+      break;
+    }
   }
 }
 
@@ -445,7 +462,7 @@ bool BraveBrowserTabStripController::ShouldShowTreeTabs() {
     return false;
   }
 
-  if (!VerticalTabController::FromBrowser(GetBrowserWindowInterface())
+  if (!VerticalTabController::From(GetBrowserWindowInterface())
            ->ShouldShowBraveVerticalTabs()) {
     return false;
   }

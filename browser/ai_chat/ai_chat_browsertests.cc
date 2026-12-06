@@ -10,12 +10,14 @@
 #include "base/test/bind.h"
 #include "base/test/test_future.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
-#include "brave/browser/ui/brave_browser.h"
 #include "brave/components/ai_chat/content/browser/ai_chat_tab_helper.h"
 #include "brave/components/ai_chat/content/browser/ai_page_content_fetcher.h"
 #include "brave/components/ai_chat/content/browser/associated_web_contents_content.h"
 #include "brave/components/ai_chat/content/browser/page_content_fetcher.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/associated_content_manager.h"
+#include "brave/components/ai_chat/core/browser/conversation_handler.h"
+#include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -161,7 +163,7 @@ IN_PROC_BROWSER_TEST_F(AIChatBrowserTest, YoutubeNavigations) {
   const GURL url("https://www.youtube.com/youtube.html?v=video_id_001");
 
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::CURRENT_TAB,
+      browser(), url, WindowOpenDisposition::kCurrentTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   const std::string initial_content = FetchPageContent();
@@ -171,11 +173,39 @@ IN_PROC_BROWSER_TEST_F(AIChatBrowserTest, YoutubeNavigations) {
   const GURL url2(
       "https://www.youtube.com/youtube-fallback.html?v=video_id_002");
   ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url2, WindowOpenDisposition::CURRENT_TAB,
+      browser(), url2, WindowOpenDisposition::kCurrentTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   const std::string navigated_content = FetchPageContent();
   EXPECT_EQ("Navigated content", navigated_content);
+}
+
+// Attaching a tab to a conversation fetches its content and subscribes to its
+// content tools at the same time; a YouTube page must still be detected as a
+// video so Leo offers "Summarize this video".
+IN_PROC_BROWSER_TEST_F(AIChatBrowserTest, AttachingYoutubeTabDetectsVideo) {
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), GURL("https://www.youtube.com/youtube.html?v=video_id_001"),
+      WindowOpenDisposition::kCurrentTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+
+  auto* ai_chat_service =
+      AIChatServiceFactory::GetForBrowserContext(browser()->GetProfile());
+  auto* conversation = ai_chat_service->CreateConversation();
+  ai_chat_service->MaybeAssociateContent(
+      &AIChatTabHelper::FromWebContents(ActiveWebContents())
+           ->web_contents_content(),
+      conversation->get_conversation_uuid());
+
+  // Waits for the fetch that associating the tab started.
+  base::test::TestFuture<void> future;
+  conversation->associated_content_manager()->GetContent(future.GetCallback());
+  ASSERT_TRUE(future.Wait());
+
+  EXPECT_TRUE(conversation->associated_content_manager()->IsVideo());
+  const auto& suggestions = conversation->GetSuggestedQuestionsForTest();
+  ASSERT_EQ(suggestions.size(), 1u);
+  EXPECT_EQ(suggestions[0].action_type, mojom::ActionType::SUMMARIZE_VIDEO);
 }
 
 // Extracts a regular HTML page via the real GetAIPageContent path and verifies
@@ -188,7 +218,7 @@ IN_PROC_BROWSER_TEST_F(AIChatBrowserTest, YoutubeNavigations) {
 IN_PROC_BROWSER_TEST_F(AIChatBrowserTest, ExtractsAIPageContent) {
   ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("https://example.com/rewrite.html"),
-      WindowOpenDisposition::CURRENT_TAB,
+      WindowOpenDisposition::kCurrentTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   const std::string content = FetchAIPageContent();
@@ -225,17 +255,17 @@ IN_PROC_BROWSER_TEST_F(AIChatBrowserTest,
   auto* content1 =
       get_associated_content(ui_test_utils::NavigateToURLWithDisposition(
           browser(), GURL("https://example.com/one"),
-          WindowOpenDisposition::NEW_FOREGROUND_TAB,
+          WindowOpenDisposition::kNewForegroundTab,
           ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   auto* content2 =
       get_associated_content(ui_test_utils::NavigateToURLWithDisposition(
           browser(), GURL("https://example.com/two"),
-          WindowOpenDisposition::NEW_FOREGROUND_TAB,
+          WindowOpenDisposition::kNewForegroundTab,
           ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   auto* content3 =
       get_associated_content(ui_test_utils::NavigateToURLWithDisposition(
           browser(), GURL("https://example.com/three"),
-          WindowOpenDisposition::NEW_FOREGROUND_TAB,
+          WindowOpenDisposition::kNewForegroundTab,
           ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
   auto* ai_chat_service =
@@ -254,7 +284,7 @@ IN_PROC_BROWSER_TEST_F(AIChatBrowserTest,
       browser(),
       GURL(base::StrCat(
           {"chrome://leo-ai/", conversation->get_conversation_uuid()})),
-      WindowOpenDisposition::NEW_FOREGROUND_TAB,
+      WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
   // Close the first tab

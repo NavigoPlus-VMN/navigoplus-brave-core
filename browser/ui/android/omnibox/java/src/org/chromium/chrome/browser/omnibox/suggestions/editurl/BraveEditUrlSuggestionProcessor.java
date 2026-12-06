@@ -70,7 +70,6 @@ public class BraveEditUrlSuggestionProcessor extends EditUrlSuggestionProcessor 
                     suggestion.getDisplayTextClassifications(),
                     suggestion.getDescription(),
                     suggestion.getDescriptionClassifications(),
-                    /* serializedAnswerTemplate */ null,
                     suggestion.getFillIntoEdit(),
                     activeTab.getUrl(),
                     suggestion.getImageUrl(),
@@ -92,7 +91,8 @@ public class BraveEditUrlSuggestionProcessor extends EditUrlSuggestionProcessor 
                     suggestion.getTabGroupUuid(),
                     suggestion.getAssociatedKeyword(),
                     /* serializedSuggestTemplate */ null,
-                    suggestion.getDocumentType());
+                    suggestion.getDocumentType(),
+                    suggestion.isExtensionMatch());
         }
         return suggestion;
     }

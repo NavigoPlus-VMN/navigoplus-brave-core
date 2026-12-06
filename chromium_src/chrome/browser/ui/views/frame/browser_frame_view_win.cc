@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
-#include "chrome/browser/ui/browser.h"
+#include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
 
 // Override invocation of Browser::SupportsWindowFeature() and
 // WebUITabStripContainerView::SupportsTouchableTabStrip() in the constructor in
@@ -19,9 +19,8 @@
 #define SupportsWindowFeature(feature)                                        \
   SupportsWindowFeature(feature) ||                                           \
       (feature == WindowFeatureController::WindowFeature::kFeatureTitleBar && \
-       VerticalTabController::FromBrowser(browser) &&                         \
-       VerticalTabController::FromBrowser(browser)                            \
-           ->SupportsBraveVerticalTabs())
+       VerticalTabController::From(browser) &&                                \
+       VerticalTabController::From(browser)->SupportsBraveVerticalTabs())
 
 #include <chrome/browser/ui/views/frame/browser_frame_view_win.cc>
 

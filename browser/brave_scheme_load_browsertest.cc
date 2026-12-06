@@ -10,7 +10,6 @@
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/incognito_allowed_url.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -64,7 +63,7 @@ class BraveSchemeLoadBrowserTest : public InProcessBrowserTest,
     ui_test_utils::UrlLoadObserver load_complete(url);
     browser()->OpenURL(
         content::OpenURLParams(url, content::Referrer(),
-                               WindowOpenDisposition::CURRENT_TAB,
+                               WindowOpenDisposition::kCurrentTab,
                                ui::PAGE_TRANSITION_TYPED, false),
         /*navigation_handle_callback=*/{});
     load_complete.Wait();
@@ -96,10 +95,9 @@ class BraveSchemeLoadBrowserTest : public InProcessBrowserTest,
                       ->GetController()
                       .GetLastCommittedEntry();
     EXPECT_EQ(entry->GetPageType(), content::PageType::PAGE_TYPE_ERROR);
-    EXPECT_EQ("about:blank", base::UTF16ToUTF8(browser()
-                                                   ->GetFeatures()
-                                                   .location_bar_model()
-                                                   ->GetFormattedFullURL()));
+    EXPECT_EQ("about:blank",
+              base::UTF16ToUTF8(
+                  LocationBarModel::From(browser())->GetFormattedFullURL()));
     EXPECT_EQ(1, browser()->tab_strip_model()->count());
   }
 
@@ -130,10 +128,8 @@ class BraveSchemeLoadBrowserTest : public InProcessBrowserTest,
 
     browser()->tab_strip_model()->RemoveObserver(this);
 
-    EXPECT_EQ(
-        url,
-        base::UTF16ToUTF8(
-            browser()->GetFeatures().location_bar_model()->GetURLForDisplay()));
+    EXPECT_EQ(url, base::UTF16ToUTF8(
+                       LocationBarModel::From(browser())->GetURLForDisplay()));
     EXPECT_EQ(2, browser()->tab_strip_model()->count());
     // Private window stays as initial state.
     EXPECT_EQ("about:blank",
@@ -160,10 +156,9 @@ class BraveSchemeLoadBrowserTest : public InProcessBrowserTest,
                       ->GetController()
                       .GetLastCommittedEntry();
     EXPECT_EQ(entry->GetPageType(), content::PageType::PAGE_TYPE_ERROR);
-    EXPECT_EQ(
-        "about:blank",
-        base::UTF16ToUTF8(
-            browser()->GetFeatures().location_bar_model()->GetURLForDisplay()));
+    EXPECT_EQ("about:blank",
+              base::UTF16ToUTF8(
+                  LocationBarModel::From(browser())->GetURLForDisplay()));
     EXPECT_EQ(1, browser()->tab_strip_model()->count());
   }
 
@@ -286,7 +281,7 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
 #endif
 // NOTE: the actual crash functionality is covered upstream in
 // chrome/browser/crash_recovery_browsertest.cc
-// This test is for the navigoplus:// scheme. This is a regression test added with:
+// This test is for the brave:// scheme. This is a regression test added with:
 // https://github.com/brave/brave-core/pull/2229)
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest, MAYBE_CrashURLTest) {
   content::RenderProcessHostWatcher crash_observer(
@@ -294,8 +289,8 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest, MAYBE_CrashURLTest) {
       content::RenderProcessHostWatcher::WATCH_FOR_PROCESS_EXIT);
   content::ScopedAllowRendererCrashes allow_renderer_crashes(active_contents());
   browser()->OpenURL(
-      content::OpenURLParams(GURL("navigoplus://crash"), content::Referrer(),
-                             WindowOpenDisposition::CURRENT_TAB,
+      content::OpenURLParams(GURL("brave://crash"), content::Referrer(),
+                             WindowOpenDisposition::kCurrentTab,
                              ui::PAGE_TRANSITION_TYPED, false),
       /*navigation_handle_callback=*/{});
   crash_observer.Wait();
@@ -304,13 +299,13 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest, MAYBE_CrashURLTest) {
 // Some webuis are not allowed to load in private window.
 // Allowed url list are checked by IsURLAllowedInIncognito().
 // So, corresponding brave scheme url should be filtered as chrome scheme.
-// Ex, navigoplus://settings should be loaded only in normal window because
-// chrome://settings is not allowed. When tyring to loading navigoplus://settings in
+// Ex, brave://settings should be loaded only in normal window because
+// chrome://settings is not allowed. When tyring to loading brave://settings in
 // private window, it should be loaded in normal window instead of private
 // window.
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        SettingsPageIsNotAllowedInPrivateWindow) {
-  TestURLIsNotLoadedInPrivateWindow("navigoplus://settings");
+  TestURLIsNotLoadedInPrivateWindow("brave://settings");
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
@@ -321,21 +316,21 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
   // with TestURLIsNotLoadedInPrivateWindow().
   EXPECT_FALSE(IsURLAllowedInIncognito(GURL("chrome://rewards")));
   EXPECT_TRUE(IsURLAllowedInIncognito(GURL("http://rewards")));
-  TestURLIsNotLoadedInPrivateWindow("navigoplus://rewards");
+  TestURLIsNotLoadedInPrivateWindow("brave://rewards");
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        WalletPageIsNotAllowedInPrivateWindow) {
   EXPECT_TRUE(IsURLAllowedInIncognito(GURL("http://wallet")));
-  TestURLIsNotLoadedInPrivateWindowOrRedirected("navigoplus://wallet");
+  TestURLIsNotLoadedInPrivateWindowOrRedirected("brave://wallet");
   prefs()->SetBoolean(brave_wallet::kBraveWalletPrivateWindowsEnabled, true);
   TestURLIsLoadedInPrivateWindow("chrome://wallet/crypto/onboarding/welcome");
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        WalletPageIsNotAllowedInGuestWindow) {
-  TestURLIsNotLoadedInGuestWindow(GURL("navigoplus://wallet"));
+  TestURLIsNotLoadedInGuestWindow(GURL("brave://wallet"));
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 
@@ -343,17 +338,17 @@ IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        BraveSyncPageIsNotAllowedInPrivateWindow) {
   EXPECT_FALSE(IsURLAllowedInIncognito(GURL("chrome://sync")));
   EXPECT_TRUE(IsURLAllowedInIncognito(GURL("http://sync")));
-  TestURLIsNotLoadedInPrivateWindow("navigoplus://sync");
+  TestURLIsNotLoadedInPrivateWindow("brave://sync");
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        BraveWelcomePageIsNotAllowedInPrivateWindow) {
   EXPECT_FALSE(IsURLAllowedInIncognito(GURL("chrome://welcome")));
   EXPECT_TRUE(IsURLAllowedInIncognito(GURL("http://welcome")));
-  TestURLIsNotLoadedInPrivateWindow("navigoplus://welcome");
+  TestURLIsNotLoadedInPrivateWindow("brave://welcome");
 }
 
 IN_PROC_BROWSER_TEST_F(BraveSchemeLoadBrowserTest,
                        BraveWelcomePageIsNotAllowedInGuestWindow) {
-  TestURLIsNotLoadedInGuestWindow(GURL("navigoplus://welcome"));
+  TestURLIsNotLoadedInGuestWindow(GURL("brave://welcome"));
 }

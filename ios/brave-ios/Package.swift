@@ -156,7 +156,7 @@ var package = Package(
         .copy("Frontend/Reader/Reader.html"),
         .copy("Frontend/Reader/ReaderViewLoading.html"),
         .copy("Frontend/Browser/NewTabPage/Backgrounds/Assets/NTP_Images/corwin-prescott-3.jpg"),
-        .copy("Frontend/Browser/Favorites/Data/top_sites_by_region.json"),
+        .copy("Frontend/Browser/TopSites/Data/top_sites_by_region.json"),
         .copy(
           "Frontend/UserContent/UserScripts/Scripts_Dynamic/Scripts/DomainSpecific/Paged/BraveSearchResultAdScript.js"
         ),
@@ -378,10 +378,11 @@ var package = Package(
     ),
     .target(
       name: "BraveWidgetsModels",
-      dependencies: ["FaviconModels"],
+      dependencies: ["BraveStrings", "FaviconModels"],
       sources: [
         "BraveWidgets.intentdefinition", "LockScreenFavoriteIntentHandler.swift",
         "FavoritesWidgetData.swift", "DisabledShortcutsWidgetData.swift",
+        "OpenControlWidgetShortcutIntent.swift", "WidgetShortcut+Appearance.swift",
       ],
       plugins: ["IntentBuilderPlugin", "LoggerPlugin"]
     ),
@@ -638,9 +639,9 @@ let isStripAbsolutePathsFromDebugSymbolsEnabled = {
   }
 }()
 
-if isStripAbsolutePathsFromDebugSymbolsEnabled {
-  for target in package.targets where target.type == .regular || target.type == .test {
-    var settings = target.swiftSettings ?? []
+for target in package.targets where target.type == .regular || target.type == .test {
+  var settings = target.swiftSettings ?? []
+  if isStripAbsolutePathsFromDebugSymbolsEnabled {
     settings.append(
       .unsafeFlags(
         [
@@ -649,6 +650,14 @@ if isStripAbsolutePathsFromDebugSymbolsEnabled {
         .when(configuration: .debug)
       )
     )
-    target.swiftSettings = settings
   }
+  // Approchable Concurrency feature flags
+  settings.append(contentsOf: [
+    .enableUpcomingFeature("DisableOutwardActorInference"),
+    .enableUpcomingFeature("GlobalActorIsolatedTypesUsability"),
+    .enableUpcomingFeature("InferIsolatedConformances"),
+    .enableUpcomingFeature("InferSendableFromCaptures"),
+    .enableUpcomingFeature("NonisolatedNonsendingByDefault"),
+  ])
+  target.swiftSettings = settings
 }

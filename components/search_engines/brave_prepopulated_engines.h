@@ -29,7 +29,7 @@ namespace TemplateURLPrepopulateData {
 // NavigoPlus: bumped past both Brave 1.97 (35) and NavigoPlus 153 (34) so every
 // upgraded profile re-merges its prepopulated engines and picks up brave_yahoo
 // (36), then again when brave_yahoo became NavigoPlus search (37).
-inline constexpr int kBraveCurrentDataVersion = 37;
+inline constexpr int kBraveCurrentDataVersion = 38;
 
 // DO NOT CHANGE THIS ONE. Used for backfilling kBraveDefaultSearchVersion.
 inline constexpr int kBraveFirstTrackedDataVersion = 6;

@@ -1,16 +1,16 @@
 diff --git a/components/sync/base/features.cc b/components/sync/base/features.cc
-index bfec2bebf2d2b6e8b4e470d5644490d602208917..ec9d3dbe6975e810f7908c6c22910977e09782a8 100644
+index 47806c5968e2dd722301d37617189c95d718196a..833270df396854b38c68f9c24ff8bbb53f7ba52d 100644
 --- a/components/sync/base/features.cc
 +++ b/components/sync/base/features.cc
-@@ -91,6 +91,7 @@ BASE_FEATURE(kReplaceSyncPromosWithSigninPromosNewSignin,
+@@ -68,6 +68,7 @@ BASE_FEATURE(kReplaceSyncPromosWithSignInPromos,
  );
  
  bool IsReplaceSyncPromosWithSignInPromosEnabled() {
 +  if ((true)) return false;
-   return base::FeatureList::IsEnabled(kReplaceSyncPromosWithSignInPromos) ||
-          base::FeatureList::IsEnabled(
-              kReplaceSyncPromosWithSigninPromosNewSignin);
-@@ -120,7 +121,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
+ #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
+   return true;
+ #else
+@@ -99,7 +100,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
  DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
  #endif
  

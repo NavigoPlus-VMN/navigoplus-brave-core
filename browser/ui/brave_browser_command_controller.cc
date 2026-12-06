@@ -12,6 +12,7 @@
 #include "base/containers/fixed_flat_set.h"
 #include "base/feature_list.h"
 #include "base/logging.h"
+#include "base/metrics/user_metrics.h"
 #include "base/notreached.h"
 #include "base/types/to_address.h"
 #include "brave/app/brave_command_ids.h"
@@ -20,6 +21,7 @@
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
+#include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "brave/browser/ui/views/toolbar/screenshot_button.h"
@@ -42,17 +44,16 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/send_tab_to_self/send_tab_to_self_util.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_actions.h"
 #include "chrome/browser/ui/browser_command_controller.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
-#include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_change_type.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "chrome/browser/ui/tabs/tab_strip_user_gesture_details.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -127,7 +128,22 @@ bool IsBraveCommands(int id) {
   return id >= IDC_BRAVE_COMMANDS_START && id <= IDC_BRAVE_COMMANDS_LAST;
 }
 
-bool IsBraveOverrideCommands(int id) {
+bool IsBraveOverrideCommands(int id, const PrefService& pref_service) {
+  if (id == IDC_TOGGLE_VERTICAL_TABS &&
+      tabs::IsUpstreamVerticalTabsForceEnabled()) {
+    // The upstream vertical tab strip is active, so the toggle must go through
+    // the upstream command controller (which drives the upstream
+    // VerticalTabStripStateController). brave::ToggleVerticalTabStrip() would
+    // toggle Brave's own pref, which has no effect on the upstream strip.
+    return false;
+  }
+  if (id == IDC_CYCLE_TO_NEXT_TAB || id == IDC_CYCLE_TO_PREV_TAB) {
+    // Brave cycles through the whole MRU list while Ctrl is held, whereas
+    // upstream's CycleToMruTab() toggles between two tabs. When the pref is
+    // off, let upstream handle it so Ctrl-Tab falls back to adjacent-tab
+    // navigation.
+    return pref_service.GetBoolean(prefs::kCtrlTabMru);
+  }
   static constexpr auto kOverrideCommands = base::MakeFixedFlatSet<int>({
       IDC_NEW_WINDOW,
       IDC_NEW_INCOGNITO_WINDOW,
@@ -150,7 +166,7 @@ namespace chrome {
 BraveBrowserCommandController::BraveBrowserCommandController(
     BrowserWindowInterface* bwi)
     : BrowserCommandController(bwi),
-      browser_(*static_cast<Browser*>(bwi)),
+      browser_(*bwi),
       brave_command_updater_(nullptr) {
   InitBraveCommandState();
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
@@ -165,7 +181,6 @@ BraveBrowserCommandController::~BraveBrowserCommandController() = default;
 
 void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
                                                    TabChangeType change_type) {
-  BrowserCommandController::OnTabChangedAt(tab, change_type);
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicatesOfActiveTab(&*browser_));
   UpdateCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS,
@@ -222,6 +237,21 @@ bool BraveBrowserCommandController::SupportsCommand(int id) const {
 }
 
 bool BraveBrowserCommandController::IsCommandEnabled(int id) const {
+  if (id == IDC_COMMANDER) {
+    // When the display mode of the toolbar isn't normal, the omnibox is set to
+    // readonly. This is checked here as the browser view isn't not fully
+    // initialized in InitBraveCommandState().
+    auto* browser_view =
+        BraveBrowserView::GetBrowserViewForBrowser(base::to_address(browser_));
+    if (!browser_view) {
+      // Can be null in tests.
+      return false;
+    }
+    return brave_command_updater_.IsCommandEnabled(id) &&
+           browser_view->toolbar()->display_mode() ==
+               ToolbarView::DisplayMode::kNormal;
+  }
+
   return IsBraveCommands(id) ? brave_command_updater_.IsCommandEnabled(id)
                              : BrowserCommandController::IsCommandEnabled(id);
 }
@@ -231,7 +261,8 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
     WindowOpenDisposition disposition,
     std::optional<actions::ActionInvocationContext> context,
     base::TimeTicks time_stamp) {
-  return IsBraveCommands(id) || IsBraveOverrideCommands(id)
+  return IsBraveCommands(id) || IsBraveOverrideCommands(
+                                    id, *browser_->GetProfile()->GetPrefs())
              ? ExecuteBraveCommandWithDisposition(id, disposition, time_stamp)
              : BrowserCommandController::
                    ExecuteCommandWithDispositionAndContext(
@@ -357,8 +388,6 @@ void BraveBrowserCommandController::InitBraveCommandState() {
 
   UpdateCommandEnabled(IDC_SHOW_APPS_PAGE,
                        !browser_->GetProfile()->IsPrimaryOTRProfile());
-
-  UpdateCommandEnabled(IDC_BRAVE_BOOKMARK_BAR_SUBMENU, true);
 
   UpdateCommandEnabled(IDC_TOGGLE_VERTICAL_TABS, true);
   UpdateCommandEnabled(IDC_TOGGLE_VERTICAL_TABS_WINDOW_TITLE, true);
@@ -752,6 +781,7 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       brave::ToggleActiveTabAudioMute(&*browser_);
       break;
     case IDC_TOGGLE_VERTICAL_TABS:
+      CHECK(!tabs::IsUpstreamVerticalTabsForceEnabled());
       brave::ToggleVerticalTabStrip(&*browser_);
       break;
     case IDC_SHARING_HUB_SCREENSHOT: {
@@ -862,9 +892,10 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       break;
 #if BUILDFLAG(ENABLE_EMAIL_ALIASES)
     case IDC_SHOW_EMAIL_ALIASES:
-      browser_->GetFeatures().email_aliases_controller()->OpenSettingsPage(
-          email_aliases::SettingsPageMethod::kAppMenu,
-          browser_->tab_strip_model()->GetActiveWebContents());
+      email_aliases::EmailAliasesController::From(&*browser_)
+          ->OpenSettingsPage(
+              email_aliases::SettingsPageMethod::kAppMenu,
+              browser_->tab_strip_model()->GetActiveWebContents());
       break;
 #endif
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -933,6 +964,18 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     }
     case IDC_TOGGLE_FOCUS_MODE:
       brave::ToggleFocusMode(base::to_address(browser_));
+      break;
+    case IDC_CYCLE_TO_NEXT_TAB:
+      base::RecordAction(base::UserMetricsAction("Accel_CycleToNextTab"));
+      static_cast<BraveTabStripModel*>(browser_->tab_strip_model())
+          ->CycleToNextMRUTab(TabStripUserGestureDetails(
+              TabStripUserGestureDetails::GestureType::kKeyboard, time_stamp));
+      break;
+    case IDC_CYCLE_TO_PREV_TAB:
+      base::RecordAction(base::UserMetricsAction("Accel_CycleToPrevTab"));
+      static_cast<BraveTabStripModel*>(browser_->tab_strip_model())
+          ->CycleToPreviousMRUTab(TabStripUserGestureDetails(
+              TabStripUserGestureDetails::GestureType::kKeyboard, time_stamp));
       break;
     default:
       LOG(WARNING) << "Received Unimplemented Command: " << id;

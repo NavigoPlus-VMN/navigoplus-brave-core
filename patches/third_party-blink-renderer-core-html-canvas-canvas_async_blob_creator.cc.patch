@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
-index 8e9d84290423e056307c70c30f1dc0ccd44e436d..29de6a4a381aa52587c299d63c710f1d159d4692 100644
+index 5561714dc8b4564561cab1c7c1b1b6ce7a9b81c9..824e6ce36cb3fafc788ed20653600597cf1d04da 100644
 --- a/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
 +++ b/third_party/blink/renderer/core/html/canvas/canvas_async_blob_creator.cc
-@@ -225,6 +225,7 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
+@@ -222,6 +222,7 @@ CanvasAsyncBlobCreator::CanvasAsyncBlobCreator(
          src_data_.reset(info, src_data_.addr(), src_data_.rowBytes());
        }
      }

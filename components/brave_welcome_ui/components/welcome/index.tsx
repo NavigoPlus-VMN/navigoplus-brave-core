@@ -8,6 +8,7 @@ import * as S from './style'
 
 import classnames from '$web-common/classnames'
 import { getLocale } from '$web-common/locale'
+import { loadTimeData } from '$web-common/loadTimeData'
 import Button from '@brave/leo/react/button'
 import Icon from '@brave/leo/react/icon'
 
@@ -32,6 +33,9 @@ function Welcome () {
   logoShadowFilter =
     'drop-shadow(7px 2px 5px rgba(0, 0, 0, 0.2)) drop-shadow(14px 3px 10px rgba(0, 0, 0, 0.3)) drop-shadow(20px 3px 15px rgba(0, 0, 0, 0.2)) drop-shadow(25px 5px 30px rgba(0, 0, 0, 0.1)) drop-shadow(50px 4px 50px rgba(0, 0, 0, 0.1))'
   // </if>
+
+  const isDefaultBrowserDisabledByPolicy =
+    loadTimeData.getBoolean('isDefaultBrowserDisabledByPolicy')
 
   const goForward = () => setViewType(forward)
 
@@ -113,29 +117,46 @@ function Welcome () {
           </div>
         </div>
         <S.ActionBox>
-          <S.PrimaryButtonBox>
-            {/* NavigoPlus: "jumbo" is Leo's next built-in size step up from "large"
-                (min-height 60px vs 52px) - matches the "a little bit bigger" request without
-                custom CSS overrides. */}
-            <Button
-              kind="filled"
-              onClick={handleSetAsDefaultBrowser}
-              size="jumbo"
-            >
-              <Icon name="settings" slot="icon-before" />
-              {getLocale('braveWelcomeSetDefaultButtonLabel')}
-              <Icon name="arrow-right" slot="icon-after" />
-            </Button>
-          </S.PrimaryButtonBox>
-          <S.SecondaryButtonBox>
-            <Button
-              kind="plain-faint"
-              onClick={handleSkip}
-              size="large"
-            >
-              {getLocale('braveWelcomeMaybeLaterButtonLabel')}
-            </Button>
-          </S.SecondaryButtonBox>
+          {/* NavigoPlus (158): Brave's "default browser disabled by policy" case (1.100) kept, in the
+              NavigoPlus button style; otherwise our set-default / maybe-later buttons. */}
+          {isDefaultBrowserDisabledByPolicy ? (
+            <S.PrimaryButtonBox>
+              <Button
+                kind="filled"
+                onClick={handleSkip}
+                size="jumbo"
+              >
+                {getLocale('braveWelcomeNextButtonLabel')}
+                <Icon name="arrow-right" slot="icon-after" />
+              </Button>
+            </S.PrimaryButtonBox>
+          ) : (
+            <>
+            <S.PrimaryButtonBox>
+              {/* NavigoPlus: "jumbo" is Leo's next built-in size step up from "large"
+                  (min-height 60px vs 52px) - matches the "a little bit bigger" request without
+                  custom CSS overrides. */}
+              <Button
+                kind="filled"
+                onClick={handleSetAsDefaultBrowser}
+                size="jumbo"
+              >
+                <Icon name="settings" slot="icon-before" />
+                {getLocale('braveWelcomeSetDefaultButtonLabel')}
+                <Icon name="arrow-right" slot="icon-after" />
+              </Button>
+            </S.PrimaryButtonBox>
+            <S.SecondaryButtonBox>
+              <Button
+                kind="plain-faint"
+                onClick={handleSkip}
+                size="large"
+              >
+                {getLocale('braveWelcomeMaybeLaterButtonLabel')}
+              </Button>
+            </S.SecondaryButtonBox>
+            </>
+          )}
         </S.ActionBox>
       </div>
       {/* NavigoPlus: moved out of ActionBox/.view-content to be a direct sibling of it, so its

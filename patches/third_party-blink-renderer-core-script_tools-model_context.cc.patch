@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/script_tools/model_context.cc b/third_party/blink/renderer/core/script_tools/model_context.cc
-index 9c1e6e82b7af68fb3574fed34ec4875b20196549..f184848e30075a8c586f6a2d0f3cfd3926b41792 100644
+index ed8d801832f345cee091d06ad523db0cbe849568..62903682ff72a4f17b9eb7a537c0bd9f30b81a00 100644
 --- a/third_party/blink/renderer/core/script_tools/model_context.cc
 +++ b/third_party/blink/renderer/core/script_tools/model_context.cc
-@@ -895,6 +895,9 @@ void ModelContext::PauseExecution() {
+@@ -948,6 +948,9 @@ void ModelContext::PauseExecution() {
  }
  
  void ModelContext::NotifyToolChange() {
@@ -12,16 +12,3 @@ index 9c1e6e82b7af68fb3574fed34ec4875b20196549..f184848e30075a8c586f6a2d0f3cfd39
    DispatchEvent(*Event::Create(event_type_names::kToolchange));
  }
  
-@@ -962,7 +965,11 @@ bool ModelContext::IsModelContextAllowed() const {
-               url::kFileScheme &&
-           key.IsUniversalFileAgent()) ||
-          (document_->GetSettings() &&
--          !document_->GetSettings()->GetWebSecurityEnabled());
-+          !document_->GetSettings()->GetWebSecurityEnabled()) ||
-+         (document_->GetExecutionContext()->GetSecurityOrigin()->Protocol() ==
-+              "chrome-untrusted" &&
-+           document_->GetExecutionContext()->GetSecurityOrigin()->Host().ends_with(
-+              ai_chat::kAIChatLeoWorkspaceUIHostSuffix));
- }
- 
- ScriptPromise<IDLSequence<RegisteredTool>> ModelContext::getTools(

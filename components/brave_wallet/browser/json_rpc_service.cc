@@ -15,7 +15,6 @@
 #include "base/barrier_callback.h"
 #include "base/base64.h"
 #include "base/check.h"
-#include "base/check_is_test.h"
 #include "base/containers/extend.h"
 #include "base/containers/fixed_flat_map.h"
 #include "base/containers/flat_set.h"
@@ -57,7 +56,6 @@
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "brave/components/decentralized_dns/core/constants.h"
 #include "brave/components/decentralized_dns/core/utils.h"
-#include "brave/components/json/json_helper.h"
 #include "brave/net/base/url_util.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/prefs/pref_service.h"
@@ -361,10 +359,6 @@ JsonRpcService::JsonRpcService(
       network_manager_(network_manager),
       prefs_(prefs),
       local_state_prefs_(local_state_prefs) {
-  if (!local_state_prefs_) {
-    CHECK_IS_TEST();
-  }
-
   api_request_helper_ens_offchain_ = std::make_unique<APIRequestHelper>(
       GetENSOffchainNetworkTrafficAnnotationTag(), url_loader_factory);
 
@@ -745,10 +739,6 @@ void JsonRpcService::GetAllNetworks(GetAllNetworksCallback callback) {
 
     if (SwapService::IsChainIdSupportedBySwap(network->chain_id)) {
       result->swap_chain_ids.emplace_back(network->chain_id);
-    }
-
-    if (kOffRampChains.contains(network->chain_id)) {
-      result->off_ramp_chain_ids.emplace_back(network->chain_id);
     }
   }
 
@@ -2396,16 +2386,21 @@ void JsonRpcService::NotifySwitchChainRequestProcessed(
   auto pending_request = std::move(pending_switch_chain_requests_[request_id]);
   pending_switch_chain_requests_.erase(request_id);
 
-  if (approved) {
-    // We already check chain id validity in
-    // JsonRpcService::AddSwitchEthereumChainRequest so this should always
-    // be successful unless chain id differs or we add more check other than
-    // chain id
-    CHECK(SetNetwork(pending_request.switch_chain_request->chain_id,
-                     mojom::CoinType::ETH, pending_request.origin));
-  }
   auto callback = std::move(pending_request.switch_chain_callback);
   base::Value id = std::move(pending_request.switch_chain_id);
+
+  if (approved) {
+    if (!SetNetwork(pending_request.switch_chain_request->chain_id,
+                    mojom::CoinType::ETH, pending_request.origin)) {
+      std::move(callback).Run(mojom::EthereumProviderResponse::New(
+          std::move(id),
+          GetProviderErrorDictionary(
+              mojom::ProviderError::kUserRejectedRequest,
+              l10n_util::GetStringUTF8(IDS_WALLET_USER_REJECTED_REQUEST)),
+          true, "", false));
+      return;
+    }
+  }
 
   bool reject = false;
   if (approved) {

@@ -28,7 +28,6 @@
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/webui/settings/settings_default_browser_handler.h"
@@ -116,7 +115,7 @@ void OpenJapanWelcomePage(Profile* profile) {
   if (browser) {
     content::OpenURLParams open_params(
         GURL("https://navigoplus.com/help"), content::Referrer(),
-        WindowOpenDisposition::NEW_BACKGROUND_TAB,
+        WindowOpenDisposition::kNewBackgroundTab,
         ui::PAGE_TRANSITION_AUTO_TOPLEVEL, false);
     browser->OpenURL(open_params, /*navigation_handle_callback=*/{});
   }
@@ -195,6 +194,12 @@ BraveWelcomeUI::BraveWelcomeUI(content::WebUI* web_ui, std::string_view name)
                          metrics::prefs::kMetricsReportingEnabled));
   // NavigoPlus: P3A is forced off; don't offer it in the welcome flow.
   source->AddBoolean("isP3AEnabledManaged", true);
+  // settings::DefaultBrowserHandler CHECK-fails if the WebUI asks it to set the
+  // default browser while the policy forbids it, so don't offer the action.
+  source->AddBoolean(
+      "isDefaultBrowserDisabledByPolicy",
+      local_state->IsManagedPreference(prefs::kDefaultBrowserSettingEnabled) &&
+          !local_state->GetBoolean(prefs::kDefaultBrowserSettingEnabled));
 
   profile->GetPrefs()->SetBoolean(
       brave_welcome_page::prefs::kHasSeenBraveWelcomePage, true);

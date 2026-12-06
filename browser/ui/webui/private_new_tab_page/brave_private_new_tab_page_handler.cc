@@ -14,9 +14,9 @@
 #include "brave/components/brave_private_new_tab_ui/common/pref_names.h"
 #include "brave/components/search_engines/brave_prepopulated_engines.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/prefs/pref_service.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "components/search_engines/template_url.h"
@@ -145,10 +145,10 @@ void BravePrivateNewTabPageHandler::GoToBraveSearch(const std::string& input,
       TemplateURLRef::SearchTermsArgs(base::UTF8ToUTF16(input)),
       search_terms_data));
 
-  auto window_open_disposition = WindowOpenDisposition::CURRENT_TAB;
+  auto window_open_disposition = WindowOpenDisposition::kCurrentTab;
 
   if (open_new_tab) {
-    window_open_disposition = WindowOpenDisposition::NEW_BACKGROUND_TAB;
+    window_open_disposition = WindowOpenDisposition::kNewBackgroundTab;
   }
 
   web_contents_->OpenURL(
@@ -178,7 +178,7 @@ void BravePrivateNewTabPageHandler::GoToBraveSupport() {
   web_contents->OpenURL(
       content::OpenURLParams(GURL("https://www.navigoplus.com/"),
                              content::Referrer(),
-                             WindowOpenDisposition::NEW_FOREGROUND_TAB,
+                             WindowOpenDisposition::kNewForegroundTab,
                              ui::PageTransition::PAGE_TRANSITION_LINK, false),
       /*navigation_handle_callback=*/{});
 }

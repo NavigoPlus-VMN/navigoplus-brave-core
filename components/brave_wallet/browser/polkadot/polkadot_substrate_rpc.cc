@@ -18,7 +18,7 @@
 #include "base/strings/strcat.h"  // IWYU pragma: export
 #include "base/strings/string_number_conversions.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
-#include "brave/components/brave_wallet/browser/internal/polkadot_extrinsic.rs.h"
+#include "brave/components/brave_wallet/browser/internal/polkadot_extrinsic_rs.h"
 #include "brave/components/brave_wallet/browser/network_manager.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_substrate_rpc_responses.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
@@ -368,10 +368,14 @@ std::optional<std::vector<std::string>> ParseExtrinsics(
 
 PolkadotSubstrateRpc::PolkadotSubstrateRpc(
     NetworkManager& network_manager,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory)
-    : network_manager_(network_manager),
+    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
+    PolkadotRpcUrlMapCallback rpc_url_callback)
+    : rpc_url_callback_(std::move(rpc_url_callback)),
+      network_manager_(network_manager),
       api_request_helper_(GetNetworkTrafficAnnotationTag(),
-                          url_loader_factory) {}
+                          url_loader_factory) {
+  CHECK(rpc_url_callback_);
+}
 
 PolkadotSubstrateRpc::~PolkadotSubstrateRpc() = default;
 
@@ -935,15 +939,14 @@ void PolkadotSubstrateRpc::OnGetPaymentInfo(GetPaymentInfoCallback callback,
         base::unexpected(WalletParsingErrorMessage()));
   }
 
-  std::array<uint8_t, 16> partial_fee_bytes = {};
-  if (!parse_fee_info(::rust::Slice<const uint8_t>(query_info),
-                      partial_fee_bytes)) {
+  auto partial_fee_bytes = parse_fee_info(query_info);
+  if (!partial_fee_bytes.has_value()) {
     return std::move(callback).Run(
         base::unexpected(WalletParsingErrorMessage()));
   }
 
   return std::move(callback).Run(
-      base::ok(base::bit_cast<uint128_t>(partial_fee_bytes)));
+      base::ok(base::bit_cast<uint128_t>(*partial_fee_bytes)));
 }
 
 void PolkadotSubstrateRpc::GetEvents(
@@ -1008,7 +1011,21 @@ void PolkadotSubstrateRpc::OnGetEvents(GetEventsCallback callback,
 }
 
 GURL PolkadotSubstrateRpc::GetNetworkURL(std::string_view chain_id) {
-  return network_manager_->GetNetworkURL(chain_id, mojom::CoinType::DOT);
+  GURL url = network_manager_->GetNetworkURL(chain_id, mojom::CoinType::DOT);
+  if (url.is_empty()) {
+    url = GetRpcUrlFromChainId(chain_id);
+  }
+  return url;
+}
+
+GURL PolkadotSubstrateRpc::GetRpcUrlFromChainId(std::string_view chain_id) {
+  auto urls = rpc_url_callback_.Run(chain_id);
+
+  if (urls.empty()) {
+    return GURL();
+  }
+
+  return urls.front();
 }
 
 void PolkadotSubstrateRpc::MakePostRequestInternal(

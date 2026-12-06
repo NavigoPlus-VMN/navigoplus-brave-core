@@ -5,7 +5,6 @@
 
 #include "brave/components/brave_shields/core/browser/ad_block_filters_provider_manager.h"
 
-#include <memory>
 #include <string>
 #include <utility>
 
@@ -24,13 +23,21 @@
 
 namespace brave_shields {
 
-// NavigoPlus: the first engine-change notification is never suppressed (both
-// flags keep their false defaults). Upstream suppresses it when the DAT cache
-// feature is on, assuming a cached engine was loaded and the component gates
-// (see AdBlockComponentServiceManager) delay that notification until every
-// list is ready. This fork has no gates, and on first run no cache, so
-// suppressing it would leave the engine unbuilt until some later list update.
-AdBlockFiltersProviderManager::AdBlockFiltersProviderManager() = default;
+// NavigoPlus: the first engine-change notifications are never suppressed. Upstream suppresses them
+// when the DAT cache feature is on, assuming a cached engine was loaded and the component gates (see
+// AdBlockComponentServiceManager) delay the notification until every list is ready. This fork has no
+// gates, and on first run no cache, so suppressing would leave the engine unbuilt until some later list
+// update. Since Brave 1.100 AdBlockService always calls the use_dat_cache constructor, so the rule lives
+// there (the DAT cache itself is still read early; only the suppression is off). Guarded by the
+// adblock suite (blocking on a fresh first run).
+AdBlockFiltersProviderManager::AdBlockFiltersProviderManager()
+    : AdBlockFiltersProviderManager(false) {}
+
+AdBlockFiltersProviderManager::AdBlockFiltersProviderManager(
+    [[maybe_unused]] bool use_dat_cache) {
+  suppress_default_engine_startup_change_notification_ = false;
+  suppress_additional_engine_startup_change_notification_ = false;
+}
 
 AdBlockFiltersProviderManager::~AdBlockFiltersProviderManager() = default;
 
@@ -85,7 +92,7 @@ std::string AdBlockFiltersProviderManager::GetNameForDebugging() {
   return "AdBlockFiltersProviderManager";
 }
 
-const base::flat_set<AdBlockFiltersProvider*>&
+const base::flat_set<raw_ptr<AdBlockFiltersProvider>>&
 AdBlockFiltersProviderManager::GetProviders(bool is_for_default_engine) const {
   return is_for_default_engine ? default_engine_filters_providers_
                                : additional_engine_filters_providers_;
@@ -132,7 +139,7 @@ bool AdBlockFiltersProviderManager::AreAllProvidersInitialized(
   if (filters_providers.empty()) {
     return false;
   }
-  for (auto* const& provider : filters_providers) {
+  for (AdBlockFiltersProvider* provider : filters_providers) {
     if (!provider->IsInitialized()) {
       return false;
     }
@@ -164,7 +171,7 @@ void AdBlockFiltersProviderManager::LoadFilterSetForEngine(
       filters_providers.size(),
       base::BindOnce(&AdBlockFiltersProviderManager::FinishCombinating,
                      weak_factory_.GetWeakPtr(), std::move(cb), flow_id));
-  for (auto* const provider : filters_providers) {
+  for (AdBlockFiltersProvider* provider : filters_providers) {
     task_tracker_.PostTask(
         base::SequencedTaskRunner::GetCurrentDefault().get(), FROM_HERE,
         base::BindOnce(&AdBlockFiltersProvider::LoadFilterSet,

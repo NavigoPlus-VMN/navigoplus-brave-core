@@ -28,6 +28,7 @@
 NS_ASSUME_NONNULL_BEGIN
 
 @protocol AIChatUIHandlerBridge;
+@protocol BraveAccountDialogOpenerBridge;
 @protocol WalletPageHandlerBridge;
 @protocol AIChatAssociatedContentPageFetcher;
 @protocol ProfileBridge;
@@ -189,6 +190,9 @@ CWV_EXPORT
 /// Set before loading brave://account; read back by the page through
 /// `brave_account::mojom::DialogController::GetDialogMode()`.
 @property(nonatomic) BraveAccountDialogMode braveAccountDialogMode;
+/// A bridge for opening the Brave Account dialog over the WebUI page.
+@property(nonatomic, weak, nullable) id<BraveAccountDialogOpenerBridge>
+    braveAccountDialogOpener;
 @end
 
 CWV_EXPORT
@@ -205,6 +209,13 @@ CWV_EXPORT
 @interface BraveWebView (ForcePaste)
 // Force pastes the contents into the active element in the web view
 - (void)forcePasteContents:(NSString*)contents;
+@end
+
+CWV_EXPORT
+@interface BraveWebView (ErrorPage)
+/// Loads Chromium's generic network error page for `URL` in place of the
+/// current page, as if a navigation to `URL` had failed.
+- (void)loadGenericErrorPageForURL:(NSURL*)URL;
 @end
 
 CWV_EXPORT

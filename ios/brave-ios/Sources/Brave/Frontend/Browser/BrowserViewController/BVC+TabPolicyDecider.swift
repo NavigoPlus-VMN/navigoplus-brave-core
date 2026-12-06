@@ -18,6 +18,7 @@ import UserAgent
 import Web
 
 extension BrowserViewController: TabPolicyDecider {
+  @MainActor
   public func tab(
     _ tab: some TabState,
     shouldAllowResponse response: URLResponse,
@@ -77,6 +78,7 @@ extension BrowserViewController: TabPolicyDecider {
     return .allow
   }
 
+  @MainActor
   public func tab(
     _ tab: some TabState,
     shouldAllowRequest request: URLRequest,
@@ -145,11 +147,9 @@ extension BrowserViewController: TabPolicyDecider {
     if let decentralizedDNSHelper = self.decentralizedDNSHelperFor(url: requestURL),
       requestInfo.isMainFrame
     {
-      topToolbar.locationView.loading = true
       let result = await decentralizedDNSHelper.lookup(
         domain: requestURL.schemelessAbsoluteDisplayString
       )
-      topToolbar.locationView.loading = tabManager.selectedTab?.isLoading == true
       guard !Task.isCancelled else {  // user pressed stop, or typed new url
         return .cancel
       }

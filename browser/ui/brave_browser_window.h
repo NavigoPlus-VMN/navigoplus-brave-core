@@ -16,12 +16,6 @@ namespace content {
 class WebContents;
 }  // namespace content
 
-#if defined(TOOLKIT_VIEWS)
-namespace sidebar {
-class Sidebar;
-}  // namespace sidebar
-#endif
-
 #if BUILDFLAG(ENABLE_SPEEDREADER)
 namespace speedreader {
 class SpeedreaderBubbleView;
@@ -34,7 +28,9 @@ class BraveBrowserWindow : public BrowserWindow {
  public:
   ~BraveBrowserWindow() override {}
 
-  static BraveBrowserWindow* From(BrowserWindow*);
+  // Returns `window` as a BraveBrowserWindow, or nullptr when it is not a
+  // BrowserView (e.g. a WebUIBrowserWindow or a TestBrowserWindow).
+  static BraveBrowserWindow* From(BrowserWindow* window);
   static BraveBrowserWindow* FromBrowser(BrowserWindowInterface* browser);
 
   virtual void StartTabCycling() {}
@@ -52,7 +48,6 @@ class BraveBrowserWindow : public BrowserWindow {
 #endif
 
 #if defined(TOOLKIT_VIEWS)
-  virtual sidebar::Sidebar* InitSidebar();
   virtual void ToggleSidebar();
   virtual bool HasSelectedURL() const;
   virtual void CleanAndCopySelectedURL();

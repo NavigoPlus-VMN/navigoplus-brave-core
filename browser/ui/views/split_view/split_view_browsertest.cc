@@ -7,6 +7,8 @@
 #include <utility>
 
 #include "base/functional/callback_helpers.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_util.h"
 #include "base/test/run_until.h"
 #include "brave/browser/ui/bookmark/bookmark_helper.h"
 #include "brave/browser/ui/browser_commands.h"
@@ -17,7 +19,6 @@
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view_mini_toolbar.h"
 #include "brave/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
@@ -41,6 +42,8 @@
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/bookmarks/common/bookmark_bar_visibility_state.h"
+#include "components/bookmarks/common/bookmark_pref_names.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "components/javascript_dialogs/tab_modal_dialog_manager.h"
@@ -56,6 +59,7 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRegion.h"
 #include "ui/compositor/layer.h"
@@ -156,6 +160,25 @@ constexpr char kTestPageWithLink[] = R"(
 </body>
 </html>
 )";
+
+std::string GetRequestHeader(const net::test_server::HttpRequest& request,
+                             std::string_view name) {
+  for (const auto& [key, value] : request.headers) {
+    if (base::EqualsCaseInsensitiveASCII(key, name)) {
+      return value;
+    }
+  }
+  return std::string();
+}
+
+// Echoes back the request's Cookie and Sec-Fetch-Site headers so that tests can
+// assert on what was actually sent to the network.
+std::string BuildEchoRequestPage(const net::test_server::HttpRequest& request) {
+  return base::StrCat(
+      {"<!DOCTYPE html><body><pre id=\"cookie\">",
+       GetRequestHeader(request, "Cookie"), "</pre><pre id=\"sec-fetch-site\">",
+       GetRequestHeader(request, "Sec-Fetch-Site"), "</pre></body>"});
+}
 
 // Observer for same-document navigations. Uses DidFinishNavigation to detect
 // same-document commits (event-driven), and RunUntil for the wait mechanism
@@ -309,7 +332,7 @@ class SplitViewBrowserTest : public InProcessBrowserTest {
 
   ContentsWebView* GetContentsWebView() {
     return BrowserView::GetBrowserViewForBrowser(browser())
-        ->contents_web_view();
+        ->contents_web_view_for_testing();
   }
 
  protected:
@@ -346,7 +369,8 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BraveMultiContentsViewTest) {
   EXPECT_FALSE(
       browser_view->top_container_separator_for_testing()->GetVisible());
   EXPECT_TRUE(split_view_separator()->GetVisible());
-  EXPECT_EQ(4, split_view_separator()->GetPreferredSize().width());
+  EXPECT_EQ(kRoundedCornersContentsViewMargin,
+            split_view_separator()->GetPreferredSize().width());
 
   // Check corner radius.
   auto* multi_contents_view = brave_multi_contents_view();
@@ -425,6 +449,34 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BraveMultiContentsViewTest) {
     return std::abs(start_contents_web_view->width() -
                     end_contents_web_view->width()) <= 1;
   }));
+}
+
+// The resize area's preferred size is recomputed by upstream on every layout
+// change, so check that the divider keeps Brave's thickness across a
+// side-by-side -> stacked -> side-by-side round trip.
+IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, ResizeAreaSizeAfterLayoutChange) {
+  NewSplitTab();
+  RunScheduledLayouts();
+
+  EXPECT_EQ(kRoundedCornersContentsViewMargin,
+            split_view_separator()->GetPreferredSize().width());
+
+  auto* tab_strip_model = browser()->tab_strip_model();
+  auto split_id =
+      tab_strip_model->GetSplitForTab(tab_strip_model->active_index());
+  ASSERT_TRUE(split_id);
+
+  tab_strip_model->UpdateSplitLayout(*split_id,
+                                     split_tabs::SplitTabLayout::kStacked);
+  RunScheduledLayouts();
+  EXPECT_EQ(kRoundedCornersContentsViewMargin,
+            split_view_separator()->GetPreferredSize().height());
+
+  tab_strip_model->UpdateSplitLayout(*split_id,
+                                     split_tabs::SplitTabLayout::kSideBySide);
+  RunScheduledLayouts();
+  EXPECT_EQ(kRoundedCornersContentsViewMargin,
+            split_view_separator()->GetPreferredSize().width());
 }
 
 IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, SelectTabTest) {
@@ -771,7 +823,9 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BookmarksBarVisibilityTest) {
   NewSplitTab();
 
   // Check no bookmarks when any split tab is activated.
-  brave::SetBookmarkState(brave::BookmarkBarState::kNever, prefs);
+  prefs->SetInteger(
+      bookmarks::prefs::kBookmarkBarVisibilityState,
+      static_cast<int>(bookmarks::BookmarkBarVisibilityState::kAlwaysHide));
   ASSERT_TRUE(IsSplitWebContents(GetWebContentsAt(0)));
   ASSERT_TRUE(IsSplitWebContents(GetWebContentsAt(1)));
 
@@ -789,7 +843,10 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BookmarksBarVisibilityTest) {
 
   // With SideBySide, bookmarks bar is shown always if one of split tab is NTP.
   // Otherwise, it's shown only when active split tab is NTP.
-  brave::SetBookmarkState(brave::BookmarkBarState::kNtp, prefs);
+  prefs->SetInteger(
+      bookmarks::prefs::kBookmarkBarVisibilityState,
+      static_cast<int>(bookmarks::BookmarkBarVisibilityState::kOnlyShowOnNtp));
+
   EXPECT_EQ(BookmarkBar::SHOW,
             BookmarkBarController::From(browser())->bookmark_bar_state());
   tab_strip_model->ActivateTabAt(1);
@@ -797,7 +854,9 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BookmarksBarVisibilityTest) {
             BookmarkBarController::From(browser())->bookmark_bar_state());
 
   // Check bookmarks is shown always.
-  brave::SetBookmarkState(brave::BookmarkBarState::kAlways, prefs);
+  prefs->SetInteger(
+      bookmarks::prefs::kBookmarkBarVisibilityState,
+      static_cast<int>(bookmarks::BookmarkBarVisibilityState::kAlwaysShow));
   EXPECT_EQ(BookmarkBar::SHOW,
             BookmarkBarController::From(browser())->bookmark_bar_state());
   tab_strip_model->ActivateTabAt(0);
@@ -913,7 +972,7 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, SplitViewReloadTest) {
     LoadObserver observer_0(GetWebContentsAt(0));
     LoadObserver observer_1(GetWebContentsAt(1));
 
-    chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+    chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
     content::WaitForLoadStop(GetWebContentsAt(0));
     content::WaitForLoadStop(GetWebContentsAt(1));
 
@@ -934,7 +993,7 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, SplitViewReloadTest) {
     LoadObserver observer_1(GetWebContentsAt(1));
     LoadObserver observer_2(GetWebContentsAt(2));
 
-    chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+    chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
     content::WaitForLoadStop(GetWebContentsAt(0));
     content::WaitForLoadStop(GetWebContentsAt(1));
     content::WaitForLoadStop(GetWebContentsAt(2));
@@ -951,7 +1010,7 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, SplitViewReloadTest) {
     LoadObserver observer_1(GetWebContentsAt(1));
     LoadObserver observer_2(GetWebContentsAt(2));
 
-    chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+    chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
     content::WaitForLoadStop(GetWebContentsAt(0));
     content::WaitForLoadStop(GetWebContentsAt(1));
     content::WaitForLoadStop(GetWebContentsAt(2));
@@ -970,7 +1029,7 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, SplitViewReloadTest) {
     LoadObserver observer_1(GetWebContentsAt(1));
     LoadObserver observer_2(GetWebContentsAt(2));
 
-    chrome::Reload(browser(), WindowOpenDisposition::CURRENT_TAB);
+    chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
     content::WaitForLoadStop(GetWebContentsAt(0));
     content::WaitForLoadStop(GetWebContentsAt(1));
     content::WaitForLoadStop(GetWebContentsAt(2));
@@ -1037,6 +1096,12 @@ class SplitViewLinkTest : public SplitViewBrowserTest {
     embedded_test_server()->RegisterRequestHandler(base::BindRepeating(
         &SplitViewLinkTest::HandleRequest, base::Unretained(this)));
     ASSERT_TRUE(embedded_test_server()->Start());
+
+    // Sec-Fetch-* headers are only sent to potentially trustworthy URLs, so
+    // tests asserting on them need HTTPS.
+    embedded_https_test_server().RegisterRequestHandler(base::BindRepeating(
+        &SplitViewLinkTest::HandleRequest, base::Unretained(this)));
+    ASSERT_TRUE(embedded_https_test_server().Start());
   }
 
   std::unique_ptr<net::test_server::HttpResponse> HandleRequest(
@@ -1054,6 +1119,10 @@ class SplitViewLinkTest : public SplitViewBrowserTest {
       response->set_code(net::HTTP_OK);
       response->set_content_type("text/html");
       response->set_content(kTargetPage);
+    } else if (request.relative_url == "/echo-request.html") {
+      response->set_code(net::HTTP_OK);
+      response->set_content_type("text/html");
+      response->set_content(BuildEchoRequestPage(request));
     } else {
       return nullptr;
     }
@@ -1091,6 +1160,51 @@ class SplitViewLinkTest : public SplitViewBrowserTest {
 
   GURL GetTargetPageURL() {
     return embedded_test_server()->GetURL("example.com", "/target.html");
+  }
+
+  // The default HTTPS test server certificate covers example.com, foo.com,
+  // bar.com and a/b/c.com, so |host| must be one of those.
+  GURL GetSecureLinkTestPageURL(std::string_view host) {
+    return embedded_https_test_server().GetURL(std::string(host),
+                                               "/link-test.html");
+  }
+
+  GURL GetSecureEchoRequestURL(std::string_view host) {
+    return embedded_https_test_server().GetURL(std::string(host),
+                                               "/echo-request.html");
+  }
+
+  void SetSameSiteCookies(const GURL& url) {
+    ASSERT_TRUE(content::SetCookie(browser()->GetProfile(), url,
+                                   "strict=1; SameSite=Strict; Path=/"));
+    ASSERT_TRUE(content::SetCookie(browser()->GetProfile(), url,
+                                   "lax=1; SameSite=Lax; Path=/"));
+  }
+
+  // Clicks a freshly inserted link to |url|. ExecJs supplies a user gesture, so
+  // this exercises the same code path as a real click.
+  void ClickLinkTo(content::WebContents* contents,
+                   const GURL& url,
+                   bool target_blank) {
+    constexpr char kScript[] = R"(
+      const a = document.createElement('a');
+      a.href = $1;
+      if ($2) {
+        a.target = '_blank';
+      }
+      a.textContent = 'link';
+      document.body.appendChild(a);
+      a.click();
+    )";
+    ASSERT_TRUE(content::ExecJs(
+        contents, content::JsReplace(kScript, url, target_blank)));
+  }
+
+  std::string GetEchoedHeader(content::WebContents* contents,
+                              std::string_view element_id) {
+    const std::string script = content::JsReplace(
+        "document.getElementById($1).textContent", element_id);
+    return content::EvalJs(contents, script).ExtractString();
   }
 
   content::WebContents* GetLeftPaneContents() {
@@ -1700,6 +1814,93 @@ IN_PROC_BROWSER_TEST_F(SplitViewLinkTest,
            "on "
            "existing WebContents.";
   }
+}
+
+// Redirecting a link to the right pane must not launder the navigation into a
+// browser-initiated one. Otherwise SameSite=Strict cookies would be sent for a
+// cross-site link and Sec-Fetch-Site would be "none", which would make linked
+// split view a CSRF bypass.
+IN_PROC_BROWSER_TEST_F(SplitViewLinkTest, CrossSiteLinkRedirectKeepsInitiator) {
+  NewSplitTab();
+  SetSplitViewLinked(true);
+  ASSERT_TRUE(IsSplitViewLinked());
+
+  const GURL echo_url = GetSecureEchoRequestURL("b.com");
+  SetSameSiteCookies(echo_url);
+
+  content::WebContents* left_pane = GetLeftPaneContents();
+  ASSERT_TRUE(left_pane);
+  ASSERT_TRUE(content::NavigateToURL(left_pane,
+                                     GetSecureLinkTestPageURL("example.com")));
+
+  content::WebContents* right_pane = GetRightPaneContents();
+  ASSERT_TRUE(right_pane);
+  content::TestNavigationObserver right_pane_observer(right_pane);
+  ClickLinkTo(left_pane, echo_url, /*target_blank=*/false);
+  right_pane_observer.Wait();
+
+  ASSERT_EQ(echo_url, right_pane->GetLastCommittedURL());
+  const std::string cookies = GetEchoedHeader(right_pane, "cookie");
+  EXPECT_THAT(cookies, testing::Not(testing::HasSubstr("strict=1")));
+  EXPECT_THAT(cookies, testing::HasSubstr("lax=1"));
+  EXPECT_EQ("cross-site", GetEchoedHeader(right_pane, "sec-fetch-site"));
+}
+
+IN_PROC_BROWSER_TEST_F(SplitViewLinkTest,
+                       CrossSiteTargetBlankLinkRedirectKeepsInitiator) {
+  NewSplitTab();
+  auto* tab_strip_model = browser()->tab_strip_model();
+  SetSplitViewLinked(true);
+  ASSERT_TRUE(IsSplitViewLinked());
+
+  const GURL echo_url = GetSecureEchoRequestURL("b.com");
+  SetSameSiteCookies(echo_url);
+
+  content::WebContents* left_pane = GetLeftPaneContents();
+  ASSERT_TRUE(left_pane);
+  ASSERT_TRUE(content::NavigateToURL(left_pane,
+                                     GetSecureLinkTestPageURL("example.com")));
+
+  content::WebContents* right_pane = GetRightPaneContents();
+  ASSERT_TRUE(right_pane);
+  content::TestNavigationObserver right_pane_observer(right_pane);
+  ClickLinkTo(left_pane, echo_url, /*target_blank=*/true);
+  right_pane_observer.Wait();
+
+  ASSERT_EQ(echo_url, right_pane->GetLastCommittedURL());
+  EXPECT_EQ(2, tab_strip_model->count());
+  const std::string cookies = GetEchoedHeader(right_pane, "cookie");
+  EXPECT_THAT(cookies, testing::Not(testing::HasSubstr("strict=1")));
+  EXPECT_THAT(cookies, testing::HasSubstr("lax=1"));
+  EXPECT_EQ("cross-site", GetEchoedHeader(right_pane, "sec-fetch-site"));
+}
+
+// The reverse direction: a same-origin link must still send Strict cookies.
+IN_PROC_BROWSER_TEST_F(SplitViewLinkTest,
+                       SameOriginLinkRedirectStillSendsStrictCookies) {
+  NewSplitTab();
+  SetSplitViewLinked(true);
+  ASSERT_TRUE(IsSplitViewLinked());
+
+  const GURL echo_url = GetSecureEchoRequestURL("example.com");
+  SetSameSiteCookies(echo_url);
+
+  content::WebContents* left_pane = GetLeftPaneContents();
+  ASSERT_TRUE(left_pane);
+  ASSERT_TRUE(content::NavigateToURL(left_pane,
+                                     GetSecureLinkTestPageURL("example.com")));
+
+  content::WebContents* right_pane = GetRightPaneContents();
+  ASSERT_TRUE(right_pane);
+  content::TestNavigationObserver right_pane_observer(right_pane);
+  ClickLinkTo(left_pane, echo_url, /*target_blank=*/false);
+  right_pane_observer.Wait();
+
+  ASSERT_EQ(echo_url, right_pane->GetLastCommittedURL());
+  const std::string cookies = GetEchoedHeader(right_pane, "cookie");
+  EXPECT_THAT(cookies, testing::HasSubstr("strict=1"));
+  EXPECT_THAT(cookies, testing::HasSubstr("lax=1"));
+  EXPECT_EQ("same-origin", GetEchoedHeader(right_pane, "sec-fetch-site"));
 }
 
 // Test class for testing that split view link feature can be disabled

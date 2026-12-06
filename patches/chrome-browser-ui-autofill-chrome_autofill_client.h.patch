@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/autofill/chrome_autofill_client.h b/chrome/browser/ui/autofill/chrome_autofill_client.h
-index b7001aa96704150bea04e5f05f4f65e27c688f2d..a66a461614570c9228cdf2d7305751b70fcc413f 100644
+index 67287fc30ab52929d7c2cbb4be928c92d6a16721..2be997dadd8fe404fab0b2221d1668ac31ae7e44 100644
 --- a/chrome/browser/ui/autofill/chrome_autofill_client.h
 +++ b/chrome/browser/ui/autofill/chrome_autofill_client.h
-@@ -147,8 +147,7 @@ class ChromeAutofillClient : public ContentAutofillClient {
+@@ -149,8 +149,7 @@ class ChromeAutofillClient : public ContentAutofillClient {
    scoped_refptr<network::SharedURLLoaderFactory> GetURLLoaderFactory() final;
    AutofillCrowdsourcingManager& GetCrowdsourcingManager() final;
    VotesUploader& GetVotesUploader() final;
@@ -12,7 +12,7 @@ index b7001aa96704150bea04e5f05f4f65e27c688f2d..a66a461614570c9228cdf2d7305751b7
    FieldClassificationModelHandler* GetAutofillFieldClassificationModelHandler()
        final;
    FieldClassificationModelHandler*
-@@ -237,12 +236,12 @@ class ChromeAutofillClient : public ContentAutofillClient {
+@@ -241,12 +240,12 @@ class ChromeAutofillClient : public ContentAutofillClient {
    bool IsTabInActorMode() const final;
    ActorAutofillManager* GetActorAutofillManager() final;
    int64_t GetNavigationId() const final;

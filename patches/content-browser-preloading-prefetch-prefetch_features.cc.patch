@@ -1,8 +1,8 @@
 diff --git a/content/browser/preloading/prefetch/prefetch_features.cc b/content/browser/preloading/prefetch/prefetch_features.cc
-index ccdbe0b1f1647115b0ece8222bd6429480cf1666..dc00569b96b8d2a59b1892a091e67695228260d2 100644
+index c5e8480c2f319568105b316c8203589889cf0abf..d5df395284dc0818ca68dab10375cd951389894f 100644
 --- a/content/browser/preloading/prefetch/prefetch_features.cc
 +++ b/content/browser/preloading/prefetch/prefetch_features.cc
-@@ -21,7 +21,7 @@ BASE_FEATURE(kPrefetchUseContentRefactor, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -19,7 +19,7 @@ const base::FeatureParam<int> kPrefetchReusableBodySizeLimit{
  
  BASE_FEATURE(kPrefetchNIKScope, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -11,7 +11,7 @@ index ccdbe0b1f1647115b0ece8222bd6429480cf1666..dc00569b96b8d2a59b1892a091e67695
  
  constexpr base::FeatureParam<PrefetchClientHintsCrossSiteBehavior>::Option
      kPrefetchClientHintsCrossSiteBehaviorOptions[] = {
-@@ -48,7 +48,7 @@ BASE_FEATURE(kPrefetchNetworkPriorityForEmbedders,
+@@ -46,7 +46,7 @@ BASE_FEATURE(kPrefetchNetworkPriorityForEmbedders,
  BASE_FEATURE(kPrefetchBumpNetworkPriorityAfterBeingServed,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
