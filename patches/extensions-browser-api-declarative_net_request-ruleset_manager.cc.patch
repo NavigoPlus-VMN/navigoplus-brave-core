@@ -1,16 +1,45 @@
 diff --git a/extensions/browser/api/declarative_net_request/ruleset_manager.cc b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
-index e4f72b2740e0b0f2c7b93dbc367da35eed0d2cb0..750ad8aa3fe81c7c5ec447a60fac3c774e0b3939 100644
+index e4f72b2740e0b0f2c7b93dbc367da35eed0d2cb0..f61da06476e1b0402cccd7fa1a3a7bbf41e6dd4b 100644
 --- a/extensions/browser/api/declarative_net_request/ruleset_manager.cc
 +++ b/extensions/browser/api/declarative_net_request/ruleset_manager.cc
-@@ -53,6 +53,35 @@ using PageAccess = PermissionsData::PageAccess;
+@@ -5,13 +5,26 @@
+ #include "extensions/browser/api/declarative_net_request/ruleset_manager.h"
+ 
+ #include <algorithm>
++#include <atomic>
+ #include <iterator>
+ #include <optional>
++#include <string>
++#include <string_view>
+ #include <tuple>
++#include <vector>
+ 
++#include "base/base_paths.h"
+ #include "base/check_op.h"
+ #include "base/command_line.h"
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
+ #include "base/functional/bind.h"
++#include "base/no_destructor.h"
++#include "base/path_service.h"
++#include "base/strings/string_split.h"
++#include "base/strings/string_util.h"
++#include "base/synchronization/lock.h"
++#include "base/task/thread_pool.h"
+ #include "base/metrics/histogram_functions.h"
+ #include "base/metrics/histogram_macros.h"
+ #include "base/notreached.h"
+@@ -53,6 +66,117 @@ using PageAccess = PermissionsData::PageAccess;
  constexpr char kAllowWebViewDeclarativeNetRequest[] =
      "allow-webview-declarative-net-request";
  
 +// NavigoPlus: Yahoo-served ads are not blocked anywhere, so the built-in
 +// uBlock Origin Lite's rules are skipped for requests to domains Yahoo Inc.
 +// uses to serve and measure ads (Yahoo SSP/DSP and Gemini, yimg, the former
-+// AOL ad-tech domains). Yahoo Japan (yahoo.co.jp, yimg.jp) is a separate
-+// company and not included. Keep in sync with kNavigoPlusYahooAdsExceptions in
++// AOL ad-tech domains). These 9 are compiled in; Yahoo's full list (Yahoo
++// Japan, Microsoft and AOL/Verizon domains included, owner 2026-12-06) comes
++// from the partner allowlist file below. Keep in sync with
++// kNavigoPlusYahooAdsExceptions in
 +// brave/components/brave_shields/content/browser/
 +// ad_block_navigoplus_filters_provider.cc, which does the same for Shields.
 +// Only uBlock Origin Lite is affected; other extensions keep their own rules.
@@ -22,6 +51,80 @@ index e4f72b2740e0b0f2c7b93dbc367da35eed0d2cb0..750ad8aa3fe81c7c5ec447a60fac3c77
 +    "adtech.com",      "adtechus.com", "brightroll.com",
 +};
 +
++// NavigoPlus partner allowlist (158.1.100.1): more domains (Yahoo's
++// "Domains for Allowlisted Ads and Yahoo Trackers") come from a data file that
++// the release packaging puts next to chrome.dll; it is not in the public
++// source. One domain per line, "#" comments, an optional "*." prefix. Read
++// once, in the background; until then (or without the file) only the domains
++// above apply. Keep the format in sync with ReadPartnerAllowlistFilters() in
++// brave/components/brave_shields/content/browser/
++// ad_block_navigoplus_filters_provider.cc, which reads the same file for
++// Shields.
++constexpr base::FilePath::CharType kNavigoPlusPartnerAllowlistFile[] =
++    FILE_PATH_LITERAL("navigoplus_partner_allowlist.txt");
++
++base::Lock& NavigoPlusPartnerDomainsLock() {
++  static base::NoDestructor<base::Lock> lock;
++  return *lock;
++}
++
++std::vector<std::string>& NavigoPlusPartnerDomains() {
++  static base::NoDestructor<std::vector<std::string>> domains;
++  return *domains;
++}
++
++bool IsNavigoPlusAllowlistDomain(std::string_view d) {
++  if (d.empty() || d.size() > 253 || d.find('.') == std::string_view::npos ||
++      d.front() == '.' || d.back() == '.') {
++    return false;
++  }
++  for (char c : d) {
++    if (!base::IsAsciiLower(c) && !base::IsAsciiDigit(c) && c != '.' &&
++        c != '-') {
++      return false;
++    }
++  }
++  return true;
++}
++
++void LoadNavigoPlusPartnerDomains() {
++  base::FilePath dir;
++  std::string text;
++  if (!base::PathService::Get(base::DIR_MODULE, &dir) ||
++      !base::ReadFileToStringWithMaxSize(
++          dir.Append(kNavigoPlusPartnerAllowlistFile), &text, 1 << 20)) {
++    return;
++  }
++  std::vector<std::string> domains;
++  for (std::string_view line : base::SplitStringPiece(
++           text, "\n", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
++    if (line.starts_with('#')) {
++      continue;
++    }
++    std::string d = base::ToLowerASCII(line);
++    if (d.starts_with("*.")) {
++      d = d.substr(2);
++    }
++    if (IsNavigoPlusAllowlistDomain(d)) {
++      domains.push_back(std::move(d));
++    }
++  }
++  base::AutoLock auto_lock(NavigoPlusPartnerDomainsLock());
++  NavigoPlusPartnerDomains() = std::move(domains);
++}
++
++void StartLoadingNavigoPlusPartnerDomains() {
++  static std::atomic<bool> started{false};
++  if (started.exchange(true)) {
++    return;
++  }
++  base::ThreadPool::PostTask(
++      FROM_HERE,
++      {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
++       base::TaskShutdownBehavior::CONTINUE_ON_SHUTDOWN},
++      base::BindOnce(&LoadNavigoPlusPartnerDomains));
++}
++
 +bool IsNavigoPlusYahooAdRequestForUBlock(const ExtensionId& extension_id,
 +                                         const GURL& url) {
 +  if (extension_id != kNavigoPlusUBlockOriginLiteId) {
@@ -32,13 +135,29 @@ index e4f72b2740e0b0f2c7b93dbc367da35eed0d2cb0..750ad8aa3fe81c7c5ec447a60fac3c77
 +      return true;
 +    }
 +  }
++  base::AutoLock auto_lock(NavigoPlusPartnerDomainsLock());
++  for (const std::string& domain : NavigoPlusPartnerDomains()) {
++    if (url.DomainIs(domain)) {
++      return true;
++    }
++  }
 +  return false;
 +}
 +
  bool IsRedirectToFileUrl(const std::optional<RequestAction>& action) {
    return action && action->IsRedirectOrUpgrade() && action->redirect_url &&
           action->redirect_url->SchemeIsFile();
-@@ -646,6 +675,11 @@ bool RulesetManager::ShouldEvaluateRulesetForRequest(
+@@ -106,6 +230,9 @@ RulesetManager::RulesetManager(content::BrowserContext* browser_context)
+ 
+   // RulesetManager can be created on any sequence.
+   DETACH_FROM_SEQUENCE(sequence_checker_);
++
++  // NavigoPlus: read the partner allowlist once per browser process.
++  StartLoadingNavigoPlusPartnerDomains();
+ }
+ 
+ RulesetManager::~RulesetManager() {
+@@ -646,6 +773,11 @@ bool RulesetManager::ShouldEvaluateRulesetForRequest(
      const WebRequestInfo& request,
      bool is_incognito_context,
      PageAccess& host_permission_access) const {

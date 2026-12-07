@@ -433,15 +433,12 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->SetDefaultPrefValue(prefs::kURLsToRestoreOnStartup,
                                 base::Value(std::move(startup_urls)));
 
-  // NavigoPlus: on first run, automatically import bookmarks from
-  // whatever browser is currently set as the OS default (Chrome, Edge,
-  // Firefox, etc.) - no user click required. This only flips the "should we
-  // import this item" default; first_run::AutoImport() (already called
-  // unconditionally on every first run) reads this pref to decide what to
-  // pull in. Left at Chromium's default (false) for history/passwords/
-  // autofill/search engines/homepage - bookmarks only, deliberately, since
-  // those are more privacy-sensitive to import without an explicit prompt.
-  registry->SetDefaultPrefValue(prefs::kImportBookmarks, base::Value(true));
+  // NavigoPlus: no silent first-run import (owner, 2026-12-06; issue I-12 of
+  // the 158 upgrade). Until 158.1.100.0, kImportBookmarks defaulted to true
+  // here so that first_run::AutoImport() pulled bookmarks from the OS-default
+  // browser in the background (it brought nothing in a new Windows account,
+  // in 155 and 158 alike). Users import through the Welcome page's first step,
+  // Import Settings. All kImport* prefs stay at Chromium's default (false).
 
   // NavigoPlus: see AddNavigoPlusYahooAdsAllowed() in
   // browser/profiles/brave_profile_manager.cc.
