@@ -7,7 +7,10 @@
 #define BRAVE_COMPONENTS_BRAVE_POLICY_NAVIGOPLUS_POLICY_PROVIDER_H_
 
 #include <memory>
+#include <string>
+#include <vector>
 
+#include "base/memory/weak_ptr.h"
 #include "components/policy/core/common/configuration_policy_provider.h"
 #include "components/policy/core/common/policy_bundle.h"
 #include "components/policy/core/common/policy_types.h"
@@ -22,8 +25,9 @@ namespace brave_policy {
 // uBlock Origin Lite from the Chrome Web Store -- it updates itself from there,
 // which matters for YouTube, whose ad delivery changes frequently -- and
 // configures it through its managed settings:
-//   - noFiltering: yahoo.com, so ads on Yahoo (NavigoPlus's default search
-//     engine) are not blocked;
+//   - noFiltering: the sites with no protection (VMN's sites, the Yahoo ad
+//     domains and, since 158.1.100.2, the partner allowlist's domains), the same
+//     sites that get BraveShieldsDisabledForUrls for Brave Shields;
 //   - disableFirstRunPage: no uBlock welcome tab on users' first launch.
 //
 // Policies are set from POLICY_SOURCE_BRAVE, which Brave's ShouldDisplayManagedUi
@@ -54,9 +58,16 @@ class NavigoPlusPolicyProvider : public policy::ConfigurationPolicyProvider {
   void OnSchemaRegistryUpdated(bool has_new_schemas) override;
 
  private:
-  static policy::PolicyBundle LoadPolicies();
+  // 158.1.100.2: the partner allowlist's domains (read in the background from
+  // the data file next to chrome.dll) are sites with no protection too.
+  static policy::PolicyBundle LoadPolicies(
+      const std::vector<std::string>& partner_domains);
+  void OnPartnerDomainsRead(std::vector<std::string> domains);
 
   bool first_policies_loaded_ = false;
+  bool partner_domains_read_ = false;
+  std::vector<std::string> partner_domains_;
+  base::WeakPtrFactory<NavigoPlusPolicyProvider> weak_factory_{this};
 };
 
 std::unique_ptr<policy::ConfigurationPolicyProvider>

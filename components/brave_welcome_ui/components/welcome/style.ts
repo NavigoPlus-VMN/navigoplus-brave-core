@@ -179,10 +179,12 @@ export const PrimaryButtonBox = styled.div`
    comes from button.svelte's `.isPlainFaint` rule: `--primary-color: var(--leo-button-color,
    currentColor)` with no override falls back to the ambient/inherited `color` (white, from
    this file's Box). Without this wrapper it rendered white-on-white-ish against the photo;
-   giving it the same explicit --leo-button-color as the primary button makes its text the
-   brand blue instead, matching the VMN mockup. */
+   giving it the same explicit --leo-button-color as the primary button made its text the
+   brand blue instead, matching the VMN mockup.
+   158.1.100.2 (owner, 2026-12-09): the text is white now (was #3579FD), set explicitly rather
+   than inherited so it doesn't depend on the Box's ambient color. */
 export const SecondaryButtonBox = styled.div`
-  --leo-button-color: #3579FD;
+  --leo-button-color: #FFFFFF;
 `
 
 /* NavigoPlus: privacy reassurance card below "Maybe later" per the VMN mockup - a white rounded
